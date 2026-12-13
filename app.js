@@ -1,0 +1,3061 @@
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var _a, _b;
+{
+  let avatar2 = function(m) {
+    if (m.img) return '<img src="'.concat(m.img, '" alt="Avatar de ').concat(m.name, '" width="76" height="76" loading="lazy">');
+    const a = m.av, id = "g" + m.id, skin = "#e9c3a1", sk2 = "#d9ab86";
+    const hair = {
+      grey: '<path d="M18 30c-1-12 8-19 14-19s16 5 14 19c-2-6-6-9-14-9s-12 3-14 9z" fill="#b5b5b5"/>',
+      dark: '<path d="M17 31c-2-14 7-21 15-21 9 0 17 7 15 21-2-5-4-7-6-8 0 0-3 3-9 3s-11-2-12-4c-2 2-3 5-3 9z" fill="#2c2c2e"/>',
+      short: '<path d="M19 27c0-10 7-15 13-15s13 5 13 15c-3-5-5-6-7-6l-6 2-6-2c-3 0-5 2-7 6z" fill="#6d5a4a"/>',
+      bald: '<ellipse cx="27" cy="20" rx="6" ry="3" fill="#fff" opacity=".35"/>',
+      cap: '<path d="M17 26c0-10 7-15 15-15s15 5 15 15z" fill="#1c1c1e"/><path d="M15 26h34c0 2-1 3-3 3H18c-2 0-3-1-3-3z" fill="#111"/><circle cx="32" cy="19" r="3" fill="#c7c7cc"/>',
+      kid: '<path d="M19 31c-2-12 5-19 13-19s15 7 13 19c-1-5-4-9-7-9-2 2-6 3-10 2-3 0-6 2-9 7z" fill="#7a5c43"/>'
+    }[a.hair];
+    const beard = a.beard ? '<path d="M20 36c1 9 6 15 12 15s11-6 12-15c-2 3-5 4-7 4-2-2-8-2-10 0-2 0-5-1-7-4z" fill="'.concat(a.beard, '"/>') : "";
+    const mouth = a.smile ? '<path d="M27 42c3 3 7 3 10 0" stroke="#3a1d10" stroke-width="2" fill="#fff" stroke-linecap="round"/>' : '<path d="M28 42.5c2.5 1.2 5.5 1.2 8 0" stroke="#3a1d10" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    const fy = a.kid ? 2 : 0;
+    return '<svg viewBox="0 0 64 64" role="img" aria-label="Avatar de '.concat(m.name, '"><defs><linearGradient id="').concat(id, '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="').concat(a.bg[0], '"/><stop offset="1" stop-color="').concat(a.bg[1], '"/></linearGradient></defs>\n<circle cx="32" cy="32" r="32" fill="url(#').concat(id, ')"/>\n<path d="M10 64c2-10 10-15 22-15s20 5 22 15z" fill="#1c1c1e"/><circle cx="32" cy="58" r="3.2" fill="#e5e5ea"/><circle cx="32" cy="58" r="1.6" fill="#1c1c1e"/>\n<g transform="translate(0 ').concat(fy, ')"><rect x="28" y="43" width="8" height="8" fill="').concat(sk2, '"/>\n<ellipse cx="19" cy="33" rx="3" ry="4" fill="').concat(sk2, '"/><ellipse cx="45" cy="33" rx="3" ry="4" fill="').concat(sk2, '"/>\n<ellipse cx="32" cy="32" rx="').concat(a.kid ? 12 : 13, '" ry="').concat(a.kid ? 14 : 16, '" fill="').concat(skin, '"/>').concat(beard).concat(hair, '\n<circle cx="27.5" cy="32" r="1.7" fill="#1c1c1e"/><circle cx="36.5" cy="32" r="1.7" fill="#1c1c1e"/>\n<path d="M25 28.5h5M34 28.5h5" stroke="').concat(a.hair === "grey" ? "#9a9a9a" : "#4a4a4a", '" stroke-width="1.6" stroke-linecap="round"/>').concat(mouth, "</g></svg>");
+  }, seedSongs2 = function() {
+    const out = [];
+    NEW.forEach(([id, title, artist]) => out.push({ id, title, artist, key: "", capo: 0, bpm: null, ver: "", chart: "", group: "actual" }));
+    SONGS.forEach((s) => {
+      if (s.id === "with-a-little-help") return;
+      const o = __spreadProps(__spreadValues({}, s), { group: ACTUAL.includes(s.id) ? "actual" : "anterior" });
+      out.push(o);
+    });
+    out.push(__spreadProps(__spreadValues({}, WALH), { group: "actual" }));
+    OLD2.forEach(([id, title, artist]) => out.push({ id, title, artist, key: "", capo: 0, bpm: null, ver: "", chart: "", group: "anterior" }));
+    [SIMPLE, BIRTHDAY].forEach((x) => Object.assign(out.find((s) => s.id === x.id), x, { ver: "Borrador propio de la banda." }));
+    return out;
+  }, toast2 = function(t) {
+    let d = $("#toast");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "toast";
+      d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(28,28,30,.86);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:200;backdrop-filter:blur(12px);transition:opacity .3s";
+      document.body.append(d);
+    }
+    d.textContent = t;
+    d.style.opacity = 1;
+    clearTimeout(d._t);
+    d._t = setTimeout(() => d.style.opacity = 0, 2400);
+  }, ctx2 = function(sg, extra) {
+    var _a2, _b2, _c, _d, _e, _f, _g, _h;
+    const k = parseCh(sg.key || "C") || { r: 0, q: "" };
+    const minor = /^m(?!aj)/.test(k.q);
+    const t = (_c = (_b2 = (_a2 = S.view.tr) == null ? void 0 : _a2[sg.id]) != null ? _b2 : sg.tr) != null ? _c : 0, capo = (_f = (_e = (_d = S.view.capo) == null ? void 0 : _d[sg.id]) != null ? _e : sg.capo) != null ? _f : 0;
+    const lc = S.local[sg.id] && ((_g = S.view.src) == null ? void 0 : _g[sg.id]) !== "draft" ? ((_h = S.localCapo) == null ? void 0 : _h[sg.id]) || 0 : 0;
+    const shapeShift = t - capo + lc + (extra || 0);
+    const kr = (k.r + t - capo + 120) % 12;
+    const flats = S.prefs.acc === "b" ? true : S.prefs.acc === "#" ? false : flatKey(kr, minor);
+    return { shift: shapeShift, flats, t, capo, soundKey: nm2((k.r + t + 120) % 12, S.prefs.acc === "b" || S.prefs.acc === "auto" && flatKey((k.r + t + 120) % 12, minor)) + (minor ? "m" : "") };
+  }, nm2 = function(i, flats) {
+    const n = (flats ? FL : SH)[(i % 12 + 12) % 12];
+    if (S.prefs.notation !== "lat") return n;
+    return LAT[n[0]] + (n[1] || "");
+  }, chName2 = function(p, c) {
+    if (p.nc) return "N.C.";
+    return nm2(p.r + c.shift, c.flats) + p.q + (p.b != null ? "/" + nm2(p.b + c.shift, c.flats) : "");
+  }, shape2 = function(r, q) {
+    if (OPEN[r + q]) return OPEN[r + q];
+    let qq = q;
+    if (!ESH[q] && !ASH[q]) {
+      qq = q === "add9" || q === "9" ? q === "9" ? "7" : "maj" : null;
+    }
+    if (!qq) return null;
+    const c = [];
+    if (ESH[qq]) c.push(ESH[qq].map((f) => f === X ? X : f + (r - 4 + 12) % 12));
+    if (ASH[qq]) {
+      let o = (r - 9 + 12) % 12;
+      c.push(ASH[qq].map((f) => f === X ? X : f + o));
+    }
+    c.forEach((a) => {
+      if (a.some((f) => f !== X && f < 0)) a.forEach((f, i) => {
+        if (f !== X) a[i] = f + 12;
+      });
+    });
+    c.sort((a, b) => Math.max(...a.filter((f) => f !== X)) - Math.max(...b.filter((f) => f !== X)));
+    return c[0];
+  }, guitarSVG2 = function(fr) {
+    const w = 92, h = 112, nums = fr.filter((f) => f !== X && f > 0), mx = Math.max(0, ...nums), mn = Math.min(...nums, 99);
+    const base = mx > 4 ? mn : 1;
+    let s = '<svg width="'.concat(w, '" height="').concat(h, '" viewBox="0 0 ').concat(w, " ").concat(h, '" aria-hidden="true">');
+    const x0 = 14, dx = 13, y0 = 22, dy = 17;
+    if (base === 1) s += '<rect x="'.concat(x0, '" y="').concat(y0 - 3, '" width="').concat(dx * 5, '" height="3" fill="currentColor"/>');
+    else s += '<text x="2" y="'.concat(y0 + 12, '" font-size="10" fill="currentColor">').concat(base, "</text>");
+    for (let i = 0; i < 6; i++) s += '<line x1="'.concat(x0 + i * dx, '" y1="').concat(y0, '" x2="').concat(x0 + i * dx, '" y2="').concat(y0 + dy * 5, '" stroke="currentColor" stroke-width="1"/>');
+    for (let j = 0; j <= 5; j++) s += '<line x1="'.concat(x0, '" y1="').concat(y0 + j * dy, '" x2="').concat(x0 + dx * 5, '" y2="').concat(y0 + j * dy, '" stroke="currentColor" stroke-width="1" opacity=".6"/>');
+    fr.forEach((f, i) => {
+      const x = x0 + i * dx;
+      if (f === X) s += '<text x="'.concat(x, '" y="').concat(y0 - 7, '" font-size="10" text-anchor="middle" fill="currentColor">\xD7</text>');
+      else if (f === 0) s += '<circle cx="'.concat(x, '" cy="').concat(y0 - 10, '" r="3.5" fill="none" stroke="currentColor"/>');
+      else s += '<circle cx="'.concat(x, '" cy="').concat(y0 + (f - base + 0.5) * dy, '" r="5.5" fill="var(--acc)"/>');
+    });
+    return s + "</svg>";
+  }, pianoSVG2 = function(r, q, b) {
+    const iv = IV[q] || [0, 4, 7], notes = new Set(iv.map((i) => r + i));
+    const W = 11, H = 46, wk = [0, 2, 4, 5, 7, 9, 11];
+    let s = '<svg width="'.concat(W * 14, '" height="').concat(H + 2, '" viewBox="0 0 ').concat(W * 14, " ").concat(H + 2, '" aria-hidden="true">');
+    for (let o = 0; o < 2; o++) wk.forEach((n, i) => {
+      const p = o * 12 + n, on = notes.has(p) || b != null && p === b;
+      s += '<rect x="'.concat((o * 7 + i) * W, '" y="0" width="').concat(W, '" height="').concat(H, '" fill="').concat(on ? "var(--acc)" : "#fffaf0", '" stroke="#555"/>');
+    });
+    for (let o = 0; o < 2; o++) [1, 3, 6, 8, 10].forEach((n) => {
+      const p = o * 12 + n, pos = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 }[n], on = notes.has(p) || b != null && p === b;
+      s += '<rect x="'.concat((o * 7 + pos) * W - 3.5, '" y="0" width="7" height="').concat(H * 0.6, '" fill="').concat(on ? "var(--acc)" : "#222", '"/>');
+    });
+    return s + "</svg>";
+  }, diagram2 = function(p, name, inst) {
+    const q = QN[p.q];
+    if (q === void 0) return '<figure title="Tipo de acorde sin diagrama"><div class="small" style="width:92px;padding:30px 0">Sin diagrama</div><figcaption>'.concat(esc(name), "</figcaption></figure>");
+    if (inst === "piano") return "<figure>".concat(pianoSVG2(p.r, q, p.b), "<figcaption>").concat(esc(name), "</figcaption></figure>");
+    const f = shape2(p.r, q);
+    return "<figure>".concat(f ? guitarSVG2(f) : '<div class="small" style="width:92px;padding:30px 0">\u2014</div>', "<figcaption>").concat(esc(name), "</figcaption></figure>");
+  }, chartText2 = function(sg) {
+    var _a2;
+    const v = (_a2 = S.view.src) == null ? void 0 : _a2[sg.id];
+    if (S.local[sg.id] && v !== "draft") return { txt: S.local[sg.id], k: "local" };
+    return { txt: sg.chart || "", k: "draft" };
+  }, renderChart2 = function(sg, c, opt = {}) {
+    const { txt, k } = chartText2(sg);
+    if (!txt.trim()) return null;
+    const notes = S.notes[sg.id + ":" + k] || {};
+    const used = /* @__PURE__ */ new Map();
+    const chSpan = (t) => {
+      const p = parseCh(t);
+      if (!p) return '<span class="bad" title="S\xEDmbolo no reconocido: no se transpone">'.concat(esc(t), "</span>");
+      const n = chName2(p, c);
+      if (!p.nc) used.set(n, { p: { r: ((p.r + c.shift) % 12 + 12) % 12, q: p.q, b: p.b == null ? null : ((p.b + c.shift) % 12 + 12) % 12 }, n });
+      return '<span class="ch" data-ch="'.concat(esc(n), '">').concat(esc(n), "</span>");
+    };
+    const noteHtml = (i) => {
+      const n = notes[i];
+      return n ? '<div class="lnote'.concat(n.imp ? " imp" : "", '" data-i="').concat(i, '"><b>').concat(n.imp ? "\u26A0\uFE0E" : "\u270E", "</b><span>").concat(esc(n.t), "</span>").concat(opt.stage ? "" : '<button data-dn="'.concat(i, '" aria-label="Borrar nota">Borrar</button>'), "</div>") : "";
+    };
+    const add = (i) => opt.stage ? "" : '<button class="addn" data-an="'.concat(i, '" aria-label="A\xF1adir nota a esta l\xEDnea">\uFF0B</button>');
+    const out = txt.split("\n").map((line, i) => {
+      const L = line.replace(/\s+$/, "");
+      let body;
+      let m = L.match(SECRX);
+      if (m) return '<div class="sec ln" data-l="'.concat(i, '">').concat(esc(m[1])).concat(add(i), "</div>").concat(noteHtml(i));
+      if (/^#/.test(L)) return '<div class="cm">'.concat(esc(L.replace(/^#\s?/, "")), "</div>");
+      if (!L.trim()) return '<div class="ln">&nbsp;</div>';
+      if (/^[eEBGDA]\|/.test(L.trim())) return '<div class="ln tab">'.concat(esc(L), "</div>");
+      if (/\[[^\]]+\]/.test(L)) {
+        const parts = L.split(/(\[[^\]]+\])/);
+        let h = "", pend = null;
+        parts.forEach((pt) => {
+          const mm = pt.match(/^\[(.+)\]$/);
+          if (mm) {
+            if (pend !== null) h += '<span class="seg">'.concat(chSpan(pend), "<span> </span></span>");
+            pend = mm[1];
+          } else if (pend !== null) {
+            const sp = pt.match(new RegExp("^(\\S*)(.*)$", "s"));
+            h += '<span class="seg">'.concat(chSpan(pend), "<span>").concat(esc(sp[1]) || " ", '</span></span><span class="txt">').concat(esc(sp[2]), "</span>");
+            pend = null;
+          } else h += '<span class="txt">'.concat(esc(pt), "</span>");
+        });
+        if (pend !== null) h += '<span class="seg">'.concat(chSpan(pend), "<span> </span></span>");
+        body = '<div class="ln lyr" data-l="'.concat(i, '">').concat(h).concat(add(i), "</div>");
+      } else {
+        const toks = L.trim().split(/\s+/);
+        if (isChordLine(toks)) body = '<div class="ln" data-l="'.concat(i, '">').concat(L.split(/(?=\|)/).map((bar) => '<span class="br">'.concat(bar.split(/(\s+)/).map((t) => !t.trim() ? t : parseCh(t) ? chSpan(t) : esc(t)).join(""), "</span>")).join("")).concat(add(i), "</div>");
+        else body = '<div class="ln" data-l="'.concat(i, '"><span class="txt">').concat(esc(L), "</span>").concat(add(i), "</div>");
+      }
+      return body + noteHtml(i);
+    }).join("");
+    return { html: out, used: [...used.values()], k };
+  }, mergeRows2 = function(rows) {
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i], T = r.text.replace(/\s+$/, "");
+      if (!T.trim()) {
+        out.push("");
+        continue;
+      }
+      if (JUNK.test(T.trim())) continue;
+      const tm = T.trim().match(/^(Tono|Afinaci[oó]n|Capo|Capotraste)\s*:?\s*(.*)$/i);
+      if (tm) {
+        out.push("# " + T.trim());
+        continue;
+      }
+      const sm = isSecLine(T);
+      if (sm) {
+        out.push("{" + sm[1] + "}");
+        if (sm[2] && isChordLine(sm[2].trim().split(/\s+/))) out.push(sm[2].trim());
+        continue;
+      }
+      const toks = T.trim().split(/\s+/);
+      const nx = rows[i + 1], NT = nx ? nx.text.replace(/\s+$/, "") : "";
+      if (isChordLine(toks) && NT.trim() && !isChordLine(NT.trim().split(/\s+/)) && !isSecLine(NT) && !/^[eEBGDA]\|/.test(NT.trim()) && !JUNK.test(NT)) {
+        const chs = [];
+        T.replace(/\S+/g, (t, ix) => {
+          if (parseCh(t)) chs.push({ t, ix: r.x ? r.x(ix) : ix });
+        });
+        let lyr = NT;
+        const pos = chs.map((c) => nx.at ? nx.at(c.ix) : c.ix);
+        const maxp = Math.max(...pos);
+        if (lyr.length < maxp) lyr = lyr.padEnd(maxp, " ");
+        for (let j = chs.length - 1; j >= 0; j--) {
+          const p = Math.max(0, Math.min(pos[j], lyr.length));
+          lyr = lyr.slice(0, p) + "[" + chs[j].t + "]" + lyr.slice(p);
+        }
+        out.push(lyr.replace(/\s+$/, ""));
+        i++;
+        continue;
+      }
+      out.push(/^[eEBGDA]\|/.test(T.trim()) || isChordLine(toks) ? T : T.replace(/(\S) {2,}(?=\S)/g, "$1 "));
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }, loadPdfJs2 = function() {
+    return pdfP || (pdfP = new Promise((ok, ko) => {
+      const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+      const a = document.createElement("script");
+      a.src = base + "pdf.worker.min.js";
+      a.onload = () => {
+        const b = document.createElement("script");
+        b.src = base + "pdf.min.js";
+        b.onload = () => ok(window.pdfjsLib);
+        b.onerror = ko;
+        document.head.append(b);
+      };
+      a.onerror = ko;
+      document.head.append(a);
+    }));
+  }, links2 = function(sg) {
+    const a = sg.artist.replace(/ & The Silver Bullet Band| y Los Trogloditas/, "").replace(/^The Jimi Hendrix Experience$/, "Jimi Hendrix"), t = sg.title.split(" / ")[0];
+    return { cc: "https://www.cifraclub.com/" + (CC[sg.id] || sl2(a, "-") + "/" + sl2(t, "-")) + "/", lc: "https://acordes.lacuerda.net/" + sl2(a, "_") + "/" + sl2(t, "_"), ug: "https://www.ultimate-guitar.com/search.php?search_type=title&value=" + encodeURIComponent(a + " " + t) };
+  }, refCard2 = function(sg, c, inst, noChart) {
+    var _a2;
+    const R = REF[sg.id];
+    if (!R) return "";
+    const op = (_a2 = S.view.refOpen) != null ? _a2 : noChart;
+    return '<details class="card" style="margin-top:16px" '.concat(op ? "open" : "", ' id="refc"><summary style="cursor:pointer;font-weight:600">Referencia de la cifra publicada').concat(R.length > 1 ? " \xB7 medley de " + R.length + " temas" : "", "</summary>\n  ").concat(R.map((x) => '<div style="margin-top:14px">'.concat(R.length > 1 ? '<h3 style="font-size:17px;margin:0 0 6px">'.concat(esc(x.t), "</h3>") : "", '\n  <div class="meta" style="margin:0 0 8px"><span><b>Tono en la fuente</b> ').concat(esc(x.k || "por confirmar"), "</span>").concat(x.sh ? "<span><b>Formas</b> ".concat(esc(x.sh), "</span>") : "").concat(x.capo ? "<span><b>Capo</b> ".concat(x.capo, "</span>") : "").concat(x.tun && x.tun !== "standard" ? "<span><b>Afinaci\xF3n</b> ".concat(esc(x.tun), "</span>") : "", "</div>\n  ").concat(x.v.length ? '<div class="small mut" style="margin-bottom:4px">Acordes que aparecen en la cifra (sin orden; pulsa para ver el diagrama)</div><div class="diag">'.concat(x.v.map((s) => {
+      const p = parseCh(s.replace(/7M/, "maj7"));
+      return p ? diagram2(p, s, inst) : '<figure><div class="small" style="width:92px;padding:30px 0">Sin diagrama</div><figcaption>'.concat(esc(s), "</figcaption></figure>");
+    }).join(""), "</div>") : '<p class="small mut">La cifra es sobre todo riffs y tablatura: no hay lista de acordes fiable.</p>', "\n  ").concat(x.n ? '<p class="small" style="margin:10px 0 6px">'.concat(esc(x.n), "</p>") : "", '\n  <div class="row small" style="gap:6px">').concat(x.s.map((s) => '<a class="pill '.concat(s.st === "ok" ? "acc" : "", '" href="').concat(esc(s.u), '" target="_blank" rel="noopener noreferrer" title="').concat(esc(STL[s.st]), '">').concat(esc(s.p)).concat(/simplificada/.test(s.u) ? " (simplificada)" : "", " \u2197 \xB7 ").concat(esc(STL[s.st]), "</a>")).join(""), "</div></div>")).join(""), '\n  <p class="small mut" style="margin:12px 0 0">Datos de referencia de la cifra publicada. No cambian el tono ni el arreglo de la banda.</p></details>');
+  }, route2 = function() {
+    const h = (location.hash || "#historia").slice(1);
+    let [v, ...rest] = h.split("-");
+    let id = rest.join("-");
+    if (!V[v]) {
+      v = "historia";
+      id = "";
+    }
+    if (v === "chords" && !id) id = S.view.last || "";
+    if (v === "estudio" && !id) id = S.view.stu || "";
+    if (v === "aula" && !id) id = S.view.aula || "";
+    const go = () => {
+      try {
+        app.innerHTML = V[v](id);
+        typeof viewHead2 === "function" && viewHead2(v);
+        document.querySelectorAll("#tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+        stopScroll2();
+        B[v] && B[v](id);
+        reveal2();
+      } catch (err) {
+        console.error(err);
+        app.innerHTML = '<section class="band"><div class="wrap"><h2>Algo ha fallado</h2><p class="lead">Esta secci\xF3n no se ha podido mostrar ('.concat(esc(String(err && err.message || err)), ').</p><p><a class="btn" href="#historia">Ir al inicio</a> <button class="btn" onclick="if(confirm(\'\xBFBorrar los datos guardados en este navegador y recargar?\')){localStorage.removeItem(\'primates.v2\');location.reload()}">Reiniciar datos locales</button></p></div></section>');
+      }
+    };
+    const first = route2.last === void 0, same = route2.last === v;
+    route2.last = v;
+    if (document.startViewTransition && !first && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let done = 0;
+      const g = () => {
+        if (!done) {
+          done = 1;
+          go();
+        }
+      };
+      try {
+        const t = document.startViewTransition(g);
+        t.ready.catch(() => {
+        });
+        t.finished.catch(() => {
+        });
+      } catch (e) {
+      }
+      setTimeout(g, 400);
+    } else go();
+    if (!same) window.scrollTo(0, 0);
+  }, reveal2 = function() {
+    io && io.disconnect();
+    const els = app.querySelectorAll(".rv");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((e) => io.observe(e));
+  }, stopScroll2 = function() {
+    clearInterval(scrT);
+    scrT = null;
+    const b = $("#scr");
+    if (b) b.textContent = "\u25B6 Autoscroll";
+    const s = $("#stScroll");
+    if (s) s.textContent = "\u25B6 Scroll";
+  }, startScroll2 = function(el, btn) {
+    scrT = setInterval(() => {
+      const sp = +(S.view.spd || 3);
+      if (el === window) scrollBy(0, sp * 0.6);
+      else el.scrollTop += sp * 0.6;
+    }, 50);
+    btn.textContent = "\u275A\u275A Pausa";
+  }, songDialog2 = function(sg) {
+    const d = $("#dlg"), isNew = !sg;
+    sg = sg || { title: "", artist: "", key: "", capo: 0, bpm: null, ver: "", chart: "" };
+    d.innerHTML = '<form method="dialog" id="sf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "A\xF1adir tema" : "Editar tema", '</h3>\n<label class="f">T\xEDtulo (idioma original)<input type="text" name="title" required value="').concat(esc(sg.title), '"></label>\n<label class="f">Artista / versi\xF3n<input type="text" name="artist" required value="').concat(esc(sg.artist), '"></label>\n<div class="row"><label class="f">Tono original<input type="text" name="key" value="').concat(esc(sg.key), '" style="width:96px"></label><label class="f">Capo<input type="number" name="capo" min="0" max="11" value="').concat(sg.capo || 0, '" style="width:84px"></label><label class="f">BPM<input type="number" name="bpm" min="30" max="260" value="').concat(sg.bpm || "", '" style="width:96px"></label></div>\n<label class="f">Nota de versi\xF3n<input type="text" name="ver" value="').concat(esc(sg.ver), '"></label>\n<label class="f">Borrador de acordes (ChordPro: {Estrofa}, [Am] sobre la letra, o | Am . C . |)<textarea name="chart" style="min-height:200px">').concat(esc(sg.chart), '</textarea></label>\n<div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></form>');
+    d.showModal();
+    d.querySelector("#sf").onsubmit = (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      const o = Object.fromEntries(new FormData(e.target));
+      const data = { title: o.title.trim(), artist: o.artist.trim(), key: o.key.trim(), capo: +o.capo || 0, bpm: +o.bpm || null, ver: o.ver, chart: o.chart };
+      if (isNew) {
+        const dup = S.songs.find((s) => slug(s.title) === slug(data.title) && slug(s.artist) === slug(data.artist));
+        if (dup) {
+          Object.assign(dup, data);
+        } else {
+          let id = slug(data.title), n = 2;
+          while (song(id)) id = slug(data.title) + "-" + n++;
+          S.songs.push(__spreadProps(__spreadValues({ id }, data), { group: "actual" }));
+          S.setlist.push(id);
+        }
+      } else Object.assign(sg, data);
+      save();
+      rerender();
+    };
+  }, setLocal2 = function(id, txt) {
+    S.local[id] = txt;
+    S.localCapo = S.localCapo || {};
+    S.localCapo[id] = capoOf(txt);
+    S.view.src = S.view.src || {};
+    S.view.src[id] = "local";
+  }, importBundle2 = function(t) {
+    const o = JSON.parse(t);
+    if (o.type !== "primates-letras" || !o.songs) throw 0;
+    let n = 0;
+    S.view.src = S.view.src || {};
+    for (const [id, txt] of Object.entries(o.songs)) {
+      if (song(id) && typeof txt === "string") {
+        setLocal2(id, txt);
+        n++;
+      }
+    }
+    save();
+    return n;
+  }, importDialog2 = function(sg) {
+    const d = $("#dlg");
+    d.innerHTML = '<form method="dialog" id="if" class="grid" style="gap:12px"><h3>Importar letra y acordes \xB7 '.concat(esc(sg.title), '</h3>\n<p class="small mut" style="margin:0">Suelta el PDF de Cifra Club que ten\xE9is en la carpeta SGT PRIMATES (o el paquete letras-primates.json con todas), o pega la cifra en texto (acordes en la l\xEDnea de encima de la letra). Se guarda solo en este navegador.</p>\n<div class="drop" id="idrop"><label class="btn pri">Elegir PDF o .txt<input type="file" id="ifile" accept=".pdf,.txt,.json,application/pdf,text/plain,application/json" hidden></label><p class="small mut" style="margin:10px 0 0">o arr\xE1stralo aqu\xED</p></div>\n<label class="f">Texto (pod\xE9is retocarlo antes de guardar)<textarea name="t" id="it" style="min-height:240px" placeholder="        G             C&#10;Well my temperature\'s rising"></textarea></label>\n<span id="imsg" class="small mut" aria-live="polite"></span>\n<div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Convertir y guardar</button></div></form>');
+    d.showModal();
+    const ta = $("#it"), msg = (t) => $("#imsg").textContent = t;
+    const take = async (f) => {
+      if (!f) return;
+      try {
+        if (/\.json$/i.test(f.name)) {
+          const n = importBundle2(await f.text());
+          d.close();
+          rerender();
+          toast2(n + " canciones con letra importadas");
+          return;
+        }
+        if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+          msg("Leyendo el PDF\u2026");
+          ta.value = await pdfToChordPro(await f.arrayBuffer());
+          ta.dataset.cp = "1";
+          msg("Listo. Revisa y guarda.");
+        } else {
+          ta.value = await f.text();
+          delete ta.dataset.cp;
+          msg("Texto cargado.");
+        }
+      } catch (e) {
+        msg("No he podido leer ese archivo. Prueba a pegar el texto.");
+      }
+    };
+    $("#ifile").onchange = (e) => take(e.target.files[0]);
+    const dz = $("#idrop");
+    dz.ondragover = (e) => {
+      e.preventDefault();
+      dz.classList.add("hot");
+    };
+    dz.ondragleave = () => dz.classList.remove("hot");
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.classList.remove("hot");
+      take(e.dataTransfer.files[0]);
+    };
+    ta.oninput = () => delete ta.dataset.cp;
+    $("#if").onsubmit = (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      const t = ta.value.trim();
+      if (!t) {
+        e.preventDefault();
+        msg("No hay texto.");
+        return;
+      }
+      const cp = ta.dataset.cp || /\[[A-G][^\]]*\]/.test(t) ? t : textToChordPro(t);
+      const km = cp.match(/^#\s*Tono\s*:?\s*([A-G][#b]?m?)/mi);
+      if (km && !sg.key) sg.key = km[1];
+      setLocal2(sg.id, cp);
+      save();
+      rerender();
+      toast2("Letra y acordes guardados en este navegador");
+    };
+  }, noteEditor2 = function(sg, k, i) {
+    const key = sg.id + ":" + k, cur = (S.notes[key] || {})[i] || { t: "", imp: false }, d = $("#dlg");
+    d.innerHTML = '<form method="dialog" id="nf" class="grid" style="gap:12px"><h3>Nota en esta l\xEDnea</h3>\n<label class="f">Arreglo, aviso o cambio importante<textarea name="t" style="min-height:100px;font-family:inherit;font-size:16px" placeholder="Ej.: aqu\xED entra el \xF3rgano \xB7 corte seco en el 4 \xB7 \xC1lex dobla la voz">'.concat(esc(cur.t), '</textarea></label>\n<label class="row" style="gap:8px;font-size:15px"><input type="checkbox" name="imp" ').concat(cur.imp ? "checked" : "", ' style="width:20px;height:20px;accent-color:var(--warn)"> Marcar como cambio importante</label>\n<div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar nota</button></div></form>');
+    d.showModal();
+    d.querySelector("textarea").focus();
+    $("#nf").onsubmit = (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      const o = Object.fromEntries(new FormData(e.target));
+      S.notes[key] = S.notes[key] || {};
+      if (o.t.trim()) S.notes[key][i] = { t: o.t.trim(), imp: !!o.imp, at: Date.now() };
+      else delete S.notes[key][i];
+      save();
+      rerender();
+    };
+  }, stageList2 = function() {
+    const l = S.setlist.filter((id) => song(id));
+    return l.includes(stId) ? l : [stId, ...l];
+  }, drawStage2 = function() {
+    const sg = song(stId), l = stageList2(), i = l.indexOf(stId), c = ctx2(sg), r = renderChart2(sg, c, { stage: 1 });
+    $("#stTtl").innerHTML = "".concat(esc(sg.title), " <small>").concat(esc(sg.artist), " \xB7 ").concat(i + 1, "/").concat(l.length).concat(sg.key ? " \xB7 suena en " + esc(c.soundKey) : "").concat(c.capo ? " \xB7 capo " + c.capo : "", "</small>");
+    $("#stBody").innerHTML = r ? '<div class="sheet'.concat(S.view.only ? " chords-only" : "", '" style="--fs:').concat(S.prefs.fs + 8, 'px">').concat(r.html, "</div>") : '<p style="font-size:22px">Sin cifrado todav\xEDa.</p>';
+    $("#stBody").scrollTop = 0;
+  }, openStage2 = function(id) {
+    stId = id;
+    stopScroll2();
+    $("#stage").classList.add("on");
+    $("#stage").setAttribute("aria-hidden", "false");
+    drawStage2();
+    try {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {
+      });
+    } catch (e) {
+    }
+    try {
+      navigator.wakeLock && navigator.wakeLock.request("screen").then((w) => wake = w).catch(() => {
+      });
+    } catch (e) {
+    }
+    $("#stX").focus();
+  }, closeStage2 = function() {
+    stopScroll2();
+    $("#stage").classList.remove("on");
+    $("#stage").setAttribute("aria-hidden", "true");
+    try {
+      document.fullscreenElement && document.exitFullscreen();
+    } catch (e) {
+    }
+    try {
+      wake && wake.release();
+    } catch (e) {
+    }
+    wake = null;
+    rerender();
+  }, labDialog2 = function(l) {
+    const d = $("#dlg"), isNew = !l;
+    l = l || { title: "", type: "Tema nuevo", status: "Idea", songs: "", notes: "" };
+    d.innerHTML = '<form method="dialog" id="lf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Nueva idea" : "Editar idea", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(l.title), '"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(["Tema nuevo", "Medley", "Arreglo", "Intro / transici\xF3n"].map((o) => "<option ".concat(l.type === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label>\n<label class="f">Estado <select name="status">').concat(["Idea", "Probando", "Listo", "Descartado"].map((o) => "<option ".concat(l.status === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label></div>\n<label class="f">Propone <select name="by"><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(l.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Canciones (separadas por ; en orden)<input type="text" name="songs" value="').concat(esc(l.songs), '" placeholder="Ej.: Get Back; Come Together"></label>\n<label class="f">Notas (tono, enlaces, qui\xE9n lo propone\u2026)<textarea name="notes" style="font-family:inherit;font-size:16px">').concat(esc(l.notes), '</textarea></label>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.showModal();
+    d.querySelector("#lf").onsubmit = (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (v === "cancel") return;
+      if (v === "del") {
+        S.lab = S.lab.filter((x) => x !== l);
+        save();
+        rerender();
+        return;
+      }
+      const o = Object.fromEntries(new FormData(e.target));
+      if (isNew) S.lab.push(__spreadValues({ id: "l" + Date.now() }, o));
+      else Object.assign(l, o);
+      save();
+      rerender();
+    };
+  }, fxMap2 = function(id) {
+    var _a2;
+    if ((_a2 = S.maps) == null ? void 0 : _a2[id]) return S.maps[id];
+    const s = FX_SEED[id];
+    if (!s) return null;
+    return { key: s.key, secs: s.secs.map(([type, label, pat, note], i) => ({ id: "s" + i, type, label, pat, note, bars: "", rep: "", dyn: "", cue: "", ok: false })) };
+  }, fxCtx2 = function(sg, m) {
+    var _a2, _b2, _c;
+    const k = parseCh(m.key || sg.key || "C") || { r: 0, q: "" }, minor = /^m(?!aj)/.test(k.q);
+    const t = trOf(sg), capo = (_c = (_b2 = (_a2 = S.view.capo) == null ? void 0 : _a2[sg.id]) != null ? _b2 : sg.capo) != null ? _c : 0, shift = t - capo, kr = (k.r + shift + 120) % 12;
+    const flats = S.prefs.acc === "b" ? true : S.prefs.acc === "#" ? false : flatKey(kr, minor);
+    const sf = S.prefs.acc === "b" || S.prefs.acc === "auto" && flatKey((k.r + t + 120) % 12, minor);
+    return { k, minor, t, capo, shift, flats, orig: nm2(k.r, flatKey(k.r, minor)) + (minor ? "m" : ""), sound: nm2((k.r + t + 120) % 12, sf) + (minor ? "m" : ""), shapes: nm2(kr, flats) + (minor ? "m" : "") };
+  }, fxRoman2 = function(p, k) {
+    if (p.nc) return "";
+    const d = FX_DEG[(p.r - k.r + 12) % 12], mi = /^m(?!aj)/.test(p.q), dim = /dim|°|m7b5|ø/.test(p.q);
+    return (mi || dim ? d.toLowerCase() : d) + (dim ? "\xB0" : "") + (/maj7|7M/.test(p.q) ? "maj7" : /7/.test(p.q) ? "7" : "");
+  }, fxVocab2 = function(id) {
+    const fam = /* @__PURE__ */ new Set(), roots = /* @__PURE__ */ new Set(), src = [];
+    (REF[id] || []).forEach((x) => {
+      const off = x.sh && x.capo ? x.capo : 0;
+      if (x.v.length) src.push("Cifra Club");
+      x.v.forEach((v) => {
+        const p = parseCh(v.replace(/7M/, "maj7").replace(/\(.*\)/, ""));
+        if (p && !p.nc) {
+          const q = { r: (p.r + off) % 12, q: p.q };
+          fam.add(fxFam(q));
+          roots.add(q.r);
+        }
+      });
+    });
+    const cf = FX_CF[id];
+    if (cf) {
+      src.push("Chordify");
+      cf.ch.forEach((v) => {
+        const p = parseCh(v);
+        if (p) {
+          fam.add(fxFam(p));
+          roots.add(p.r);
+        }
+      });
+    }
+    return { fam, roots, src: [...new Set(src)] };
+  }, fxChords2 = function(s, sg, c, voc) {
+    const toks = (s.pat || "").trim().split(/\s+/).filter(Boolean);
+    if (!toks.length) return '<div class="fx-chords"><span class="fx-empty">Patr\xF3n pendiente</span></div>';
+    return '<div class="fx-chords">'.concat(toks.map((t) => {
+      if (t === "|") return '<span class="fx-sep">|</span>';
+      const p = parseCh(t);
+      if (!p) return '<span class="fx-ch"><b>'.concat(esc(t), "</b><small>?</small></span>");
+      const miss = voc.src.length && !p.nc && !fxIn(voc, p);
+      return '<span class="fx-ch'.concat(miss ? " miss" : "", '" ').concat(miss ? 'title="Este acorde no aparece en las fuentes consultadas"' : "", "><b>").concat(esc(chName2(p, c)), "</b><small>").concat(esc(fxRoman2(p, c.k)), "</small></span>");
+    }).join(""), "</div>");
+  }, fxCheck2 = function(s, voc) {
+    const toks = (s.pat || "").trim().split(/\s+/).filter(Boolean).map(parseCh).filter((p) => p && !p.nc);
+    if (!toks.length) return '<span class="fx-badge pend">Pendiente</span>';
+    const miss = toks.filter((p) => !fxIn(voc, p));
+    return (miss.length ? '<span class="fx-badge pend">Revisar: no est\xE1 en las fuentes</span>' : '<span class="fx-badge ok">\u2713 '.concat(esc(voc.src.join(" + ")), "</span>")) + (s.ok ? ' <span class="fx-badge ok">Confirmado por la banda</span>' : "");
+  }, fxMus2 = function(sg, s) {
+    var _a2, _b2;
+    const mx = ((_b2 = (_a2 = S.studio[sg.id]) == null ? void 0 : _a2.mx) == null ? void 0 : _b2[s.label]) || {};
+    const l = MEMBERS.filter((m) => (mx[m.id] || "").trim());
+    return l.length ? '<div class="fx-mus">'.concat(l.map((m) => "<span>".concat(mav(m), "<b>").concat(esc(m.name), "</b> ").concat(esc(mx[m.id]), "</span>")).join(""), "</div>") : "";
+  }, fxCard2 = function(sg, s, c, voc, stage) {
+    const [tn, col] = FX_TYPES[s.type] || FX_TYPES.inst;
+    return '<article class="fx-sec" style="--c:'.concat(col, '" data-fxs="').concat(esc(s.id), '"><div class="t"><span>').concat(esc(s.label), "</span><i>").concat(esc(tn), "</i></div>\n  ").concat(fxChords2(s, sg, c, voc), '\n  <dl class="fx-dl"><dt>Compases</dt>').concat(fxDD(s.bars), "<dt>Repeticiones</dt>").concat(fxDD(s.rep), "<dt>Din\xE1mica</dt>").concat(fxDD(s.dyn), "<dt>Entradas y cortes</dt>").concat(fxDD(s.cue), "</dl>\n  ").concat(s.note ? '<p class="fx-note">'.concat(esc(s.note), "</p>") : "", "\n  ").concat(fxMus2(sg, s), "\n  ").concat(stage ? "" : "<div>".concat(fxCheck2(s, voc), "</div>"), "</article>");
+  }, fxEditCard2 = function(s, i, n) {
+    const opt = Object.entries(FX_TYPES).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(s.type === k ? "selected" : "", ">").concat(l, "</option>")).join("");
+    const f = (k, l, ph) => "<label>".concat(l, '<input data-fxe="').concat(k, '" data-i="').concat(i, '" value="').concat(esc(s[k] || ""), '" placeholder="').concat(esc(ph || ""), '"></label>');
+    return '<article class="fx-sec" style="--c:'.concat((FX_TYPES[s.type] || FX_TYPES.inst)[1], '"><div class="ed">\n  <label>Secci\xF3n<select data-fxe="type" data-i="').concat(i, '">').concat(opt, "</select></label>").concat(f("label", "Nombre"), "\n  ").concat(f("pat", "Acordes (en tono original, separados por espacios)", "Ej.: Dm Bb C"), "\n  ").concat(f("bars", "Compases", "Solo si est\xE1 comprobado")).concat(f("rep", "Repeticiones", "Ej.: x2"), "\n  ").concat(f("dyn", "Din\xE1mica", "Ej.: suave \xB7 crescendo \xB7 f")).concat(f("cue", "Entradas, salidas, silencios y solos", "Ej.: entra el bajo \xB7 corte en seco"), '\n  <label>An\xE1lisis o nota<textarea data-fxe="note" data-i="').concat(i, '">').concat(esc(s.note || ""), '</textarea></label>\n  <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-fxe="ok" data-i="').concat(i, '" ').concat(s.ok ? "checked" : "", ' style="width:auto"> Confirmado por la banda</label>\n  <div class="mv"><button class="btn" data-fxmv="-1" data-i="').concat(i, '" ').concat(i ? "" : "disabled", '>\u2190</button><button class="btn" data-fxmv="1" data-i="').concat(i, '" ').concat(i < n - 1 ? "" : "disabled", '>\u2192</button><button class="btn" data-fxdel="').concat(i, '">Quitar</button></div></div></article>');
+  }, fxMapPanel2 = function(sg) {
+    var _a2;
+    const m = fxMap2(sg.id), c = fxCtx2(sg, m), voc = fxVocab2(sg.id), R = (REF[sg.id] || [])[0] || {}, st = S.studio[sg.id] || {}, inst = S.view.inst || "guitar", ed = !!S.view.medit;
+    const used = /* @__PURE__ */ new Map();
+    m.secs.forEach((s) => (s.pat || "").split(/\s+/).forEach((t) => {
+      const p = parseCh(t);
+      if (p && !p.nc) {
+        const n = chName2(p, c);
+        used.set(n, { r: ((p.r + c.shift) % 12 + 12) % 12, q: p.q, b: p.b == null ? null : ((p.b + c.shift) % 12 + 12) % 12 });
+      }
+    }));
+    return '<div class="fx-keys">\n   <div><b>Tonalidad original</b><span>'.concat(esc(c.orig), "</span><small>Grabaci\xF3n de referencia</small></div>\n   <div><b>Tonalidad de ensayo</b><span>").concat(st.tono ? esc(st.tono) : c.t ? esc(c.sound) : "\u2014", "</span><small>").concat(st.tono ? "Fijada en Estudio" : c.t ? "Por la transposici\xF3n guardada" : '<em style="color:var(--warn);font-style:normal">Pendiente de confirmar</em>', "</small></div>\n   <div><b>Capo de la banda</b><span>").concat(c.capo || "Sin capo", "</span><small>").concat(c.capo ? "Formas en " + esc(c.shapes) : "Pendiente si la guitarra lo usa", '</small></div>\n   <div><b>Afinaci\xF3n</b><span style="font-size:16px">').concat(R.tun && R.tun !== "standard" ? esc(R.tun) : "Est\xE1ndar", "</span><small>").concat(R.tun ? "Seg\xFAn la cifra publicada" : "Pendiente de confirmar").concat(R.sh ? " \xB7 formas " + esc(R.sh) + (R.capo ? " con capo " + R.capo : "") : "", '</small></div>\n  </div>\n  <div class="tools" role="toolbar" aria-label="Herramientas del mapa">\n   <div class="grp"><span class="lbl">Tono</span><button class="btn" data-fxt="-1" aria-label="Bajar medio tono">\u2212\xBD</button><span class="val">').concat(c.t > 0 ? "+" : "").concat(c.t, '</span><button class="btn" data-fxt="1" aria-label="Subir medio tono">+\xBD</button><button class="btn" data-fxt="0" title="Volver al tono guardado">\u21BA</button></div>\n   <div class="grp"><span class="lbl">Capo</span><button class="btn" data-fxc="-1" aria-label="Capo abajo">\u2212</button><span class="val">').concat(c.capo, '</span><button class="btn" data-fxc="1" aria-label="Capo arriba">+</button></div>\n   <div class="seg2"><button class="btn ').concat(S.prefs.notation === "en" ? "on" : "", '" data-fxn="en">C D E</button><button class="btn ').concat(S.prefs.notation === "lat" ? "on" : "", '" data-fxn="lat">Do Re Mi</button></div>\n   <div class="seg2"><button class="btn ').concat(inst === "guitar" ? "on" : "", '" data-fxi="guitar">Guitarra</button><button class="btn ').concat(inst === "piano" ? "on" : "", '" data-fxi="piano">Teclado</button></div>\n   <div class="grp"><button class="btn ').concat(ed ? "on" : "", '" id="fxEdit">').concat(ed ? "\u2713 Terminar edici\xF3n" : "\u270E Editar mapa", '</button><button class="btn pri" id="fxStageBtn">Escenario</button></div>\n  </div>\n  ').concat(ed ? '<p class="small" style="margin:12px 0 0">Escribe los acordes en el tono original: la transposici\xF3n se aplica sola. Rellena compases, repeticiones y din\xE1mica solo cuando la banda los haya decidido. Se guarda al escribir.</p>' : "", '\n  <div class="fx-map" id="fxMap">').concat(ed ? m.secs.map((s, i) => fxEditCard2(s, i, m.secs.length)).join("") + '<article class="fx-sec" style="--c:#8e8e93;justify-content:center;align-items:center"><button class="btn pri" id="fxAdd">\uFF0B A\xF1adir secci\xF3n</button>'.concat(((_a2 = S.maps) == null ? void 0 : _a2[sg.id]) ? '<button class="btn" id="fxReset" style="margin-top:8px">Volver al mapa inicial</button>' : "", "</article>") : m.secs.map((s) => fxCard2(sg, s, c, voc)).join(""), '</div>\n  <div class="fx-legend">').concat(Object.values(FX_TYPES).map(([l, col]) => '<span style="--c:'.concat(col, '">').concat(l, "</span>")).join(""), '</div>\n  <div class="diag">').concat([...used].map(([n, p]) => diagram2(p, n, inst)).join(""), '</div>\n  <p class="small mut" style="margin-top:12px">An\xE1lisis arm\xF3nico resumido y propio, sin letra ni tablatura. Los acordes se contrastan con ').concat(voc.src.length ? esc(voc.src.join(" y ")) : "las fuentes", ": los subrayados en naranja no aparecen all\xED y conviene revisarlos. Compases, repeticiones, din\xE1mica y entradas quedan \xABpendiente\xBB hasta que la banda los fije en el modo edici\xF3n. Los n\xFAmeros romanos indican la funci\xF3n de cada acorde en la tonalidad.</p>");
+  }, fxCfUrl2 = function(id) {
+    var _a2;
+    const o = (_a2 = S.chordify) == null ? void 0 : _a2[id];
+    const cf = FX_CF[id];
+    return { page: (o == null ? void 0 : o.page) || (cf ? "https://chordify.net/chords/" + cf.p : null) || ((o == null ? void 0 : o.embed) || null), embed: (o == null ? void 0 : o.embed) || (cf ? "https://chordify.net/embed/" + cf.p : null), own: !!(o == null ? void 0 : o.embed) };
+  }, fxPlayPanel2 = function(sg) {
+    const cf = FX_CF[sg.id], u = fxCfUrl2(sg.id), q = encodeURIComponent(sg.artist + " " + sg.title);
+    if (!u.page) return '<div class="card"><h3 style="margin-top:0">Chordify: versi\xF3n por elegir</h3><p class="small">Para este tema a\xFAn no hay una versi\xF3n de Chordify comprobada. B\xFAscala, elige la grabaci\xF3n original y pega aqu\xED su c\xF3digo de inserci\xF3n oficial (\xAB\u2026\xBB \u2192 <b>Embed</b>). Solo se aceptan direcciones de chordify.net.</p>\n   <a class="btn pri" href="https://chordify.net/search/'.concat(q, '" target="_blank" rel="noopener noreferrer">Buscar \xAB').concat(esc(sg.title), '\xBB en Chordify \u2197</a>\n   <textarea id="fxEmbed" rows="3" style="width:100%;margin-top:12px" placeholder="&lt;iframe src=&quot;https://chordify.net/\u2026&quot;&gt;&lt;/iframe&gt;"></textarea>\n   <div class="row" style="margin-top:8px;gap:6px"><button class="btn pri" id="fxEmbedOk">Guardar c\xF3digo</button></div></div>');
+    return '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">\n   <div><b>Chordify</b> <span class="fx-badge '.concat((cf == null ? void 0 : cf.st) === "ok" ? "ok" : "pend", '">').concat((cf == null ? void 0 : cf.st) === "ok" ? "Versi\xF3n comprobada" : "Comprobar la versi\xF3n", '</span><div class="small mut">').concat(esc((cf == null ? void 0 : cf.ver) || ""), '</div></div>\n   <div class="row" style="gap:6px"><button class="btn" id="fxFs">\u2922 Pantalla completa</button><a class="btn pri" href="').concat(esc(u.page), '" target="_blank" rel="noopener noreferrer">Abrir en Chordify \u2197</a></div></div>\n  <div class="fx-player').concat(CAN_EMBED ? "" : " nofr", '" id="fxPlayer"><div class="fb"><b>Reproductor de Chordify</b><span class="small mut" style="max-width:44ch">Si no aparece aqu\xED, este navegador o la p\xE1gina donde est\xE1 alojado el site no permite insertar reproductores de otras webs. \xC1brelo directamente en Chordify.</span><a class="btn pri" href="').concat(esc(u.page), '" target="_blank" rel="noopener noreferrer">Abrir \xAB').concat(esc(sg.title), "\xBB en Chordify \u2197</a></div>\n   ").concat(CAN_EMBED ? '<iframe src="'.concat(esc(u.embed), '" title="Chordify: ').concat(esc(sg.title), " de ").concat(esc(sg.artist), '" loading="lazy" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>') : "", '</div>\n  <div class="fx-feat">\n   <div><b>Acordes sincronizados</b>S\xED, en la p\xE1gina p\xFAblica (reproducci\xF3n con el audio original).</div>\n   <div><b>Diagramas de guitarra y piano</b>S\xED, seg\xFAn la p\xE1gina p\xFAblica del tema. Dentro del reproductor insertado: por comprobar.</div>\n   <div><b>Cuadr\xEDcula arm\xF3nica</b>No figura en la p\xE1gina p\xFAblica; por comprobar dentro del reproductor.</div>\n   <div><b>Datos de Chordify</b>Tono ').concat(esc((cf == null ? void 0 : cf.k) || "\u2014"), " \xB7 ").concat((cf == null ? void 0 : cf.bpm) || "\u2014", " BPM \xB7 ").concat(esc(((cf == null ? void 0 : cf.ch) || []).join(", ")), "</div>\n  </div>\n  ").concat((cf == null ? void 0 : cf.alt) ? '<p class="small mut">'.concat(esc(cf.alt), "</p>") : "", '\n  <details class="card" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">C\xF3digo de inserci\xF3n oficial</summary>\n   <p class="small">En Chordify, abre el tema, pulsa el men\xFA \xAB\u2026\xBB y elige <b>Embed</b>. Pega aqu\xED el c\xF3digo que te da: solo se acepta si apunta a chordify.net. ').concat(u.own ? "<b>Usando el c\xF3digo pegado.</b>" : "Ahora se usa la ruta de inserci\xF3n del propio Chordify para este tema.", '</p>\n   <textarea id="fxEmbed" rows="3" style="width:100%" placeholder="&lt;iframe src=&quot;https://chordify.net/\u2026&quot;&gt;&lt;/iframe&gt;"></textarea>\n   <div class="row" style="margin-top:8px;gap:6px"><button class="btn pri" id="fxEmbedOk">Guardar c\xF3digo</button>').concat(u.own ? '<button class="btn" id="fxEmbedDel">Quitar c\xF3digo pegado</button>' : "", "</div></details>");
+  }, fxLetraCard2 = function(sg) {
+    const R = (REF[sg.id] || [])[0], L = links2(sg), cf = FX_CF[sg.id], u = fxCfUrl2(sg.id), q = encodeURIComponent(sg.artist + " " + sg.title);
+    const pick = (p) => R == null ? void 0 : R.s.find((s) => s.p === p);
+    const cc = pick("Cifra Club"), lc = pick("LaCuerda");
+    const items = [
+      ["Cifra Club", (cc == null ? void 0 : cc.u) || L.cc, (cc == null ? void 0 : cc.st) || "unv", "Letra con acordes"],
+      ["LaCuerda", (lc == null ? void 0 : lc.u) || L.lc, (lc == null ? void 0 : lc.st) || "unv", "Letra con acordes"],
+      ["Ultimate Guitar", L.ug, "search", "Letra con acordes y tablaturas"],
+      ["Musixmatch", "https://www.musixmatch.com/search?query=" + q, "search", "Letra con licencia"],
+      ["Spotify", spLink(sg), spOf(sg) ? "ok" : "search", "Escuchar la grabaci\xF3n"],
+      ...u.page ? [["Chordify", u.page, (cf == null ? void 0 : cf.st) || "unv", (cf == null ? void 0 : cf.lyr) ? "Acordes y letra sincronizados" : "Acordes sincronizados \xB7 letra no comprobada"]] : []
+    ];
+    return '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Letra y referencias</h3>\n  <p class="small mut" style="margin:0">La letra no se guarda en la p\xE1gina: se abre en sitios con licencia. Si ten\xE9is la cifra en PDF o texto, \xABImportar letra\xBB la coloca aqu\xED, solo en este navegador.</p>\n  <div class="fx-src">'.concat(items.map(([p, url, st, d]) => {
+      var _a2, _b2;
+      return '<a href="'.concat(esc(url), '" target="_blank" rel="noopener noreferrer"><b>').concat(esc(p), ' \u2197</b><span class="small mut">').concat(esc(d), '</span><span><span class="fx-badge ').concat(((_a2 = FX_LST[st]) == null ? void 0 : _a2[1]) || "", '">').concat(esc(((_b2 = FX_LST[st]) == null ? void 0 : _b2[0]) || st), "</span></span></a>");
+    }).join(""), '</div>\n  <p class="small mut" style="margin:0">\xABComprobado\xBB = el enlace lleva al artista, el t\xEDtulo y la versi\xF3n correctos. Las b\xFAsquedas abren la lista de resultados para elegir la versi\xF3n buena.</p></div>');
+  }, fxArrPanel2 = function(sg) {
+    const m = fxMap2(sg.id), st = S.studio[sg.id] || {}, mx = st.mx || {};
+    const rows = [.../* @__PURE__ */ new Set([...m.secs.map((s) => s.label), ...Object.keys(mx)])];
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px">'.concat([["voz", "Voz principal"], ["coros", "Coros"], ["solo", "Solo(s)"], ["inicio", "Qui\xE9n cuenta / arranca"], ["bpm", "BPM de ensayo"], ["tono", "Tono de la banda"]].map(([k, l]) => '<div class="card" style="padding:14px 16px"><div class="small mut">'.concat(l, "</div><b>").concat(st[k] ? esc(st[k]) : '<span style="color:var(--warn);font-weight:500">Pendiente</span>', "</b></div>")).join(""), '</div>\n  <div class="card"><h3 style="margin-top:0">Qui\xE9n toca qu\xE9 en cada secci\xF3n</h3>\n  <div class="scroll"><table class="mx fx-mx"><thead><tr><th>Secci\xF3n</th>').concat(MEMBERS.map((mb) => '<th title="'.concat(esc(mb.role), '">').concat(mnm(mb), "</th>")).join(""), "</tr></thead>\n  <tbody>").concat(rows.map((sec) => "<tr><th>".concat(esc(sec), "</th>").concat(MEMBERS.map((mb) => {
+      var _a2;
+      return '<td><input type="text" data-fxsec="'.concat(esc(sec), '" data-fxm="').concat(mb.id, '" value="').concat(esc(((_a2 = mx[sec]) == null ? void 0 : _a2[mb.id]) || ""), '" aria-label="').concat(esc(sec), " \xB7 ").concat(esc(mb.name), '" placeholder="\u2014"></td>');
+    }).join(""), "</tr>")).join(""), '</tbody></table></div>\n  <p class="small mut" style="margin-bottom:0">Es la misma tabla de la pesta\xF1a Estudio: lo que escribas aqu\xED aparece all\xED y en las tarjetas del mapa. Nada est\xE1 asignado de antemano; vac\xEDo significa sin decidir.</p></div>\n  <div class="grid g2" style="margin-top:16px">').concat(MEMBERS.map((mb) => '<div class="card" style="padding:14px 16px;display:flex;gap:12px;align-items:center"><span class="fx-av">'.concat(avatar2(mb), "</span><div><b>").concat(esc(mb.name), '</b><div class="small mut">').concat(esc(mb.role), "</div></div></div>")).join(""), '</div>\n  <div class="row" style="margin-top:14px"><a class="btn" href="#estudio-').concat(esc(sg.id), '">Abrir la ficha completa en Estudio</a></div>');
+  }, fxStageDraw2 = function() {
+    const sg = song(fxStId), m = fxMap2(fxStId), c = fxCtx2(sg, m), voc = fxVocab2(fxStId), d = $("#fxStage");
+    d.innerHTML = '<div class="bar"><div class="ttl">'.concat(esc(sg.title), "<small>").concat(esc(sg.artist), " \xB7 suena en ").concat(esc(c.sound)).concat(c.capo ? " \xB7 capo " + c.capo : "", '</small></div>\n  <button data-fxg="-1" aria-label="Secci\xF3n anterior">\u2039</button><button data-fxg="1" aria-label="Secci\xF3n siguiente">\u203A</button>\n  <button data-fxst="-1" aria-label="Bajar medio tono">\u2212\xBD</button><button data-fxst="1" aria-label="Subir medio tono">+\xBD</button>\n  <button id="fxStClose" style="margin-left:auto">Cerrar</button></div>\n  <div class="fx-map" id="fxStMap">').concat(m.secs.map((s, i) => fxCard2(sg, s, c, voc, true).replace('class="fx-sec"', 'class="fx-sec'.concat(i === fxCur ? " cur" : "", '"'))).join(""), "</div>");
+    const el = d.querySelectorAll("#fxStMap .fx-sec")[fxCur];
+    el && el.scrollIntoView({ inline: "center", block: "nearest" });
+    d.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.id === "fxStClose") return fxStageClose2();
+      if (b.dataset.fxg) {
+        fxCur = Math.max(0, Math.min(m.secs.length - 1, fxCur + +b.dataset.fxg));
+        fxStageDraw2();
+      }
+      if (b.dataset.fxst) {
+        S.view.tr = S.view.tr || {};
+        let n = trOf(sg) + +b.dataset.fxst;
+        if (n > 11) n -= 12;
+        if (n < -11) n += 12;
+        S.view.tr[sg.id] = n;
+        save();
+        fxStageDraw2();
+      }
+    };
+  }, fxStageOpen2 = function(id) {
+    var _a2, _b2, _c;
+    let d = $("#fxStage");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "fxStage";
+      d.setAttribute("role", "dialog");
+      d.setAttribute("aria-label", "Mapa en modo escenario");
+      document.body.append(d);
+    }
+    fxStId = id;
+    fxCur = 0;
+    fxStageDraw2();
+    d.classList.add("on");
+    try {
+      (_b2 = (_a2 = document.documentElement).requestFullscreen) == null ? void 0 : _b2.call(_a2).catch(() => {
+      });
+    } catch (e) {
+    }
+    try {
+      (_c = navigator.wakeLock) == null ? void 0 : _c.request("screen").then((w) => fxWake = w).catch(() => {
+      });
+    } catch (e) {
+    }
+    document.addEventListener("keydown", fxKey2);
+  }, fxStageClose2 = function() {
+    const d = $("#fxStage");
+    d && d.classList.remove("on");
+    document.removeEventListener("keydown", fxKey2);
+    try {
+      document.fullscreenElement && document.exitFullscreen();
+    } catch (e) {
+    }
+    try {
+      fxWake && fxWake.release();
+    } catch (e) {
+    }
+    fxWake = null;
+    rerender();
+  }, fxKey2 = function(e) {
+    if (e.key === "Escape") fxStageClose2();
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const m = fxMap2(fxStId);
+      fxCur = Math.max(0, Math.min(m.secs.length - 1, fxCur + (e.key === "ArrowRight" ? 1 : -1)));
+      fxStageDraw2();
+    }
+  }, fxMount2 = function(id) {
+    var _a2;
+    const sg = song(id) || song(S.setlist[0]) || S.songs[0];
+    if (!sg || !fxOn(sg.id)) return;
+    const h2 = app.querySelector(".cl > div:last-child > h2");
+    if (!h2) return;
+    const col = h2.parentElement;
+    const keep = [...col.children].slice(0, [...col.children].findIndex((e) => e.classList.contains("meta")) + 1);
+    const letra = document.createElement("div");
+    letra.className = "fx-panel";
+    letra.id = "fxp-letra";
+    [...col.children].filter((e) => !keep.includes(e)).forEach((e) => letra.append(e));
+    letra.querySelectorAll(":scope > .row").forEach((r) => {
+      if (!r.querySelector("button") && r.querySelector("a.pill")) r.remove();
+    });
+    letra.querySelectorAll(".srcs a").forEach((a) => a.remove());
+    const srcs = letra.querySelector(".srcs");
+    if (srcs && !srcs.querySelector("button")) srcs.remove();
+    else if (srcs) (_a2 = srcs.querySelector(".mut")) == null ? void 0 : _a2.remove();
+    letra.insertAdjacentHTML("afterbegin", fxLetraCard2(sg));
+    const tabs = [["mapa", "Mapa musical"], ["tocar", "Tocar"], ["letra", "Letra"], ["arreglo", "Arreglo"]];
+    S.view.ftab = S.view.ftab || {};
+    const cur = S.view.ftab[sg.id] || "mapa";
+    col.insertAdjacentHTML("beforeend", fxSpCard2(sg));
+    col.insertAdjacentHTML("beforeend", '<div class="fx-tabs" role="tablist" aria-label="Ficha de la canci\xF3n">'.concat(tabs.map(([k, l]) => '<button role="tab" id="fxt-'.concat(k, '" aria-controls="fxp-').concat(k, '" aria-selected="').concat(k === cur, '" data-fxtab="').concat(k, '">').concat(l, "</button>")).join(""), '</div>\n   <div class="fx-panel" id="fxp-mapa" role="tabpanel" aria-labelledby="fxt-mapa" ').concat(cur === "mapa" ? "" : "hidden", ">").concat(cur === "mapa" ? fxMapPanel2(sg) : "", '</div>\n   <div class="fx-panel" id="fxp-tocar" role="tabpanel" aria-labelledby="fxt-tocar" ').concat(cur === "tocar" ? "" : "hidden", ">").concat(cur === "tocar" ? fxPlayPanel2(sg) : "", "</div>"));
+    letra.setAttribute("role", "tabpanel");
+    letra.setAttribute("aria-labelledby", "fxt-letra");
+    if (cur !== "letra") letra.hidden = true;
+    col.append(letra);
+    col.insertAdjacentHTML("beforeend", '<div class="fx-panel" id="fxp-arreglo" role="tabpanel" aria-labelledby="fxt-arreglo" '.concat(cur === "arreglo" ? "" : "hidden", ">").concat(cur === "arreglo" ? fxArrPanel2(sg) : "", "</div>"));
+    col.querySelector(".fx-tabs").onclick = (e) => {
+      const b = e.target.closest("[data-fxtab]");
+      if (!b) return;
+      S.view.ftab[sg.id] = b.dataset.fxtab;
+      save();
+      stopScroll2();
+      rerender();
+      setTimeout(() => {
+        var _a3;
+        return (_a3 = $("#fxt-" + b.dataset.fxtab)) == null ? void 0 : _a3.focus();
+      }, 0);
+    };
+    col.querySelector(".fx-tabs").onkeydown = (e) => {
+      if (!/Arrow(Left|Right)/.test(e.key)) return;
+      const i = tabs.findIndex((t) => t[0] === cur), n = tabs[(i + (e.key === "ArrowRight" ? 1 : 3)) % 4][0];
+      S.view.ftab[sg.id] = n;
+      save();
+      rerender();
+      setTimeout(() => {
+        var _a3;
+        return (_a3 = $("#fxt-" + n)) == null ? void 0 : _a3.focus();
+      }, 0);
+    };
+    fxBind2(sg, col);
+  }, fxBind2 = function(sg, col) {
+    const setV = (k, v) => {
+      S.view[k] = S.view[k] || {};
+      S.view[k][sg.id] = v;
+      save();
+      rerender();
+    };
+    const own = () => {
+      S.maps = S.maps || {};
+      if (!S.maps[sg.id]) S.maps[sg.id] = fxClone(fxMap2(sg.id));
+      return S.maps[sg.id];
+    };
+    col.querySelectorAll("[data-fxt]").forEach((b) => b.onclick = () => {
+      const v = +b.dataset.fxt;
+      let n = v === 0 ? sg.tr || 0 : trOf(sg) + v;
+      if (n > 11) n -= 12;
+      if (n < -11) n += 12;
+      setV("tr", n);
+    });
+    col.querySelectorAll("[data-fxc]").forEach((b) => b.onclick = () => {
+      var _a2, _b2, _c;
+      const c = ((_c = (_b2 = (_a2 = S.view.capo) == null ? void 0 : _a2[sg.id]) != null ? _b2 : sg.capo) != null ? _c : 0) + +b.dataset.fxc;
+      if (c >= 0 && c <= 11) setV("capo", c);
+    });
+    col.querySelectorAll("[data-fxn]").forEach((b) => b.onclick = () => {
+      S.prefs.notation = b.dataset.fxn;
+      save();
+      rerender();
+    });
+    col.querySelectorAll("[data-fxi]").forEach((b) => b.onclick = () => {
+      S.view.inst = b.dataset.fxi;
+      save();
+      rerender();
+    });
+    const e = $("#fxEdit");
+    if (e) e.onclick = () => {
+      S.view.medit = !S.view.medit;
+      save();
+      rerender();
+    };
+    const sb = $("#fxStageBtn");
+    if (sb) sb.onclick = () => fxStageOpen2(sg.id);
+    col.querySelectorAll("[data-fxe]").forEach((el) => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
+      const m = own(), s = m.secs[+el.dataset.i];
+      s[el.dataset.fxe] = el.type === "checkbox" ? el.checked : el.value;
+      save();
+      if (el.tagName === "SELECT") rerender();
+    }));
+    col.querySelectorAll("[data-fxmv]").forEach((b) => b.onclick = () => {
+      const m = own(), i = +b.dataset.i, j = i + +b.dataset.fxmv;
+      [m.secs[i], m.secs[j]] = [m.secs[j], m.secs[i]];
+      save();
+      rerender();
+    });
+    col.querySelectorAll("[data-fxdel]").forEach((b) => b.onclick = () => {
+      const m = own();
+      m.secs.splice(+b.dataset.fxdel, 1);
+      save();
+      rerender();
+    });
+    const a = $("#fxAdd");
+    if (a) a.onclick = () => {
+      const m = own();
+      m.secs.push({ id: "s" + Date.now(), type: "estrofa", label: "Nueva secci\xF3n", pat: "", note: "", bars: "", rep: "", dyn: "", cue: "", ok: false });
+      save();
+      rerender();
+    };
+    const r = $("#fxReset");
+    if (r) r.onclick = () => {
+      if (S.maps) delete S.maps[sg.id];
+      save();
+      rerender();
+    };
+    const fs = $("#fxFs");
+    if (fs) fs.onclick = () => {
+      const p = $("#fxPlayer");
+      if (p.requestFullscreen && !p.classList.contains("fs")) p.requestFullscreen().catch(() => p.classList.toggle("fs"));
+      else if (document.fullscreenElement) document.exitFullscreen();
+      else p.classList.toggle("fs");
+      if (p.classList.contains("fs") && !p.querySelector(".fxx")) {
+        p.insertAdjacentHTML("beforeend", '<button class="btn fxx" style="position:absolute;top:12px;right:12px;z-index:3">Cerrar</button>');
+        p.querySelector(".fxx").onclick = () => {
+          p.classList.remove("fs");
+          p.querySelector(".fxx").remove();
+        };
+      }
+    };
+    const eo = $("#fxEmbedOk");
+    if (eo) eo.onclick = () => {
+      const t = $("#fxEmbed").value.trim(), m = t.match(/src=["']([^"']+)["']/i), url = (m ? m[1] : t).trim();
+      let ok = false;
+      try {
+        const u = new URL(url);
+        ok = u.protocol === "https:" && /(^|\.)chordify\.net$/.test(u.hostname);
+      } catch (e2) {
+      }
+      if (!ok) return toast2("El c\xF3digo debe apuntar a https://chordify.net");
+      S.chordify = S.chordify || {};
+      S.chordify[sg.id] = { embed: url };
+      save();
+      toast2("C\xF3digo de Chordify guardado");
+      rerender();
+    };
+    const ed = $("#fxEmbedDel");
+    if (ed) ed.onclick = () => {
+      delete S.chordify[sg.id];
+      save();
+      rerender();
+    };
+    col.querySelectorAll("[data-fxsec]").forEach((el) => el.addEventListener("input", () => {
+      const st = S.studio[sg.id] = S.studio[sg.id] || {};
+      st.mx = st.mx || {};
+      st.mx[el.dataset.fxsec] = st.mx[el.dataset.fxsec] || {};
+      st.mx[el.dataset.fxsec][el.dataset.fxm] = el.value;
+      save();
+    }));
+  }, fxFromChart2 = function(sg) {
+    const txt = sg.chart || "";
+    if (!txt.trim()) return null;
+    const secs = [];
+    let cur = null;
+    const typ = (l) => /intro/i.test(l) ? "intro" : /pre/i.test(l) ? "pre" : /estribillo/i.test(l) ? "estribillo" : /puente/i.test(l) ? "puente" : /solo/i.test(l) ? "solo" : /final|outro/i.test(l) ? "final" : /estrofa|verso/i.test(l) ? "estrofa" : "inst";
+    txt.split("\n").forEach((L) => {
+      const m = L.trim().match(/^\{(.*)\}$/);
+      if (m) {
+        cur = { id: "s" + secs.length, type: typ(m[1]), label: m[1].replace(/\s*·.*$/, ""), pat: "", note: "Del borrador de acordes de la banda.", bars: "", rep: "", dyn: "", cue: "", ok: false, _c: [] };
+        secs.push(cur);
+        return;
+      }
+      if (!cur || /^#/.test(L.trim())) return;
+      L.split(/\s+/).forEach((t) => {
+        const p = parseCh(t);
+        if (p && !p.nc && cur._c.at(-1) !== t) cur._c.push(t);
+      });
+    });
+    secs.forEach((s) => {
+      s.pat = s._c.join(" ");
+      delete s._c;
+    });
+    return secs.length ? { key: sg.key, secs } : null;
+  }, spParse2 = function(t) {
+    const m = String(t).match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z0-9]{22})/) || String(t).match(/^spotify:(track|album|playlist):([A-Za-z0-9]{22})$/);
+    return m ? { type: m[1], id: m[2], url: "https://open.spotify.com/".concat(m[1], "/").concat(m[2]) } : null;
+  }, ytParse2 = function(t) {
+    const m = String(t).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }, metTick2 = function() {
+    const c = actx();
+    while (MET.next < c.currentTime + 0.12) {
+      const o = c.createOscillator(), g = c.createGain(), first = MET.beat === 0 && MET.acc;
+      o.frequency.value = first ? 1600 : 1e3;
+      g.gain.setValueAtTime(1e-4, MET.next);
+      g.gain.exponentialRampToValueAtTime(first ? 0.9 : 0.55, MET.next + 2e-3);
+      g.gain.exponentialRampToValueAtTime(1e-4, MET.next + 0.06);
+      o.connect(g).connect(c.destination);
+      o.start(MET.next);
+      o.stop(MET.next + 0.08);
+      const b = MET.beat;
+      setTimeout(() => metDot2(b), Math.max(0, (MET.next - c.currentTime) * 1e3));
+      MET.next += 60 / MET.bpm;
+      MET.beat = (MET.beat + 1) % MET.beats;
+    }
+  }, metDot2 = function(b) {
+    document.querySelectorAll("#metDots i").forEach((d, i) => d.classList.toggle("on", i === b && MET.on));
+  }, metStart2 = function() {
+    var _a2;
+    const c = actx();
+    (_a2 = c.resume) == null ? void 0 : _a2.call(c);
+    MET.on = true;
+    MET.beat = 0;
+    MET.next = c.currentTime + 0.06;
+    clearInterval(MET.timer);
+    MET.timer = setInterval(metTick2, 25);
+    metTick2();
+    const b = $("#metGo");
+    if (b) {
+      b.textContent = "\u25A0 Parar";
+      b.classList.add("on");
+    }
+  }, metStop2 = function() {
+    MET.on = false;
+    clearInterval(MET.timer);
+    MET.timer = null;
+    metDot2(-1);
+    const b = $("#metGo");
+    if (b) {
+      b.textContent = "\u25B6 Empezar";
+      b.classList.remove("on");
+    }
+  }, acf2 = function(buf, sr) {
+    let n = buf.length, rms = 0;
+    for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / n) < 0.01) return -1;
+    let a = 0, b = n - 1;
+    const th = 0.2;
+    for (let i = 0; i < n / 2; i++) if (Math.abs(buf[i]) < th) {
+      a = i;
+      break;
+    }
+    for (let i = 1; i < n / 2; i++) if (Math.abs(buf[n - i]) < th) {
+      b = n - i;
+      break;
+    }
+    const x = buf.slice(a, b), m = x.length, c = new Float32Array(m);
+    for (let i = 0; i < m; i++) for (let j = 0; j < m - i; j++) c[i] += x[j] * x[j + i];
+    let d = 0;
+    while (d < m - 1 && c[d] > c[d + 1]) d++;
+    let mx = -1, p = -1;
+    for (let i = d; i < m; i++) if (c[i] > mx) {
+      mx = c[i];
+      p = i;
+    }
+    if (p < 1 || p >= m - 1) return -1;
+    const x1 = c[p - 1], x2 = c[p], x3 = c[p + 1], A = (x1 + x3 - 2 * x2) / 2, B2 = (x3 - x1) / 2;
+    if (A) p = p - B2 / (2 * A);
+    return sr / p;
+  }, tunStop2 = function() {
+    TUN.on = false;
+    cancelAnimationFrame(TUN.raf);
+    TUN.stream && TUN.stream.getTracks().forEach((t) => t.stop());
+    TUN.stream = null;
+    const b = $("#tunGo");
+    if (b) {
+      b.textContent = "\u{1F3A4} Activar afinador";
+      b.classList.remove("on");
+    }
+  }, tunLoop2 = function() {
+    if (!TUN.on) return;
+    TUN.an.getFloatTimeDomainData(TUN.buf);
+    const f = acf2(TUN.buf, actx().sampleRate);
+    if (f > 25 && f < 1500) {
+      tunSm = tunSm ? tunSm * 0.6 + f * 0.4 : f;
+      const midi = 69 + 12 * Math.log2(tunSm / 440), tg = AXT.target(midi), cents = Math.round((midi - tg) * 100);
+      const el = $("#tunNote");
+      if (el) {
+        el.innerHTML = "<b>".concat(esc(mName(tg)), "</b><span>").concat(cents > 0 ? "+" : "").concat(cents, " cents \xB7 ").concat(tunSm.toFixed(1), " Hz</span>");
+        el.className = Math.abs(cents) <= 5 ? "ok" : "";
+      }
+      const nd = $("#tunNeedle");
+      if (nd) nd.style.transform = "rotate(".concat(Math.max(-50, Math.min(50, cents)) * 0.9, "deg)");
+      document.querySelectorAll("[data-str]").forEach((b) => b.classList.toggle("on", +b.dataset.str === tg));
+    }
+    TUN.raf = requestAnimationFrame(tunLoop2);
+  }, refTone2 = function(m) {
+    var _a2;
+    const c = actx();
+    (_a2 = c.resume) == null ? void 0 : _a2.call(c);
+    try {
+      TUN.osc && TUN.osc.stop();
+    } catch (e) {
+    }
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle";
+    o.frequency.value = mFreq(m);
+    g.gain.setValueAtTime(1e-4, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.4, c.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(1e-4, c.currentTime + 2.2);
+    o.connect(g).connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + 2.3);
+    TUN.osc = o;
+  }, ytLoad2 = function() {
+    return ytApi || (ytApi = new Promise((ok, ko) => {
+      if (window.YT && YT.Player) return ok(YT);
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prev && prev();
+        ok(YT);
+      };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = () => {
+        ytApi = null;
+        ko();
+      };
+      document.head.append(s);
+      setTimeout(() => ko(), 9e3);
+    }));
+  }, ytOpen2 = function(v, start) {
+    var _a2, _b2;
+    const host = $("#ytHost");
+    if (!host) return;
+    ytStop2();
+    if (!CAN_EMBED) {
+      host.innerHTML = '<div class="card" style="text-align:center"><p class="small">En esta vista previa los v\xEDdeos se abren en YouTube; en la web alojada se ven aqu\xED, con velocidad y bucle A-B.</p><a class="btn pri" href="https://www.youtube.com/watch?v='.concat(encodeURIComponent(v.v)).concat(v.start ? "&t=" + Math.floor(v.start) + "s" : "", '" target="_blank" rel="noopener noreferrer">\u25B6 Ver \xAB').concat(esc(v.t || "v\xEDdeo"), "\xBB en YouTube \u2197</a></div>");
+      return;
+    }
+    host.innerHTML = '<div class="ax-yt"><div id="ytP"></div></div>';
+    ytLoad2().then((YT2) => {
+      ytPlayer = new YT2.Player("ytP", { host: "https://www.youtube-nocookie.com", videoId: v.v, playerVars: { rel: 0, playsinline: 1, start: Math.floor(v.start || start || 0) }, events: { onReady: () => {
+        var _a3;
+        (_a3 = $("#ytCtl")) == null ? void 0 : _a3.removeAttribute("hidden");
+      } } });
+    }).catch(() => {
+      host.innerHTML = '<div class="ax-yt"><iframe src="https://www.youtube-nocookie.com/embed/'.concat(encodeURIComponent(v.v), "?rel=0&playsinline=1").concat(v.start ? "&start=" + Math.floor(v.start) : "", '" title="').concat(esc(v.t || "V\xEDdeo de YouTube"), '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>');
+    });
+    ytAB = { a: (_a2 = v.start) != null ? _a2 : null, b: (_b2 = v.end) != null ? _b2 : null, on: false };
+    axAB2();
+    const t = $("#ytTitle");
+    if (t) t.innerHTML = "<b>".concat(esc(v.t || "V\xEDdeo"), '</b> <a class="small" href="https://www.youtube.com/watch?v=').concat(encodeURIComponent(v.v), '" target="_blank" rel="noopener noreferrer">Abrir en YouTube \u2197</a>');
+  }, ytStop2 = function() {
+    clearInterval(ytLoop);
+    ytLoop = null;
+    try {
+      ytPlayer && ytPlayer.destroy();
+    } catch (e) {
+    }
+    ytPlayer = null;
+  }, axAB2 = function() {
+    const e = $("#ytAB");
+    if (e) e.textContent = "A ".concat(ytAB.a == null ? "\u2014" : fmtT(ytAB.a), " \xB7 B ").concat(ytAB.b == null ? "\u2014" : fmtT(ytAB.b));
+    const l = $("#ytLoopBtn");
+    if (l) {
+      l.classList.toggle("on", ytAB.on);
+      l.textContent = ytAB.on ? "Bucle activado" : "Activar bucle";
+    }
+  }, gcalUrl2 = function(e) {
+    const d = ensDate(e), end = new Date(d.getTime() + (+e.dur || 3) * 36e5), f = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const songs = (e.songs || []).map((id) => {
+      var _a2;
+      return (_a2 = song(id)) == null ? void 0 : _a2.title;
+    }).filter(Boolean).join(", ");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Ensayo The Primates") + "&dates=" + f(d) + "/" + f(end) + "&location=" + encodeURIComponent(e.place || "") + "&details=" + encodeURIComponent((songs ? "Temas: " + songs + "\n" : "") + (e.notes || ""));
+  }, icsText2 = function(e) {
+    const d = ensDate(e), end = new Date(d.getTime() + (+e.dur || 3) * 36e5), f = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const songs = (e.songs || []).map((id) => {
+      var _a2;
+      return (_a2 = song(id)) == null ? void 0 : _a2.title;
+    }).filter(Boolean).join(", ");
+    const t = (s) => String(s || "").replace(/[\\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Primates//Ensayos//ES", "BEGIN:VEVENT", "UID:" + e.id + "@theprimates", "DTSTAMP:" + f(/* @__PURE__ */ new Date()), "DTSTART:" + f(d), "DTEND:" + f(end), "SUMMARY:Ensayo The Primates", "LOCATION:" + t(e.place), "DESCRIPTION:" + t((songs ? "Temas: " + songs + "\n" : "") + (e.notes || "")), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  }, ensDialog2 = function(e) {
+    const d = $("#dlg"), isNew = !e;
+    e = e || { id: "e" + Date.now(), date: "", time: "20:00", dur: 3, place: "Sonic Boom \xB7 C. de Albasanz 79, Madrid", songs: [], att: {}, notes: "" };
+    d.innerHTML = '<form method="dialog" id="ef" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Nuevo ensayo" : "Editar ensayo", '</h3>\n  <div class="row"><label class="f">Fecha<input type="date" name="date" required value="').concat(esc(e.date), '"></label><label class="f">Hora<input type="time" name="time" value="').concat(esc(e.time), '"></label><label class="f">Horas<input type="number" name="dur" min="1" max="8" step="0.5" value="').concat(esc(e.dur), '" style="width:80px"></label></div>\n  <label class="f">Lugar<input type="text" name="place" value="').concat(esc(e.place), '"></label>\n  <div class="f">Temas<div class="ax-pick">').concat(S.setlist.map(song).filter(Boolean).map((s) => '<label><input type="checkbox" name="songs" value="'.concat(esc(s.id), '" ').concat((e.songs || []).includes(s.id) ? "checked" : "", "> ").concat(esc(s.title), "</label>")).join(""), '</div></div>\n  <label class="f">Notas<textarea name="notes" style="font-family:inherit;font-size:16px">').concat(esc(e.notes), '</textarea></label>\n  <div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.showModal();
+    d.querySelector("#ef").onsubmit = (ev) => {
+      const v = ev.submitter && ev.submitter.value;
+      if (v === "cancel") return;
+      if (v === "del") {
+        S.ensayos = S.ensayos.filter((x) => x.id !== e.id);
+        save();
+        rerender();
+        return;
+      }
+      const fd = new FormData(ev.target);
+      Object.assign(e, { date: fd.get("date"), time: fd.get("time"), dur: fd.get("dur"), place: fd.get("place"), notes: fd.get("notes"), songs: fd.getAll("songs") });
+      if (isNew) S.ensayos.push(e);
+      S.view.ensM = e.date.slice(0, 7);
+      save();
+      rerender();
+    };
+  }, fxSpFake2 = function(sg, sp) {
+    return '<div class="fx-spf"><div class="fx-spart" aria-hidden="true">'.concat(esc((sg.title.match(/[A-Za-z0-9]/) || ["\u266A"])[0]), '</div>\n  <div class="fx-spmeta"><div class="fx-sptop">').concat(SP_GLYPH, "<span>Spotify</span></div><b>").concat(esc(sg.title), "</b><span>").concat(esc(sg.artist)).concat(sp.alb ? " \xB7 " + esc(sp.alb) : "").concat(sp.bpm ? " \xB7 " + sp.bpm + " BPM" : "", '</span></div>\n  <a class="fx-spgo" href="').concat(esc(sp.url), '" target="_blank" rel="noopener noreferrer" aria-label="Escuchar ').concat(esc(sg.title), ' en Spotify">\u25B6</a></div>');
+  }, fxSpCard2 = function(sg) {
+    const sp = spOf(sg);
+    if (!sp) return '<div class="fx-sp card"><div class="row" style="gap:10px;align-items:center">'.concat(SP_GLYPH, '<b>Escuchar en Spotify</b></div>\n   <p class="small mut" style="margin:6px 0 10px">A\xFAn no est\xE1 fijada la grabaci\xF3n de este tema. B\xFAscala, copia su enlace (\xABCompartir\xBB \u2192 \xABCopiar enlace\xBB) y p\xE9galo: desde entonces suena aqu\xED.</p>\n   <div class="row" style="gap:6px"><a class="btn" href="').concat(esc(AX_URL.spSearch(sg)), '" target="_blank" rel="noopener noreferrer">Buscar en Spotify \u2197</a><input type="url" id="fxSpIn" placeholder="https://open.spotify.com/track/\u2026" style="flex:1;min-width:180px"><button class="btn pri" id="fxSpOk">Guardar</button></div></div>');
+    return '<div class="fx-sp">'.concat(CAN_EMBED ? '<iframe class="fx-spi" src="https://open.spotify.com/embed/'.concat(sp.type, "/").concat(sp.id, '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>') : fxSpFake2(sg, sp), '\n   <div class="small mut fx-spn">').concat(CAN_EMBED ? "" : "En esta vista previa el reproductor se abre en Spotify; en la web alojada suena aqu\xED mismo. ", '<button class="lnk" id="fxSpChg">Cambiar grabaci\xF3n</button></div></div>');
+  }, cxCard2 = function(c) {
+    var _a2, _b2, _c;
+    const T = CX_T[c.type] || CX_T.riff, likes = Object.keys(c.likes || {}), me = cxMe(), link = cxSafeUrl(c.link || "");
+    return '<article class="card cx-card" style="--c:'.concat(T[1], '" id="cx-').concat(esc(c.id), '">\n<div class="row" style="justify-content:space-between;gap:6px"><span class="cx-type">').concat(T[0], '</span><select class="cx-st" data-cxst="').concat(esc(c.id), '" aria-label="Estado">').concat(CX_ST.map((s) => "<option ".concat(c.status === s ? "selected" : "", ">").concat(s, "</option>")).join(""), "</select></div>\n<h3>").concat(esc(c.title), '</h3>\n<div class="small mut cx-by">').concat(mnm(c.by) || "Sin firmar", " \xB7 ").concat(cxDate(c.at)).concat(c.song ? ' \xB7 para <a href="#chords-'.concat(esc(c.song), '">').concat(esc(((_a2 = song(c.song)) == null ? void 0 : _a2.title) || ""), "</a>") : "", "</div>\n").concat(c.key || c.bpm || c.sig ? '<div class="cx-tags">'.concat(c.key ? "<span>Tono ".concat(esc(c.key), "</span>") : "").concat(c.bpm ? "<span>".concat(esc(c.bpm), " BPM</span>") : "").concat(c.sig ? "<span>".concat(esc(c.sig), "</span>") : "", "</div>") : "", "\n").concat(c.chords ? '<div class="cx-chords">'.concat(cxChords(c.chords).replace(/\n/g, "<br>"), "</div>") : "", "\n").concat(c.notes ? '<p class="cx-notes">'.concat(esc(c.notes).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(c.audioUrl && cxBlobUrl(c.audioUrl) ? c.vid ? '<video controls playsinline preload="metadata" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%;border-radius:12px;max-height:60vh;background:#000"></video>') : '<audio controls preload="none" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%"></audio>') : c.audio ? '<audio controls preload="none" data-cxa="'.concat(esc(c.id), '" style="width:100%"></audio>') : "", "\n").concat((c.files || []).length ? '<div class="cx-files">'.concat(c.files.map((f, i) => {
+      const u = f.url ? cxBlobUrl(f.url) : "";
+      return u && /^image\//.test(f.type) ? '<a href="'.concat(esc(u), '" target="_blank" rel="noopener"><img src="').concat(esc(u), '" alt="').concat(esc(f.name), '" loading="lazy"></a>') : u ? '<a class="cx-f" href="'.concat(esc(u), '" target="_blank" rel="noopener">').concat(cxIcon(f.type), " ").concat(esc(f.name), "</a>") : '<button class="cx-f" type="button" data-cxlf="'.concat(esc(c.id), '" data-i="').concat(i, '">').concat(cxIcon(f.type), " ").concat(esc(f.name), "</button>");
+    }).join(""), "</div>") : "", "\n").concat(link ? '<a class="btn" href="'.concat(esc(link), '" target="_blank" rel="noopener noreferrer" style="align-self:flex-start">Abrir enlace \u2197</a>') : "", '\n<div class="cx-likes"><button class="btn ').concat(me && ((_b2 = c.likes) == null ? void 0 : _b2[me]) ? "on" : "", '" data-cxl="').concat(esc(c.id), '" aria-pressed="').concat(!!(me && ((_c = c.likes) == null ? void 0 : _c[me])), '">').concat(CX_LIKE, " ").concat(likes.length || "", '</button><span class="cx-avs">').concat(likes.map((id) => mav(id)).join(""), '</span></div>\n<details class="cx-com"><summary class="small">').concat((c.com || []).length ? "".concat(c.com.length, " comentario").concat(c.com.length > 1 ? "s" : "") : "Comentar", "</summary>\n").concat((c.com || []).map((k, i) => {
+      var _a3;
+      return '<div class="cx-k">'.concat(mav(k.by), '<div><b class="small">').concat(esc(((_a3 = MEMBERS.find((m) => m.id === k.by)) == null ? void 0 : _a3.name) || "\u2014"), '</b> <span class="small mut">').concat(cxDate(k.at), "</span><div>").concat(esc(k.t), "</div></div>").concat(k.by === me ? '<button class="lnk small" data-cxkd="'.concat(esc(c.id), '" data-i="').concat(i, '">Borrar</button>') : "", "</div>");
+    }).join(""), '\n<form class="row cx-kf" data-cxk="').concat(esc(c.id), '" style="gap:6px"><input type="text" name="t" required placeholder="').concat(me ? "Tu comentario" : "Elige qui\xE9n eres arriba para comentar", '" ').concat(me ? "" : "disabled", ' style="flex:1;min-width:140px"><button class="btn" ').concat(me ? "" : "disabled", '>Enviar</button></form></details>\n<div class="row" style="gap:6px;margin-top:auto">').concat(c.status === "En el Lab" ? '<a class="btn" href="#lab">Ver en el Lab</a>' : '<button class="btn pri" data-cxlab="'.concat(esc(c.id), '">Pasar al Lab</button>'), '<button class="btn" data-cxe="').concat(esc(c.id), '">Editar</button></div>\n</article>');
+  }, cxDialog2 = function(c) {
+    const d = $("#dlg"), isNew = !c;
+    c = c || { title: "", type: "riff", by: cxMe(), key: "", bpm: "", sig: "", chords: "", notes: "", link: "", song: "" };
+    d.innerHTML = '<form method="dialog" id="cxf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Colgar idea" : "Editar idea", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(c.title), '" placeholder="Ej.: Riff en Mi para abrir el concierto"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(Object.entries(CX_T).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(c.type === k ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Qui\xE9n la cuelga <select name="by" required><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(c.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label></div>\n<div class="row"><label class="f">Tono<input type="text" name="key" value="').concat(esc(c.key), '" placeholder="Em" style="max-width:90px"></label><label class="f">BPM<input type="text" name="bpm" inputmode="numeric" value="').concat(esc(c.bpm), '" placeholder="120" style="max-width:90px"></label><label class="f">Comp\xE1s<input type="text" name="sig" value="').concat(esc(c.sig), '" placeholder="4/4" style="max-width:90px"></label>\n<label class="f">Para un tema (opcional) <select name="song"><option value="">Tema nuevo</option>').concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(c.song === s.id ? "selected" : "", ">").concat(esc(s.title), "</option>")).join(""), '</select></label></div>\n<label class="f">Acordes / progresi\xF3n<textarea name="chords" rows="2" style="font-family:ui-monospace,Menlo,monospace;font-size:16px" placeholder="Em G D A | Em G D C">').concat(esc(c.chords), '</textarea></label>\n<label class="f">Notas, letra propia o c\xF3mo se toca<textarea name="notes" rows="3" style="font-family:inherit;font-size:16px">').concat(esc(c.notes), '</textarea></label>\n<label class="f">Enlace (BandLab, Drive, Dropbox, YouTube\u2026)<input type="url" name="link" value="').concat(esc(c.link), '" placeholder="https://\u2026"></label>\n<div class="card" style="padding:12px 14px"><b class="small">Audio</b> <span class="small mut">').concat(c.audio ? "Hay un audio guardado. Uno nuevo lo sustituye." : "Opcional: nota de voz, v\xEDdeo o maqueta (m\xE1x. 32 MB).", '</span>\n<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn pri" id="cxRec">\u25CF Grabar nota de voz</button><label class="btn cx-pick">\u{1F3A5} Grabar v\xEDdeo<input type="file" name="vid" accept="video/*" capture="environment" hidden></label><label class="btn cx-pick">Subir audio<input type="file" name="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label><span class="small" id="cxRecS"></span></div><audio id="cxPrev" controls playsinline preload="none" hidden style="width:100%;margin-top:8px"></audio><p class="small muted" style="margin:6px 0 0">En iPhone, la primera vez Safari pide permiso de micr\xF3fono: pulsa \xABPermitir\xBB. Si lo denegaste: Ajustes \u203A Apps \u203A Safari \u203A Micr\xF3fono \u203A Preguntar.</p>\n').concat(c.audio || c.audioUrl ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" name="noaudio"> Quitar el audio</label>' : "", '</div>\n<div class="card" style="padding:12px 14px"><b class="small">Archivos</b> <span class="small mut">Partitura, foto de la libreta, PDF, v\xEDdeo o texto (m\xE1x. 32 MB cada uno).</span>\n<input type="file" name="att" multiple accept="image/*,application/pdf,video/*,audio/*,text/plain,.txt,.md,.pdf" style="margin-top:8px;width:100%">\n').concat((c.files || []).length ? '<div class="small" style="margin-top:6px">'.concat(c.files.map((f, i) => '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="rmf" value="'.concat(i, '"> Quitar ').concat(esc(f.name), "</label>")).join(""), "</div>") : "", '</div>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.showModal();
+    let rec = null, recBlob = null, chunks = [];
+    const cxMime = () => {
+      if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+      return ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    };
+    const prev = d.querySelector("#cxPrev"), showPrev = (b) => {
+      try {
+        prev.src = URL.createObjectURL(b);
+        prev.hidden = false;
+      } catch (e) {
+      }
+    };
+    d.querySelectorAll(".cx-pick input").forEach((inp) => inp.onchange = () => {
+      const f = inp.files[0];
+      if (!f) return;
+      recBlob = null;
+      d.querySelector("#cxRecS").textContent = "".concat(f.name, " (").concat(Math.round(f.size / 1024), " KB)");
+      if (/^audio/.test(f.type)) showPrev(f);
+      else prev.hidden = true;
+    });
+    let t0 = 0, tick = null;
+    d.querySelector("#cxRec").onclick = async (e) => {
+      var _a2;
+      const b = e.currentTarget, s = d.querySelector("#cxRecS");
+      if (rec && rec.state === "recording") {
+        rec.stop();
+        return;
+      }
+      try {
+        if (!((_a2 = navigator.mediaDevices) == null ? void 0 : _a2.getUserMedia) || !window.MediaRecorder) throw { name: "NoSupport" };
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        const mt = cxMime();
+        rec = mt ? new MediaRecorder(st, { mimeType: mt, audioBitsPerSecond: 128e3 }) : new MediaRecorder(st);
+        chunks = [];
+        rec.ondataavailable = (x) => {
+          if (x.data && x.data.size) chunks.push(x.data);
+        };
+        rec.onstop = () => {
+          clearInterval(tick);
+          st.getTracks().forEach((t) => t.stop());
+          const ty = (rec.mimeType || mt || "audio/mp4").split(";")[0];
+          recBlob = new Blob(chunks, { type: ty });
+          b.textContent = "\u25CF Grabar otra vez";
+          b.classList.remove("rec");
+          s.textContent = "Grabado ".concat(Math.round((Date.now() - t0) / 1e3), " s (").concat(Math.round(recBlob.size / 1024), " KB)");
+          showPrev(recBlob);
+        };
+        rec.start(1e3);
+        t0 = Date.now();
+        b.textContent = "\u25A0 Parar";
+        b.classList.add("rec");
+        s.textContent = "Grabando\u2026 0 s";
+        tick = setInterval(() => s.textContent = "Grabando\u2026 ".concat(Math.round((Date.now() - t0) / 1e3), " s"), 500);
+      } catch (err) {
+        s.textContent = err && err.name === "NotAllowedError" ? "Micr\xF3fono bloqueado. En iPhone: Ajustes \u203A Apps \u203A Safari \u203A Micr\xF3fono \u203A Preguntar, y recarga la p\xE1gina." : "Aqu\xED no se puede grabar directamente (pasa dentro de Claude). Usa \xABGrabar v\xEDdeo\xBB o \xABSubir audio\xBB, o abre la web en Safari.";
+      }
+    };
+    d.querySelector("#cxf").onsubmit = async (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (rec && rec.state === "recording") rec.stop();
+      if (v === "cancel") return;
+      if (v === "del") {
+        S.comp = S.comp.filter((x) => x !== c);
+        if (c.audio) cxDel(c.id);
+        if (c.audioN && typeof SX !== "undefined" && SX.db) for (let i = 0; i < c.audioN; i++) SX.db.collection("aud").doc(c.id + "_" + i).delete().catch(() => {
+        });
+        save();
+        rerender();
+        return;
+      }
+      const fd = new FormData(e.target), o = Object.fromEntries(["title", "type", "by", "key", "bpm", "sig", "chords", "notes", "link", "song"].map((k) => [k, String(fd.get(k) || "").trim()]));
+      if (o.link && !cxSafeUrl(o.link)) o.link = "";
+      const file = fd.get("file"), vid = fd.get("vid");
+      let blob = recBlob || (vid && vid.size ? vid : null) || (file && file.size ? file : null);
+      if (blob && blob.size > 32 * 1024 * 1024) {
+        toast2("El archivo supera 32 MB: graba un trozo m\xE1s corto");
+        blob = null;
+      }
+      if (isNew) {
+        c = __spreadValues({ id: "cx" + Date.now(), at: Date.now(), status: "Idea", likes: {}, com: [] }, o);
+        S.comp.push(c);
+      } else Object.assign(c, o);
+      if (fd.get("noaudio")) {
+        c.audio = false;
+        cxDel(c.id);
+      }
+      if (fd.get("noaudio")) delete c.audioUrl;
+      if (fd.get("noaudio") && c.audioN) {
+        const n = c.audioN;
+        delete c.audioN;
+        if (typeof SX !== "undefined" && SX.db) for (let i = 0; i < n; i++) SX.db.collection("aud").doc(c.id + "_" + i).delete().catch(() => {
+        });
+      }
+      if (blob) {
+        c.vid = /^video/.test(blob.type || "");
+        try {
+          await cxPut(c.id, blob);
+          c.audio = true;
+        } catch (err) {
+        }
+        const up = await cxUp(blob instanceof File ? blob : new File([blob], "nota-de-voz." + (/mp4|aac/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm"), { type: blob.type || "audio/mp4" }));
+        if (up) {
+          c.audioUrl = up.url;
+          c.audio = true;
+        } else if (await cxShare(c, blob)) c.audio = true;
+        else if (!c.audio) toast2("No se pudo guardar el audio");
+      }
+      const rm = fd.getAll("rmf").map(Number);
+      if (rm.length) c.files = (c.files || []).filter((f, i) => !rm.includes(i));
+      for (const f of fd.getAll("att")) {
+        if (!f || !f.size) continue;
+        if (f.size > 32 * 1024 * 1024) {
+          toast2(f.name + ": supera 32 MB");
+          continue;
+        }
+        const up = await cxUp(f);
+        c.files = c.files || [];
+        if (up) c.files.push(up);
+        else {
+          const k = c.id + ":f:" + Date.now() + Math.random().toString(36).slice(2, 6);
+          try {
+            await cxPut(k, f);
+            c.files.push({ local: k, name: f.name, type: f.type, size: f.size });
+          } catch (e2) {
+            toast2("No se pudo guardar " + f.name);
+          }
+        }
+      }
+      if (o.by && !S.prefs.me) S.prefs.me = o.by;
+      save();
+      rerender();
+    };
+  }, sxDirty2 = function() {
+    try {
+      if (!SX.db || SX.ro) return;
+    } catch (e) {
+      return;
+    }
+    clearTimeout(SX.t);
+    SX.t = setTimeout(sxPush2, 700);
+  }, sxPush2 = function() {
+    clearTimeout(SX.t);
+    for (const c of Object.keys(SX_COLS)) {
+      if (!SX.ready[c]) continue;
+      const list = SX_COLS[c]() || [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const it of list) {
+        if (!it || !it.id) continue;
+        seen.add(it.id);
+        const j = JSON.stringify(it);
+        if (SX.last[c][it.id] !== j) {
+          SX.last[c][it.id] = j;
+          const body = sxClean(it), k = c + "/" + it.id;
+          SX_P.set(k, { op: "set", body });
+          sxQ2(() => SX.db.collection(c).doc(it.id).set(body), k);
+        }
+      }
+      for (const id of Object.keys(SX.last[c])) if (!seen.has(id)) {
+        delete SX.last[c][id];
+        const k = c + "/" + id;
+        SX_P.set(k, { op: "del" });
+        sxQ2(() => SX.db.collection(c).doc(id).delete(), k);
+      }
+    }
+  }, sxQ2 = function(fn, k) {
+    const done = () => {
+      if (k) SX_P.delete(k);
+    };
+    SX.q = SX.q.then(fn).then(done).catch((e) => {
+      done();
+      if ((e == null ? void 0 : e.code) === "invalid_argument") {
+        if (!SX.ro) {
+          SX.ro = true;
+          SX.state = "ro";
+          sxBadge2();
+          toast2("Puedes ver lo compartido, pero no tienes permiso para escribir");
+        }
+      } else if ((e == null ? void 0 : e.code) === "quota_exceeded") toast2("La base de datos compartida est\xE1 llena");
+      else if ((e == null ? void 0 : e.code) === "unavailable") return new Promise((r) => setTimeout(r, 800 + Math.random() * 800)).then(fn).catch(() => {
+      });
+      else console.warn("db", e);
+    });
+  }, sxApply2 = function(c, snap) {
+    const remote = snap.docs.map((d) => __spreadProps(__spreadValues({}, sxClean(d.data())), { id: d.id }));
+    if (!SX.ready[c]) {
+      SX.ready[c] = true;
+      S.prefs.sx = S.prefs.sx || {};
+      const ids = new Set(remote.map((r) => r.id));
+      const mine = S.prefs.sx[c] ? [] : (SX_COLS[c]() || []).filter((x) => x && x.id && !ids.has(x.id));
+      S.prefs.sx[c] = 1;
+      remote.forEach((r) => SX.last[c][r.id] = JSON.stringify(r));
+      let list = remote.concat(mine);
+      if (c === "ens" && !list.length && typeof ENS_SEED === "function") list = ENS_SEED();
+      SX_SET[c](list);
+      save();
+      sxPush2();
+    } else {
+      sxPush2();
+      const pend = (id) => SX_P.get(c + "/" + id);
+      const list = remote.filter((r) => {
+        var _a2;
+        return ((_a2 = pend(r.id)) == null ? void 0 : _a2.op) !== "del";
+      }).map((r) => {
+        const p = pend(r.id);
+        if (p) return sxClean(p.body);
+        SX.last[c][r.id] = JSON.stringify(r);
+        return r;
+      });
+      for (const [k, p] of SX_P) if (k.startsWith(c + "/") && p.op === "set" && !list.find((x) => x.id === p.body.id)) list.push(sxClean(p.body));
+      for (const id of Object.keys(SX.last[c])) if (!list.find((r) => r.id === id)) delete SX.last[c][id];
+      const ord = new Map((SX_COLS[c]() || []).map((x, i) => [x.id, i]));
+      list.sort((a, b) => {
+        var _a2, _b2;
+        return ((_a2 = ord.get(a.id)) != null ? _a2 : 1e9) - ((_b2 = ord.get(b.id)) != null ? _b2 : 1e9);
+      });
+      SX_SET[c](list);
+      save();
+    }
+    const v = (location.hash || "#historia").slice(1).split("-")[0];
+    if (SX_VIEW[c].includes(v)) {
+      if (sxBusy()) sxPend.add(c);
+      else rerender();
+    }
+    sxBadge2();
+  }, sxBadge2 = function() {
+    const txt = SX.state === "on" ? "\u25CF Compartido con la banda" : SX.state === "ro" ? "\u25CF Compartido (solo lectura)" : SX.state === "wait" ? "\u25CB Conectando con los datos de la banda\u2026" : SX.state === "slow" ? "\u25CB Sin conexi\xF3n con los datos compartidos: lo que hagas se guarda aqu\xED y se enviar\xE1 al volver" : "\u25CB Guardado solo en este navegador";
+    document.querySelectorAll(".sx-st").forEach((e) => {
+      e.textContent = txt;
+      e.dataset.s = SX.state;
+    });
+  }, viewHead2 = function(v) {
+    const h = VH[v];
+    if (!h) return;
+    app.insertAdjacentHTML("afterbegin", '<header class="vh" style="--vh:'.concat(h[1], '" aria-hidden="true"><div class="vh-glow"></div><img class="').concat(VH_INK.includes(h[0]) ? "ink" : "", '" src="img/head/').concat(h[0], '.webp" alt="" width="320" height="320" decoding="async" fetchpriority="high"></header>'));
+  }, vxInd2 = function() {
+    const nav = document.getElementById("tabs");
+    if (!nav) return;
+    let ind = nav.querySelector(".ind");
+    if (!ind) {
+      ind = document.createElement("span");
+      ind.className = "ind";
+      ind.setAttribute("aria-hidden", "true");
+      nav.prepend(ind);
+    }
+    const a = nav.querySelector("a[aria-current=page]");
+    if (!a) {
+      ind.style.width = "0";
+      return;
+    }
+    ind.style.width = a.offsetWidth + "px";
+    ind.style.transform = "translateX(".concat(a.offsetLeft, "px)");
+    const l = a.offsetLeft - nav.scrollLeft, r = l + a.offsetWidth;
+    if (l < 0 || r > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
+  }, vxReveal2 = function() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    vxIO && vxIO.disconnect();
+    const els = [...app.querySelectorAll(".card:not(.rv),.ph figure,ol.sl>li,.cx-card,.fx-sec,.ax-vid,.mem:not(.rv)")].filter((e) => !e.closest(".rv") && !e.closest("#fxStage"));
+    if (!("IntersectionObserver" in window)) return;
+    vxIO = new IntersectionObserver((es) => es.forEach((en) => {
+      if (en.isIntersecting) {
+        en.target.classList.add("in");
+        vxIO.unobserve(en.target);
+      }
+    }), { rootMargin: "0px 0px -6% 0px" });
+    let i = 0;
+    els.forEach((e) => {
+      if (e.classList.contains("in")) return;
+      e.classList.add("rvx");
+      e.style.setProperty("--d", Math.min(i++ % 8, 7) * 0.05 + "s");
+      vxIO.observe(e);
+    });
+  }, vxAfter2 = function() {
+    requestAnimationFrame(() => {
+      vxInd2();
+      vxReveal2();
+    });
+  };
+  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  const MEMBERS = [
+    {
+      id: "papa",
+      name: "Pap\xE1 Primate",
+      role: "Bater\xEDa (y multiinstrumentista)",
+      img: "img/papa.webp",
+      av: { hair: "grey", beard: "#8e8e8e", bg: ["#c7c7cc", "#8e8e93"] },
+      bio: "La presencia tutelar. Llega tarde a los ensayos, pero cuando se sienta convierte \xABel pur\xE9 sonoro en groove\xBB. Escucha el tema con cascos, decodifica la bater\xEDa y la clava. Ya descargaba amplis en los noventa."
+    },
+    {
+      id: "manu",
+      name: "Manu",
+      role: "Voz",
+      img: "img/manu.webp",
+      av: { hair: "bald", beard: "#6b6b6b", bg: ["#d1d1d6", "#7c7c80"] },
+      bio: "Nuestro Portu, el \xFAltimo en llegar: vino para un fin de semana y se qued\xF3. Anti-postureo, humor punzante y manos de artificiero con todos los cacharros de la sala. Debut\xF3 como vocalista en la Sala Caravan; de su repertorio, \xABLa Matar\xE9\xBB y la empinad\xEDsima \xABCreep\xBB."
+    },
+    {
+      id: "alex",
+      name: "\xC1lex",
+      role: "Voz y guitarra r\xEDtmica y solista",
+      img: "img/alex.webp",
+      av: { hair: "dark", beard: "#2c2c2e", bg: ["#aeaeb2", "#48484a"] },
+      bio: "El frontman. Cre\xF3 el grupo en 2015, lo toca todo y lo canta con descaro punky. Su Fender va anclada en el 10. Para el bis: Proud Mary, Bobby Jean, Sympathy for the Devil y Knockin\u2019 on Heaven\u2019s Door."
+    },
+    {
+      id: "joako",
+      name: "Joako",
+      role: "Guitarra mel\xF3dica, arreglos y producci\xF3n",
+      img: "img/joako.webp",
+      av: { hair: "short", beard: null, bg: ["#e5e5ea", "#8e8e93"] },
+      bio: "El verso suelto en el exilio neerland\xE9s. Analista del sonido, cautivo de la s\xEDncopa, compositor y productor. Culpable de la primera p\xFAa y del primer Sol mayor de Jimmy."
+    },
+    {
+      id: "jimmy",
+      name: "Jimmy",
+      role: "Teclados y sintes (CK61), guitarra y organizaci\xF3n",
+      img: "img/jimmy.webp",
+      av: { hair: "bald", beard: "#3a3a3c", smile: 1, bg: ["#c7c7cc", "#636366"] },
+      bio: "Jaime. Se compr\xF3 una Strato en Wallapop en 2015, aprendi\xF3 Smoke on the Water y ya no par\xF3. Reserva la sala, monta el setlist y escribe la cr\xF3nica. \xABJimmy, t\xFA haces que esto pase\xBB, seg\xFAn Pablo."
+    },
+    {
+      id: "pablito",
+      name: "Pablito",
+      role: "Bajo",
+      img: "img/pablito.webp",
+      av: { hair: "cap", beard: "#5a5a5c", bg: ["#d1d1d6", "#636366"] },
+      bio: "O\xEDdo irritantemente fino y versatilidad garajera. Si baja la mirada y empieza el baile pendular, \xABest\xE1 sonando\xBB. Su kriptonita: tocar Hotel California por tercera vez. Asignatura pendiente: cantar Don\u2019t Let Me Down."
+    },
+    {
+      id: "carlitos",
+      name: "Carlitos",
+      role: "Piano, teclados y bater\xEDa \xB7 el primate junior",
+      img: "img/carlitos.webp",
+      av: { hair: "kid", beard: null, kid: 1, bg: ["#e5e5ea", "#aeaeb2"] },
+      bio: "Carlos, hijo de Pablo. Se estren\xF3 con la banda en el verano de 2024 y fue presentado como nuevo miembro en el 10\xBA aniversario: bater\xEDa en Rock and Roll y piano en el resto."
+    }
+  ];
+  const mav = (id, cls) => {
+    const m = typeof id === "string" ? MEMBERS.find((x) => x.id === id) : id;
+    return m ? '<img class="mav'.concat(cls ? " " + cls : "", '" src="').concat(m.img || "", '" alt="" width="22" height="22" loading="lazy">') : "";
+  };
+  const mnm = (id, cls) => {
+    const m = typeof id === "string" ? MEMBERS.find((x) => x.id === id) : id;
+    return m ? '<span class="mnm">'.concat(mav(m, cls)).concat(esc(m.name), "</span>") : "";
+  };
+  const DRAFT = "Borrador propio de la banda (solo acordes, sin letra). Revisar en ensayo.";
+  const SONGS = [
+    { id: "with-a-little-help", title: "With a Little Help From My Friends", artist: "Joe Cocker", key: "E", capo: 0, bpm: null, ver: "Versi\xF3n de Joe Cocker (1968), en comp\xE1s ternario lento (6/8). Tono y BPM de la banda por confirmar.", chart: "{Intro \xB7 \xF3rgano y guitarra}\n| E . . | B . . | C#m . . | A . . |\n| E . . | B . . | C#m . . | A . . |\n{Estrofa}\n| E . B | F#m . . | F#m . B7 | E . . |\n| E . B | F#m . . | F#m . B7 | E . . |\n{Estribillo}\n| D . A | E . . | D . A | E . . | D . A | E . . |\n{Puente}\n| C#m7 . . | F#7 . . | E . D | A . . |\n| C#m7 . . | F#7 . . | E . D | A . . |\n{Final \xB7 crescendo con coros}\n| D . A | E . . | D . A | E . . | E . . | N.C. |\n# Borrador sobre la armon\xEDa de base: revisad con la grabaci\xF3n de Cocker la intro, los cortes y el final largo." },
+    { id: "roadhouse-blues", title: "Roadhouse Blues", artist: "The Doors", key: "E", capo: 0, bpm: null, ver: "Versi\xF3n de estudio de Morrison Hotel (1970).", chart: "{Intro \xB7 riff}\n| E . . . | E . . . | E . . . | E . . . |\n# Riff de shuffle en E: bajo y guitarra al un\xEDsono.\n{Estrofa (blues de 12)}\n| E7 . . . | E7 . . . | E7 . . . | E7 . . . |\n| A7 . . . | A7 . . . | E7 . . . | E7 . . . |\n| B7 . . . | A7 . . . | E7 . . . | B7 . . . |\n{Estribillo}\n| G . . . | A . . . | E . . . | E . . . |\n# Estribillo: revisar si va G-A-E o con B7 de paso.\n{Solo}\n| E7 . . . | (sobre la estrofa, x2)\n{Final}\n| E7 . . . | B7 . . . | E7 . . . | N.C. |" },
+    { id: "go-your-own-way", title: "Go Your Own Way", artist: "Fleetwood Mac", key: "F", capo: 0, bpm: null, ver: "Versi\xF3n de Rumours (1977). Trabajada en diciembre.", chart: "{Intro}\n| F . . . | F . . . |\n{Estrofa}\n| F . . . | C . . . | Bb . . . | Bb . F . |\n| F . . . | C . . . | Bb . . . | Bb . F . |\n{Pre-estribillo}\n| Dm . C . | Bb . . . | Dm . C . | Bb . C . |\n{Estribillo}\n| Dm . . . | Bb . C . | Dm . . . | Bb . C . |\n| Dm . . . | Bb . C . | Dm . . . | Bb . C . |\n{Solo}\n| Dm . . . | Bb . C . | (sobre el estribillo, repetir)\n{Final}\n| Dm . . . | Bb . C . | (repetir y fade o corte)" },
+    { id: "come-together", title: "Come Together", artist: "The Beatles", key: "D", capo: 0, bpm: null, ver: "Tono de vuestro PDF: D.", chart: "{Riff}\n| Dm . . . | Dm . . . |\n{Estrofa}\n| Dm . . . | Dm . . . | A . . . | G . A . |\n{Estribillo}\n| Bm . . . | A . . . | G . . . | A . . . |\n{Final}\n| Dm . . . | (riff, repetir)" },
+    { id: "get-back", title: "Get Back", artist: "The Beatles", key: "D", capo: 0, bpm: null, ver: "Tono de vuestro PDF: D (el original va en A).", chart: "{Intro}\n| D . . . | D . . . |\n{Estrofa}\n| D . . . | D . . . | G . . . | D . . . |\n{Estribillo}\n| D . . . | D . . . | G . . . | D . . . |\n{Solo}\n| D . . . | (sobre la estrofa)" },
+    { id: "born-to-be-wild", title: "Born To Be Wild", artist: "Steppenwolf", key: "Em", capo: 0, bpm: null, ver: "Tono de vuestro PDF: Em.", chart: "{Intro \xB7 riff}\n| E5 . . . | E5 . . . |\n{Estrofa}\n| E5 . . . | E5 . . . | E5 . . . | E5 . . . |\n{Pre-estribillo}\n| G . A . | E5 . . . | G . A . | E5 . . . |\n{Estribillo}\n| G . A . | E5 . . . |\n# Revisar acordes de paso del estribillo." },
+    { id: "gimme-some-lovin", title: "Gimme Some Lovin'", artist: "The Spencer Davis Group", key: "G", capo: 0, bpm: null, ver: "Vuestro .txt va en G (el PDF dice C). Por confirmar.", chart: "{Intro}\n| G . G . | G . F . | (x4)\n{Estrofa}\n| G . C . | G . C . | G . C . | G . C . |\n{Pre-estribillo}\n| G . Bb . | C . Eb . |\n{Estribillo}\n| G . C . | G . C . |" },
+    { id: "house-of-the-rising-sun", title: "House of the Rising Sun", artist: "The Animals", key: "Am", capo: 0, bpm: null, ver: "6/8. Tono de vuestro PDF: Am.", chart: "{Intro}\n| Am . | C . | D . | F . | Am . | E . | Am . | E . |\n{Estrofa}\n| Am . | C . | D . | F . |\n| Am . | C . | E . | E . |\n| Am . | C . | D . | F . |\n| Am . | E . | Am . | E . |\n{\xD3rgano / solo}\n| Am . | C . | D . | F . | Am . | C . | E . | E . |\n{Final}\n| Am . | C . | D . | F . | Am . | E . | Am . | Dm . | Am . |" },
+    { id: "have-you-ever-seen-the-rain", title: "Have You Ever Seen The Rain", artist: "Creedence Clearwater Revival", key: "C", capo: 0, bpm: null, ver: "Tono de vuestro PDF: C.", chart: "{Intro}\n| Am . F . | C . G . | C . . . |\n{Estrofa}\n| C . . . | C . . . | G . . . | C . . . |\n| C . . . | C . . . | G . . . | C . . . |\n{Puente}\n| F . G . | C . C/B . | Am . Am/G . | F . G . | C . . . |\n{Estribillo}\n| F . G . | C . C/B . | Am . Am/G . | F . G . | C . . . |" },
+    { id: "while-my-guitar", title: "While My Guitar Gently Weeps", artist: "The Beatles", key: "Dm", capo: 5, bpm: null, ver: "Suena en Dm. Vuestro PDF lo toca con capo 5 (formas de Am).", chart: "{Estrofa}\n| Dm . Dm/C . | Dm/B . Bb . |\n| Dm . C . | G . A . |\n{Puente}\n| D . F#m . | Bm . F#m . | Em . . . | A . . . |\n{Solo}\n| Dm . Dm/C . | Dm/B . Bb . | Dm . C . | G . A . |" },
+    { id: "oh-pretty-woman", title: "Oh, Pretty Woman", artist: "Roy Orbison", key: "A", capo: 0, bpm: null, ver: "Tono de vuestro PDF: A.", chart: "{Riff}\n| E . . . | E . . . | E . . . | E . . . |\n{Estrofa}\n| A . F#m . | A . F#m . | D . E . | E . . . |\n{Puente}\n| Dm7 . G7 . | C . Am . | Dm7 . G7 . | C . . . |\n| F#m . D . | E . . . |\n{Final}\n| A . F#m . | D . E . | A . . . |\n# Puente: revisar." },
+    { id: "burning-love", title: "Burning Love", artist: "Elvis Presley", key: "D", capo: 0, bpm: null, ver: "Tono de vuestro PDF: D.", chart: "{Estrofa}\n| D . G . | A . D . | D . G . | A . D . |\n{Estribillo}\n| D . . . | G . A . | D . . . | G . A . |\n# Pendiente de completar." },
+    { id: "sunshine-of-your-love", title: "Sunshine Of Your Love", artist: "Cream", key: "G", capo: 0, bpm: null, ver: "Tono de vuestro PDF: G.", chart: "" },
+    { id: "are-you-gonna-be-my-girl", title: "Are You Gonna Be My Girl", artist: "Jet", key: "G", capo: 0, bpm: null, ver: "Tono de vuestro PDF: G.", chart: "" },
+    { id: "another-brick", title: "Another Brick In The Wall, Part 2", artist: "Pink Floyd", key: "C", capo: 0, bpm: null, ver: "Tono de vuestro PDF: C.", chart: "" },
+    { id: "town-called-malice", title: "Town Called Malice", artist: "The Jam", key: "D", capo: 0, bpm: null, ver: "Tono de vuestro PDF: D.", chart: "" }
+  ];
+  const NEW = [
+    ["old-time-rock-and-roll", "Old Time Rock and Roll", "Bob Seger & The Silver Bullet Band"],
+    ["our-house", "Our House", "Madness"],
+    ["simply-irresistible", "Simply Irresistible", "Robert Palmer"],
+    ["dont-stop-believin", "Don't Stop Believin'", "Journey"],
+    ["back-to-black", "Back to Black", "Amy Winehouse"],
+    ["highway-star", "Highway Star", "Deep Purple"],
+    ["the-chain", "The Chain", "Fleetwood Mac"],
+    ["sunday-bloody-sunday", "Sunday Bloody Sunday", "U2"],
+    ["heroes", '"Heroes"', "David Bowie"],
+    ["enter-sandman", "Enter Sandman", "Metallica"],
+    ["crazy-train", "Crazy Train", "Ozzy Osbourne"],
+    ["seven-nation-army", "Seven Nation Army", "The White Stripes"],
+    ["living-loving-maid", "Living Loving Maid (She's Just a Woman)", "Led Zeppelin"],
+    ["cry-baby-cry", "Cry Baby Cry / Revolution 1", "The Beatles"],
+    ["birthday", "Birthday", "The Beatles"],
+    ["simple-man", "Simple Man", "Lynyrd Skynyrd"]
+  ];
+  const OLD2 = [
+    ["rock-and-roll", "Rock and Roll", "Led Zeppelin", "led-zeppelin/rock-and-roll"],
+    ["dont-look-back", "Don't Look Back in Anger", "Oasis", "oasis/dont-look-back-in-anger-2"],
+    ["bobby-jean", "Bobby Jean", "Bruce Springsteen", "bruce-springsteen/bobby-jean"],
+    ["sympathy", "Sympathy for the Devil", "The Rolling Stones", "the-rolling-stones/sympathy-for-the-devil"],
+    ["knockin", "Knockin' on Heaven's Door", "Bob Dylan", "bob-dylan/knockin-on-heavens-door-2"],
+    ["helter-skelter", "Helter Skelter", "The Beatles", "the-beatles/helter-skelter"],
+    ["hey-joe", "Hey Joe", "The Jimi Hendrix Experience", "jimi-hendrix/hey-joe"],
+    ["summer-of-69", "Summer of \u201969", "Bryan Adams", null],
+    ["proud-mary", "Proud Mary", "Creedence Clearwater Revival", null],
+    ["la-matare", "La Matar\xE9", "Loquillo y Los Trogloditas", "loquillo/la-matare"],
+    ["whole-lotta-love", "Whole Lotta Love", "Led Zeppelin", null]
+  ];
+  const CC = { "burning-love": "elvis-presley/burnin-love", "gimme-some-lovin": "spencer-davis-group/gimme-some-lovin", "come-together": "the-beatles/come-together", "while-my-guitar": "the-beatles/while-my-guitar-gently-weeps", "oh-pretty-woman": "roy-orbison/oh-pretty-woman", "another-brick": "pink-floyd/another-brick-in-the-wall-part-2", "born-to-be-wild": "steppenwolf/born-to-be-wild" };
+  OLD2.forEach((o) => {
+    if (o[3]) CC[o[0]] = o[3];
+  });
+  CC["with-a-little-help"] = "joe-cocker/with-little-help-from-my-friends";
+  CC["old-time-rock-and-roll"] = "bob-seger/old-time-rock-roll";
+  const WALH = {
+    id: "with-a-little-help",
+    title: "With a Little Help From My Friends",
+    artist: "Joe Cocker",
+    key: "A",
+    tr: 3,
+    capo: 0,
+    bpm: null,
+    ver: "Versi\xF3n de Joe Cocker: intro de \xF3rgano, voces en d\xFAo. Seg\xFAn Joako el original est\xE1 en A y sube hasta un B4; la banda prueba en C, C# o D (abre en C).",
+    chart: "{Intro \xB7 \xF3rgano}\n| A . . | E . . | F#m . . | D . . |\n| A . . | E . . | F#m . . | D . . |\n{Estrofa}\n| A . E | Bm . . | Bm . E7 | A . . |\n| A . E | Bm . . | Bm . E7 | A . . |\n{Estribillo}\n| G . D | A . . | G . D | A . . | G . D | A . . |\n{Puente}\n| F#m7 . . | B7 . . | A . G | D . . |\n| F#m7 . . | B7 . . | A . G | D . . |\n{Final \xB7 crescendo con coros}\n| G . D | A . . | G . D | A . . | A . . | N.C. |\n# Borrador sobre la armon\xEDa de base: revisad con la grabaci\xF3n de Cocker la intro, los cortes y el final largo."
+  };
+  const SIMPLE = { id: "simple-man", key: "C", chart: "{Intro \xB7 arpegio}\n| C . . . | G . . . | Am . . . | Am . . . |\n{Estrofa}\n| C . . . | G . . . | Am . . . | Am . . . |\n{Estribillo}\n| C . . . | G . . . | Am . . . | Am . . . |\n{Solo}\n| C . G . | Am . . . | (sobre la misma vuelta)\n# Toda la canci\xF3n gira sobre C\u2013G\u2013Am: cambia la din\xE1mica, no los acordes." };
+  const BIRTHDAY = { id: "birthday", key: "A", chart: "{Riff}\n| A7 . . . | (riff en A, guitarra y bajo al un\xEDsono)\n{Estrofa (blues)}\n| A7 . . . | A7 . . . | A7 . . . | A7 . . . |\n| D7 . . . | D7 . . . | A7 . . . | A7 . . . |\n| E7 . . . | E7 . . . | A7 . . . | A7 . . . |\n{Break de bater\xEDa}\n| N.C. |\n{Puente}\n| C . . . | (subida) | E . . . |\n# Puente: revisar las subidas antes del estribillo." };
+  const ACTUAL = ["old-time-rock-and-roll", "with-a-little-help", "go-your-own-way", "roadhouse-blues", "our-house", "simply-irresistible", "dont-stop-believin", "back-to-black", "highway-star", "the-chain", "sunday-bloody-sunday", "heroes", "enter-sandman", "crazy-train", "seven-nation-army", "living-loving-maid", "cry-baby-cry", "birthday", "simple-man"];
+  const NEXT = ["old-time-rock-and-roll", "with-a-little-help", "go-your-own-way", "roadhouse-blues"];
+  const ANIV = ["burning-love", "gimme-some-lovin", "have-you-ever-seen-the-rain", "oh-pretty-woman", "bobby-jean", "summer-of-69", "|Presentaci\xF3n de Carlos, nuevo miembro", "rock-and-roll", "while-my-guitar", "come-together", "dont-look-back", "la-matare", "|Presentaci\xF3n de la banda y de los ni\xF1os para los coros", "proud-mary", "another-brick", "sympathy", "|Bis, si se tercia", "whole-lotta-love"];
+  const LAB_SEED = [
+    { id: "lp1", title: "Simply Irresistible", type: "Tema nuevo", status: "Idea", songs: "Simply Irresistible (Robert Palmer)", notes: "", votes: {} },
+    { id: "lp2", title: "Old Time Rock and Roll", type: "Tema nuevo", status: "Idea", songs: "Old Time Rock and Roll (Bob Seger)", notes: "", votes: {} },
+    { id: "lp3", title: "Revolution 1", type: "Tema nuevo", status: "Idea", songs: "Revolution 1 (The Beatles)", notes: "", votes: {} }
+  ];
+  const REF = { "old-time-rock-and-roll": [{ "t": "Old Time Rock and Roll", "k": "F#", "sh": null, "capo": 0, "tun": "standard", "v": ["B", "C#", "F#"], "n": "Enlace facilitado corregido: el \xEDndice incluye \xABand\xBB.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/bob-seger/old-time-rock-and-roll/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/bob_seger/old_time_rock_and_roll", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Bob%20Seger%20Old%20Time%20Rock%20and%20Roll", "st": "search" }] }], "with-a-little-help": [{ "t": "With a Little Help From My Friends", "k": "D", "sh": null, "capo": 0, "tun": "standard", "v": ["A", "Bm", "D", "E", "E7", "F#m", "G"], "n": "Confirmar la grabaci\xF3n de Cocker y el tono efectivo: la cifra publicada no equivale autom\xE1ticamente a la tonalidad de ensayo.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/joe-cocker/with-little-help-from-my-friends/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/joe_cocker/with_a_little_help_from_my_friends", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Joe%20Cocker%20With%20a%20Little%20Help%20From%20My%20Friends", "st": "search" }] }], "go-your-own-way": [{ "t": "Go Your Own Way", "k": "F", "sh": null, "capo": null, "tun": null, "v": ["Bb", "C", "Dm", "F", "Fsus9"], "n": "No confundir con versiones en directo o cambios de capo.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/fleetwood-mac/go-your-own-way/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/fleetwood_mac/go_your_own_way", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Fleetwood%20Mac%20Go%20Your%20Own%20Way", "st": "search" }] }], "roadhouse-blues": [{ "t": "Roadhouse Blues", "k": "E", "sh": null, "capo": null, "tun": null, "v": ["A", "A7", "B7", "C7", "E", "E7"], "n": "El inventario corresponde a la versi\xF3n simplificada, no a una tablatura. Comparar con el arreglo de banda.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/the-doors/roadhouse-blues/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/the_doors/roadhouse_blues", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20Doors%20Roadhouse%20Blues", "st": "search" }, { "p": "Cifra Club", "u": "https://www.cifraclub.com/the-doors/roadhouse-blues/simplificada.html", "st": "ok" }] }], "our-house": [{ "t": "Our House", "k": "G", "sh": null, "capo": null, "tun": null, "v": ["A", "Am", "B", "Bm", "C", "C#m", "D", "Dm", "Em", "F#m", "Fm", "G", "Gm"], "n": "La cifra tiene cambios de centros tonales; el tono mostrado es una etiqueta del proveedor.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/madness/our-house/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/madness/our_house", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Madness%20Our%20House", "st": "search" }] }], "simply-irresistible": [{ "t": "Simply Irresistible", "k": "Bm", "sh": null, "capo": null, "tun": null, "v": [], "n": "Fuente predominantemente tablatura; falta un inventario de acordes verificable. No convertir riffs en acordes por aproximaci\xF3n.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/robert-palmer/simply-irresistible/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/robert_palmer/simply_irresistible", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Robert%20Palmer%20Simply%20Irresistible", "st": "search" }] }], "dont-stop-believin": [{ "t": "Don't Stop Believin'", "k": "E", "sh": null, "capo": null, "tun": null, "v": ["A", "A5", "B", "B5", "C#m", "E", "E5", "G#m"], "n": "Conservar separadas las alternativas con capo.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/journey/dont-stop-believin/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/journey/dont_stop_believin", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Journey%20Don%27t%20Stop%20Believin%27", "st": "search" }, { "p": "Cifra Club", "u": "https://www.cifraclub.com/journey/dont-stop-believin/sjtmhst.html", "st": "ok" }] }], "back-to-black": [{ "t": "Back to Black", "k": "Dm", "sh": null, "capo": null, "tun": null, "v": ["A7", "Bb", "Bb7M", "Dm", "F", "Gm"], "n": "Bb7M es notaci\xF3n del proveedor para Bbmaj7.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/amy-winehouse/back-to-black/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/amy_winehouse/back_to_black", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Amy%20Winehouse%20Back%20to%20Black", "st": "search" }] }], "highway-star": [{ "t": "Highway Star", "k": "Gm", "sh": null, "capo": null, "tun": null, "v": ["A5", "Bb5", "C/E", "C5", "D5", "Dm", "F#5", "F2", "F5", "G#5", "G/D", "G5"], "n": "No confundir el inventario arm\xF3nico con la digitaci\xF3n o la l\xEDnea de \xF3rgano.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/deep-purple/highway-star/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/deep_purple/highway_star", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Deep%20Purple%20Highway%20Star", "st": "search" }] }], "the-chain": [{ "t": "The Chain", "k": "E", "sh": "D", "capo": 2, "tun": "D A D G B D", "v": ["Am/D", "Bb", "Bb/C", "C/D", "C9", "D5+", "D7", "D9", "G/A", "Gm/A", "Gm/C"], "n": "Tono mostrado E con formas D; vocabulario en formas de guitarra con capo, no en sonido de concierto. Existe una alternativa con etiqueta Em.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/fleetwood-mac/the-chain/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/fleetwood_mac/the_chain", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Fleetwood%20Mac%20The%20Chain", "st": "search" }, { "p": "Cifra Club", "u": "https://www.cifraclub.com/fleetwood-mac/the-chain/zjjtgt.html", "st": "ok" }] }], "sunday-bloody-sunday": [{ "t": "Sunday Bloody Sunday", "k": "Bbm", "sh": "Bm", "capo": 0, "tun": "Eb Ab Db Gb Bb Eb", "v": ["Bm", "D", "Em", "G", "G6"], "n": "Tono mostrado Bbm con formas Bm y afinaci\xF3n medio tono abajo; no transponer dos veces.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/u2/sunday-bloody-sunday/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/u2/sunday_bloody_sunday", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=U2%20Sunday%20Bloody%20Sunday", "st": "search" }] }], "heroes": [{ "t": '"Heroes"', "k": "D", "sh": null, "capo": null, "tun": null, "v": ["Am", "C", "D", "Em", "G"], "n": "Vocabulario de la versi\xF3n simplificada, que muestra G. No mezclar sus metadatos con el tono D de la principal.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/david-bowie/heroes/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/david_bowie/heroes", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=David%20Bowie%20Heroes", "st": "search" }, { "p": "Cifra Club", "u": "https://www.cifraclub.com/david-bowie/heroes/simplificada.html", "st": "ok" }] }], "enter-sandman": [{ "t": "Enter Sandman", "k": "Em", "sh": null, "capo": 0, "tun": "standard", "v": ["B5", "C5", "E5", "F#5", "F#m", "F5", "G5"], "n": "Usar referencias de la versi\xF3n principal; no sustituir por la ac\xFAstica.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/metallica/enter-sandman/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/metallica/enter_sandman", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Metallica%20Enter%20Sandman", "st": "search" }] }], "crazy-train": [{ "t": "Crazy Train", "k": "A", "sh": null, "capo": null, "tun": null, "v": ["A", "A/C#", "A4(6)", "A5", "A7M(9)", "D5/A", "E5", "F#5", "G#5"], "n": "Etiqueta A de la fuente; diferentes centros tonales, y variante alternativa con etiqueta Bm. No asumir tono de banda.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/ozzy-osbourne/crazy-train/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/ozzy_osbourne/crazy_train", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Ozzy%20Osbourne%20Crazy%20Train", "st": "search" }] }], "seven-nation-army": [{ "t": "Seven Nation Army", "k": "G", "sh": null, "capo": null, "tun": null, "v": [], "n": "Fuente principal basada en riffs; etiqueta G del proveedor no confirma centro tonal ni tono de ensayo.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/the-white-stripes/seven-nation-army/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/the_white_stripes/seven_nation_army", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20White%20Stripes%20Seven%20Nation%20Army", "st": "search" }] }], "living-loving-maid": [{ "t": "Living Loving Maid", "k": "A", "sh": null, "capo": null, "tun": null, "v": ["A", "D", "E"], "n": "Mantener el t\xEDtulo corto del setlist; posible alias Living Loving Maid (She's Just a Woman).", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/led-zeppelin/living-loving-maid/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/led_zeppelin/living_loving_maid", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Led%20Zeppelin%20Living%20Loving%20Maid", "st": "search" }] }], "cry-baby-cry": [{ "t": "Cry Baby Cry", "k": "C", "sh": null, "capo": null, "tun": null, "v": ["A7", "Am", "C7", "Em", "Em6", "Em7", "Em7M", "F", "Fm", "G"], "n": "Primer componente del medley. No duplicar ficha de repertorio.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/the-beatles/cry-baby-cry/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/the_beatles/cry_baby_cry", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20Beatles%20Cry%20Baby%20Cry", "st": "search" }] }, { "t": "Revolution 1", "k": null, "sh": null, "capo": null, "tun": null, "v": [], "n": "Segundo componente del medley. Se encontr\xF3 enlace con t\xEDtulo Revolution 1; indica F#m, pero hay versiones contradictorias. Confirmar que corresponde a la grabaci\xF3n del White Album y no al sencillo Revolution. No asignar tono hasta entonces.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/the-beatles/revolution-1-3/", "st": "rec" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20Beatles%20Revolution%201", "st": "search" }, { "p": "Cifra Club", "u": "https://www.cifraclub.com/the-beatles/revolution-1-/", "st": "rec" }] }], "birthday": [{ "t": "Birthday", "k": "A", "sh": null, "capo": null, "tun": null, "v": ["A7", "C7", "D7", "E7", "G7"], "n": "No modificar los cortes o entradas que ya est\xE9n definidos por la banda.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/the-beatles/birthday/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/the_beatles/birthday", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20Beatles%20Birthday", "st": "search" }] }], "simple-man": [{ "t": "Simple Man", "k": "B", "sh": "C", "capo": null, "tun": "Eb Ab Db Gb Bb Eb", "v": ["A5", "Am", "C", "C5", "G", "G5"], "n": "Tono mostrado B con formas C, guitarras afinadas medio tono abajo. Confirmar el tono para los teclados antes de tocar.", "s": [{ "p": "Cifra Club", "u": "https://www.cifraclub.com/lynyrd-skynyrd/simple-man/", "st": "ok" }, { "p": "LaCuerda", "u": "https://acordes.lacuerda.net/lynyrd_skynyrd/simple_man", "st": "unv" }, { "p": "Ultimate Guitar", "u": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Lynyrd%20Skynyrd%20Simple%20Man", "st": "search" }] }] };
+  const KEY = "primates.v2";
+  const blank = () => ({ songs: seedSongs2(), setlist: [...ACTUAL], lab: LAB_SEED, studio: {}, local: {}, notes: {}, prefs: { fs: 18, notation: "en", acc: "auto" }, view: {} });
+  let S;
+  try {
+    S = JSON.parse(localStorage.getItem(KEY));
+  } catch (e) {
+    S = null;
+  }
+  if (!S || !S.songs) S = blank();
+  S = Object.assign(blank(), S);
+  if (!((_a = S.prefs) == null ? void 0 : _a.lab2)) {
+    S.lab = JSON.parse(JSON.stringify(LAB_SEED));
+    S.prefs = Object.assign({}, S.prefs, { lab2: 1, sx: Object.assign({}, (_b = S.prefs) == null ? void 0 : _b.sx, { lab: 1 }) });
+  }
+  S.prefs = Object.assign({ fs: 18, notation: "en", acc: "auto" }, S.prefs);
+  const save = () => {
+    try {
+      typeof sxDirty2 === "function" && sxDirty2();
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) {
+      toast2("No se ha podido guardar (\xBFalmacenamiento lleno?)");
+    }
+  };
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const song = (id) => S.songs.find((s) => s.id === id);
+  const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "tema";
+  const $ = (s) => document.querySelector(s);
+  const SH = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], FL = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+  const LAT = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+  const nIdx = (n) => {
+    const b = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]];
+    return (b + (n[1] === "#" ? 1 : n[1] === "b" ? -1 : 0) + 12) % 12;
+  };
+  const CH = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/;
+  const SUF = /^(maj|min|dim|aug|sus|add|m|M|°|ø|\+|-|\d|b|#|\(|\)|,)*$/;
+  const BAR = /^(\||\|\||\.|%|-|\/|x\d+|\(x\d+\)|:?\|\|?:?|\(.*|.*\))$/;
+  const parseCh = (t) => {
+    if (t === "N.C." || t === "NC") return { nc: 1 };
+    const m = t.match(CH);
+    if (!m || !SUF.test(m[3])) return null;
+    return { r: nIdx(m[1] + m[2]), q: m[3], b: m[4] ? nIdx(m[4] + m[5]) : null };
+  };
+  const flatKey = (r, minor) => minor ? [2, 7, 0, 5, 10, 3].includes(r) : [5, 10, 3, 8, 1, 6].includes(r);
+  const LBL = /^([A-Za-zÀ-ÿ]+:|\d+x:?|x\d+:?|\(\d+x\)|\(x\d+\))$/i;
+  const isChordLine = (toks) => {
+    const t = toks.filter((x) => !LBL.test(x) || parseCh(x));
+    return t.length > 0 && t.some((x) => parseCh(x)) && t.every((x) => parseCh(x) || BAR.test(x));
+  };
+  const QN = { "": "maj", "M": "maj", "m": "m", "min": "m", "7": "7", "m7": "m7", "min7": "m7", "maj7": "maj7", "M7": "maj7", "sus4": "sus4", "sus": "sus4", "sus2": "sus2", "dim": "dim", "\xB0": "dim", "aug": "aug", "+": "aug", "m7b5": "m7b5", "\xF8": "m7b5", "6": "6", "m6": "m6", "9": "9", "add9": "add9", "dim7": "dim7", "\xB07": "dim7", "7sus4": "7sus4", "5": "5", "mmaj7": "mmaj7", "m7M": "mmaj7", "7M": "maj7", "m(maj7)": "mmaj7" };
+  const IV = { maj: [0, 4, 7], m: [0, 3, 7], "7": [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus4: [0, 5, 7], sus2: [0, 2, 7], dim: [0, 3, 6], aug: [0, 4, 8], m7b5: [0, 3, 6, 10], "6": [0, 4, 7, 9], m6: [0, 3, 7, 9], "9": [0, 4, 7, 10, 14], add9: [0, 4, 7, 14], dim7: [0, 3, 6, 9], "7sus4": [0, 5, 7, 10], "5": [0, 7], mmaj7: [0, 3, 7, 11] };
+  const X = "x";
+  const OPEN = { "0maj": [X, 3, 2, 0, 1, 0], "9maj": [X, 0, 2, 2, 2, 0], "7maj": [3, 2, 0, 0, 0, 3], "4maj": [0, 2, 2, 1, 0, 0], "2maj": [X, X, 0, 2, 3, 2], "9m": [X, 0, 2, 2, 1, 0], "4m": [0, 2, 2, 0, 0, 0], "2m": [X, X, 0, 2, 3, 1], "47": [0, 2, 0, 1, 0, 0], "97": [X, 0, 2, 0, 2, 0], "27": [X, X, 0, 2, 1, 2], "77": [3, 2, 0, 0, 0, 1], "07": [X, 3, 2, 3, 1, 0], "117": [X, 2, 1, 2, 0, 2], "9m7": [X, 0, 2, 0, 1, 0], "4m7": [0, 2, 0, 0, 0, 0], "2m7": [X, X, 0, 2, 1, 1], "0maj7": [X, 3, 2, 0, 0, 0], "5maj7": [X, X, 3, 2, 1, 0], "9maj7": [X, 0, 2, 1, 2, 0], "2maj7": [X, X, 0, 2, 2, 2], "2sus4": [X, X, 0, 2, 3, 3], "9sus4": [X, 0, 2, 2, 3, 0], "4sus4": [0, 2, 2, 2, 0, 0], "2sus2": [X, X, 0, 2, 3, 0], "9sus2": [X, 0, 2, 2, 0, 0], "0add9": [X, 3, 2, 0, 3, 0], "45": [0, 2, 2, X, X, X], "95": [X, 0, 2, 2, X, X], "25": [X, X, 0, 2, 3, X] };
+  const ESH = { maj: [0, 2, 2, 1, 0, 0], m: [0, 2, 2, 0, 0, 0], "7": [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0], maj7: [0, X, 1, 1, 0, X], sus4: [0, 2, 2, 2, 0, 0], "5": [0, 2, 2, X, X, X], "7sus4": [0, 2, 0, 2, 0, 0] };
+  const ASH = { maj: [X, 0, 2, 2, 2, 0], m: [X, 0, 2, 2, 1, 0], "7": [X, 0, 2, 0, 2, 0], m7: [X, 0, 2, 0, 1, 0], maj7: [X, 0, 2, 1, 2, 0], sus4: [X, 0, 2, 2, 3, 0], sus2: [X, 0, 2, 2, 0, 0], dim: [X, 0, 1, 2, 1, X], m7b5: [X, 0, 1, 0, 1, X], "6": [X, 0, 2, 2, 2, 2], m6: [X, 0, 2, 2, 1, 2], aug: [X, 0, 3, 2, 2, X], "5": [X, 0, 2, 2, X, X], "7sus4": [X, 0, 2, 0, 3, 0], dim7: [X, 0, 1, 2, 1, 2] };
+  const trOf = (sg) => {
+    var _a2, _b2, _c;
+    return (_c = (_b2 = (_a2 = S.view.tr) == null ? void 0 : _a2[sg.id]) != null ? _b2 : sg.tr) != null ? _c : 0;
+  };
+  const SECRX = /^\{(?:(?:c|comment|section|soc|sov|start_of_\w+)\s*:\s*)?(.*)\}$/;
+  const isSecLine = (s) => {
+    const m = s.trim().match(/^\[([^\]]+)\]\s*(.*)$/);
+    return m && !parseCh(m[1]) ? m : null;
+  };
+  const JUNK = /cifra ?club|cifraclub|^\s*\d+\s*\/\s*\d+\s*$|^https?:|^composici[oó]n de|^página \d+/i;
+  const textToChordPro = (t) => mergeRows2(t.replace(/\r/g, "").replace(/\t/g, "    ").split("\n").map((text) => ({ text })));
+  let pdfP = null;
+  async function pdfToChordPro(buf) {
+    const lib = await loadPdfJs2();
+    const pdf = await lib.getDocument({ data: buf }).promise;
+    const rows = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p), tc = await page.getTextContent();
+      const its = tc.items.filter((i) => i.str && i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || 10 }));
+      if (!its.length) continue;
+      const cws = its.filter((i) => i.s.length > 2).map((i) => i.w / i.s.length).sort((a, b) => a - b), cw = cws[cws.length >> 1] || 5;
+      const minX = Math.min(...its.map((i) => i.x));
+      its.sort((a, b) => b.y - a.y || a.x - b.x);
+      const lines = [];
+      its.forEach((i) => {
+        const L = lines.find((l) => Math.abs(l.y - i.y) < i.h * 0.45);
+        if (L) L.it.push(i);
+        else lines.push({ y: i.y, h: i.h, it: [i] });
+      });
+      let prevY = null;
+      lines.forEach((L) => {
+        L.it.sort((a, b) => a.x - b.x);
+        let text = "";
+        const segs = [];
+        L.it.forEach((i) => {
+          const col = Math.round((i.x - minX) / cw), prev = segs.at(-1), gap = prev ? i.x - (prev.x + prev.w) : 99;
+          if (prev && gap < cw * 0.35) {
+          } else if (text.length < col) text = text.padEnd(col, " ");
+          else if (text && !/\s$/.test(text) && i.x - (segs.at(-1).x + segs.at(-1).w) > cw * 0.6) text += " ";
+          segs.push({ x: i.x, w: i.w, s: i.s, start: text.length });
+          text += i.s;
+        });
+        if (prevY !== null && prevY - L.y > L.h * 2.2) rows.push({ text: "" });
+        prevY = L.y;
+        const xAt = (ix) => {
+          for (const s of segs) {
+            if (ix >= s.start && ix <= s.start + s.s.length) return s.x + (ix - s.start) * (s.w / Math.max(1, s.s.length));
+          }
+          return minX + ix * cw;
+        };
+        const at = (x) => {
+          for (const s of segs) {
+            if (x <= s.x + s.w + 0.5) {
+              const cwi = s.w / Math.max(1, s.s.length);
+              return s.start + Math.max(0, Math.round((x - s.x) / cwi));
+            }
+          }
+          const l = segs.at(-1);
+          return l.start + l.s.length + Math.max(0, Math.round((x - (l.x + l.w)) / cw));
+        };
+        rows.push({ text, x: xAt, at });
+      });
+      rows.push({ text: "" });
+    }
+    return mergeRows2(rows);
+  }
+  const sl2 = (t, sep) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’"]/g, "").replace(/\(.*?\)/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, sep).replace(new RegExp("^\\" + sep + "|\\" + sep + "$", "g"), "");
+  const linkRow = (sg, cls) => {
+    const L = links2(sg);
+    return '<a class="'.concat(cls, '" href="').concat(L.cc, '" target="_blank" rel="noopener noreferrer">Cifra Club \u2197</a><a class="').concat(cls, '" href="').concat(L.lc, '" target="_blank" rel="noopener noreferrer">LaCuerda \u2197</a><a class="').concat(cls, '" href="').concat(L.ug, '" target="_blank" rel="noopener noreferrer">Ultimate Guitar \u2197</a><a class="').concat(cls, '" href="').concat(esc(spLink(sg)), '" target="_blank" rel="noopener noreferrer">Spotify \u2197</a>');
+  };
+  const STL = { ok: "Comprobado en el \xEDndice", rec: "Falta confirmar la grabaci\xF3n", unv: "Sin comprobar", search: "B\xFAsqueda" };
+  const app = $("#app");
+  const V = {};
+  const timeline = [
+    ["04/2015", "El concierto sorpresa", "Despedida de soltero de Jimmy en Sonic Boom: cae la venda, suena la banda de los amigos y empieza todo."],
+    ["26/05/2015", "Nace el grupo", "\xC1lex crea el chat con un plan sencillo: \xABtocar instrumentos con cervezas de por medio\xBB y seguir con pizzas y gin-tonics."],
+    ["13/06/2015", "Primer ensayo en Sonic Boom", "Pablo reserva sala en Sonic Boom, que acabar\xE1 siendo la casa de la banda."],
+    ["20/06/2015", "Sgt. Primate\u2019s Lonely Hearts Club Band", "El grupo cambia de nombre y Pablo comparte \xABel repertorio del Sgt. Primates\xBB."],
+    ["24/04/2016", "El cumple-concierto", "Los treinta de Jimmy, en Sonic Boom. Hey Joe, In-A-Gadda-Da-Vida de 17 minutos y la sensaci\xF3n de querer quedarse a vivir all\xED."],
+    ["25/03/2017", "Primer concierto al completo", "Sonic Boom, con setlist votado y ensayo doble ese mismo d\xEDa. \xABComienza una nueva etapa\xBB."],
+    ["29/03/2019", "Sala Caravan", "Tercer concierto y debut de Manu como vocalista, con su madre entre el p\xFAblico."],
+    ["13/07/2024", "Concierto de verano", "Sin ensayar, con mal sonido y los vecinos al acecho, pero inolvidable: la primera vez de Carlitos con sus t\xEDos."],
+    ["19/04/2026", "10\xBA aniversario en Sonic Boom", "C. de Albasanz 79, Madrid. Carlos presentado como nuevo miembro, los ni\xF1os a los coros de Another Brick. \xABHemos estado on fire\xBB."],
+    ["02/05/2026", "Setlist nuevo", "Dos propuestas por cabeza: de Our House a Living Loving Maid."],
+    ["18/12/2026", "Pr\xF3ximo ensayo", "20:00, tres horas, torreznos y copa despu\xE9s. Old Time Rock and Roll, With a Little Help, Go Your Own Way y Roadhouse Blues."]
+  ];
+  V.historia = () => '\n<section class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="640" height="640"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1><div style="height:70px"></div></section>\n<section class="band"><div class="wrap duo">\n<figure class="photo rv" style="margin:0;aspect-ratio:3/4"><img src="img/banda.webp" alt="Seis de los Primates con la camiseta de la banda frente al cartel de Sonic Boom" loading="lazy"><figcaption>Sonic Boom, locales de ensayo. De izquierda a derecha: Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy y Pablo.</figcaption></figure>\n<div class="rv" style="display:flex;flex-direction:column;justify-content:center">\n<h2>Diez a\xF1os de ensayos, torreznos y alg\xFAn concierto.</h2>\n<p class="lead">Una banda amateur que funciona m\xE1s por el feeling que por las partituras, y la mejor excusa para verse a menudo.</p>\n<div class="stats"><div><b>2015</b><span>primer ensayo</span></div><div><b>7</b><span>primates, uno junior</span></div><div><b>5</b><span>conciertos</span></div><div><b>17.000+</b><span>mensajes en el chat</span></div></div></div>\n</div></section>\n<section class="band alt"><div class="wrap story">\n<h2 class="rv">Historia</h2>\n<p class="rv">Todo empez\xF3 con una venda en los ojos. En abril de 2015, en su despedida de soltero, a Jimmy lo llevaron a ciegas hasta Sonic Boom y, al caer la venda, se encontr\xF3 a sus amigos subidos al escenario, con Pap\xE1 Primate entre ellos, para darle un concierto sorpresa. Aquella noche se pregunt\xF3 c\xF3mo hab\xEDa podido vivir sin eso, y ya no hubo marcha atr\xE1s: fue la semilla de la banda.</p>\n<blockquote class="rv">\xBFC\xF3mo es posible que yo viviera sin esto si no hay nada que me guste m\xE1s?<cite>Jimmy, del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">Un mes despu\xE9s, el 26 de mayo, \xC1lex abri\xF3 el chat de la banda: bajaba a Madrid y propon\xEDa \xABuna breve jornada de tocar instrumentos con cervezas de por medio\xBB. Pablo acababa de comprarse un bajo y se estaba aprendiendo el repertorio de los Beatles; Jimmy hab\xEDa afinado una Stratocaster de Wallapop y tocaba \xABalgo parecido a Smoke on the Water\xBB. En junio ya ten\xEDan sala en Sonic Boom y nombre de disco: la <b>Sgt. Primate\u2019s Lonely Hearts Club Band</b>.</p>\n<blockquote class="rv">Montar una banda de m\xFAsica deber\xEDa ser obligatorio en todo manual de adolescente que roza, o supera, la treintena.<cite>Del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">La din\xE1mica de una banda se parece a la de un vestuario. Pap\xE1 Primate pone la autoridad sutil y el groove; Pablo cose los temas desde el bajo; \xC1lex sostiene el escaparate con la voz y la Fender; Joako aporta oficio, s\xEDncopa y producci\xF3n; Jimmy organiza, reserva la sala y saca los teclados; Manu lleg\xF3 \xABpara un fin de semana\xBB y se qued\xF3 con colch\xF3n y taza.</p>\n<p class="rv">En abril de 2016 la banda le regal\xF3 a Jimmy un cumple-concierto por sus treinta. Fue tan brutal que, diez a\xF1os despu\xE9s, \xE9l mismo lo recordaba como el momento en que se quiso \xABquedar a vivir all\xED\xBB. Llegaron el primer concierto al completo en Sonic Boom en 2017, la noche de la Sala Caravan en 2019, con el debut de Manu a la voz, y un concierto de verano en 2024 en el que Carlitos se subi\xF3 por primera vez a tocar con sus t\xEDos.</p>\n<blockquote class="rv">Diez a\xF1os despu\xE9s hemos conseguido no solo mantenerlo, sino incorporar a los enanos a nuestro plan. Y lo mejor de todo: tener una excusa para vernos muy a menudo.<cite>Jimmy, la noche del 19/04/2026</cite></blockquote>\n<p class="rv">El 19 de abril de 2026 la banda celebr\xF3 su d\xE9cimo aniversario en Sonic Boom, con Carlos presentado como nuevo miembro y los ni\xF1os a los coros de Another Brick in the Wall. Al d\xEDa siguiente ya hab\xEDa lista de temas nuevos: dos propuestas por cabeza, y en septiembre lleg\xF3 por fin With a Little Help From My Friends en versi\xF3n de Joe Cocker, la que Pablo llevaba nueve a\xF1os pidiendo.</p>\n<h3 class="rv">Cronolog\xEDa</h3>\n<ol class="tl rv">'.concat(timeline.map(([d, t, x]) => "<li><time>".concat(d, "</time><div><b>").concat(esc(t), '</b><span class="mut">').concat(esc(x), "</span></div></li>")).join(""), '</ol>\n<p class="small mut rv">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al d\xEDa del mensaje; corregidme si no cuadran.</p>\n</div></section>\n<section class="band"><div class="wrap">\n<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del cap\xEDtulo \xABSGT\xBB y del chat. Roles generales: qui\xE9n canta o hace el solo en cada tema va en Estudio.</p>\n<div class="members">').concat(MEMBERS.map((m) => '<article class="card mem rv">'.concat(avatar2(m), "<div><h3>").concat(esc(m.name), '</h3><div class="role">').concat(esc(m.role), "</div><p>").concat(esc(m.bio), "</p></div></article>")).join(""), '</div>\n</div></section>\n<section class="band alt"><div class="wrap duo" style="align-items:center">\n<div class="rv"><h2>10\xBA aniversario</h2><p class="lead">19/04/2026 \xB7 Sonic Boom, C. de Albasanz 79, Madrid. El setlist de esa noche:</p>\n<ol class="setl">').concat(ANIV.map((id) => {
+    var _a2;
+    return id[0] === "|" ? '<li class="brk">'.concat(esc(id.slice(1)), "</li>") : '<li><a href="#chords-'.concat(id, '">').concat(esc(((_a2 = song(id)) == null ? void 0 : _a2.title) || id), "</a></li>");
+  }).join(""), '</ol></div>\n<figure class="photo rv" style="margin:0;aspect-ratio:2/3"><img src="img/ilustracion.webp" alt="Ilustraci\xF3n: seis chimpanc\xE9s con la camiseta de la banda ante el logo pintado en la pared" loading="lazy"><figcaption>La banda, en versi\xF3n primate.</figcaption></figure>\n</div></section>');
+  V.setlist = () => {
+    const items = S.setlist.map((id) => song(id)).filter(Boolean);
+    return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Setlist actual</h2><p class="lead" style="margin:6px 0 0">'.concat(items.length, ' temas. El setlist nuevo de mayo, lo a\xF1adido en septiembre y lo que toca en el pr\xF3ximo ensayo.</p></div>\n<div class="row"><button class="btn" id="addSong">A\xF1adir tema</button><button class="btn pri" id="goStage" ').concat(items.length ? "" : "disabled", '>Modo escenario</button></div></div>\n<div class="card" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><div><b>Pr\xF3ximo ensayo \xB7 viernes 18/12/2026, 20:00</b><div class="mut small">Tres horas, torreznos y copa despu\xE9s.</div></div><div class="row">').concat(NEXT.map((id) => {
+      var _a2;
+      return '<a class="pill acc" href="#chords-'.concat(id, '">').concat(esc((_a2 = song(id)) == null ? void 0 : _a2.title), "</a>");
+    }).join(""), '</div></div></div>\n<ol class="sl" id="sl">').concat(items.map((s, i) => {
+      var _a2;
+      return '<li data-id="'.concat(esc(s.id), '"><span class="n">').concat(i + 1, '</span>\n<div><a class="t" href="#chords-').concat(esc(s.id), '">').concat(esc(s.title), '</a> <span class="mut">\xB7 ').concat(esc(s.artist), '</span>\n<div class="row small" style="margin-top:4px;gap:6px">').concat(s.key ? '<span class="pill">'.concat(esc(s.key)).concat(s.tr || 0 ? " \u2192 " + esc(nm2(parseCh(s.key).r + s.tr, flatKey((parseCh(s.key).r + s.tr + 12) % 12, false))) : "", "</span>") : "").concat(NEXT.includes(s.id) ? '<span class="pill acc">Ensayo 18/12</span>' : "").concat(((_a2 = S.studio[s.id]) == null ? void 0 : _a2.voz) ? '<span class="mut">Voz: '.concat(esc(S.studio[s.id].voz), "</span>") : "").concat(S.local[s.id] ? '<span class="pill">Letra y acordes</span>' : s.chart ? '<span class="pill">Acordes</span>' : '<span class="pill warn">Sin cifrado</span>').concat(linkRow(s, "pill acc"), '</div></div>\n<div class="ac"><button class="btn" data-a="up" aria-label="Subir">\u2191</button><button class="btn" data-a="dn" aria-label="Bajar">\u2193</button><button class="btn" data-a="rm" aria-label="Quitar del setlist">\u2715</button></div></li>');
+    }).join(""), "</ol>\n").concat((() => {
+      const out = S.songs.filter((s) => !S.setlist.includes(s.id));
+      return out.length ? '<h3 style="margin-top:32px">Repertorio anterior</h3><p class="mut small">Pulsa para volver a meterlo en el setlist.</p><div class="row">'.concat(out.map((s) => '<button class="btn" data-add="'.concat(esc(s.id), '">+ ').concat(esc(s.title), "</button>")).join(""), "</div>") : "";
+    })(), "\n</div></section>");
+  };
+  V.chords = (id) => {
+    const sg = song(id) || song(S.setlist[0]) || S.songs[0];
+    if (!sg) return '<p class="wrap">No hay canciones.</p>';
+    const c = ctx2(sg), r = renderChart2(sg, c), inst = S.view.inst || "guitar", kp = parseCh(sg.key || "C") || { r: 0, q: "" }, minor = /^m(?!aj)/.test(kp.q);
+    const q = encodeURIComponent(sg.artist + " " + sg.title);
+    const cc = CC[sg.id] ? "https://www.cifraclub.com/".concat(CC[sg.id], "/") : "https://www.cifraclub.com/?q=".concat(q);
+    const ug = "https://www.ultimate-guitar.com/search.php?search_type=title&value=".concat(q);
+    const grp = (g) => S.songs.filter((s) => s.group === g || !s.group && g === "anterior").sort((a, b) => g === "actual" ? S.setlist.indexOf(a.id) - S.setlist.indexOf(b.id) : a.title.localeCompare(b.title));
+    const li = (s) => '<li data-t="'.concat(esc((s.title + " " + s.artist).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()), '"><a href="#chords-').concat(esc(s.id), '" aria-current="').concat(s.id === sg.id, '">').concat(esc(s.title)).concat(S.local[s.id] ? "<i>LETRA</i>" : "", "<small>").concat(esc(s.artist)).concat(s.chart || S.local[s.id] ? "" : " \xB7 sin cifrado", "</small></a></li>");
+    const both = S.local[sg.id] && sg.chart;
+    return '<section class="wrap"><div class="cl">\n<div><input type="text" id="q" placeholder="Buscar canci\xF3n" aria-label="Buscar canci\xF3n" style="width:100%;margin-bottom:10px;border-radius:999px">\n<ul class="songlist" id="songlist"><li class="grp">Setlist actual</li>'.concat(grp("actual").map(li).join(""), '<li class="grp">Repertorio anterior</li>').concat(grp("anterior").map(li).join(""), '</ul></div>\n<div>\n<h2 style="margin-bottom:4px;font-size:clamp(28px,3.6vw,40px)">').concat(esc(sg.title), '</h2><div class="mut" style="font-size:19px;margin-bottom:6px">').concat(esc(sg.artist), '</div>\n<div class="meta"><span><b>Tono original</b> ').concat(esc(sg.key || "por confirmar"), "</span>").concat(sg.key ? "<span><b>Suena en</b> ".concat(esc(c.soundKey), "</span>") : "").concat(c.capo ? "<span><b>Capo</b> ".concat(c.capo, " \xB7 formas en ").concat(esc(nm2(kp.r + c.t - c.capo, c.flats) + (minor ? "m" : "")), "</span>") : "", "<span><b>BPM</b> ").concat(sg.bpm || "por confirmar", "</span></div>\n").concat(sg.ver ? '<p class="small mut" style="margin:-4px 0 12px">'.concat(esc(sg.ver), "</p>") : "", '\n<div class="row" style="margin:0 0 14px;gap:6px">').concat(linkRow(sg, "pill acc"), '</div>\n<div class="tools" role="toolbar" aria-label="Herramientas del cancionero">\n <div class="grp"><span class="lbl">Tono</span><button class="btn" data-t="-1" aria-label="Bajar medio tono">\u2212\xBD</button><span class="val" aria-live="polite">').concat(c.t > 0 ? "+" : "").concat(c.t, '</span><button class="btn" data-t="1" aria-label="Subir medio tono">+\xBD</button><button class="btn" data-t="0" title="Tono de la banda">\u21BA</button></div>\n <div class="grp"><span class="lbl">Capo</span><button class="btn" data-c="-1" aria-label="Capo abajo">\u2212</button><span class="val">').concat(c.capo, '</span><button class="btn" data-c="1" aria-label="Capo arriba">+</button></div>\n <div class="seg2"><button class="btn ').concat(S.prefs.notation === "en" ? "on" : "", '" data-n="en">C D E</button><button class="btn ').concat(S.prefs.notation === "lat" ? "on" : "", '" data-n="lat">Do Re Mi</button></div>\n <div class="seg2"><button class="btn ').concat(S.prefs.acc === "auto" ? "on" : "", '" data-x="auto" title="Seg\xFAn la tonalidad">Auto</button><button class="btn ').concat(S.prefs.acc === "#" ? "on" : "", '" data-x="#" aria-label="Sostenidos">\u266F</button><button class="btn ').concat(S.prefs.acc === "b" ? "on" : "", '" data-x="b" aria-label="Bemoles">\u266D</button></div>\n ').concat(r && r.k === "local" ? '<div class="seg2"><button class="btn '.concat(S.view.only ? "" : "on", '" data-o="0">Letra + acordes</button><button class="btn ').concat(S.view.only ? "on" : "", '" data-o="1">Solo acordes</button></div>') : "", '\n <div class="grp"><button class="btn" data-f="-2" aria-label="Letra m\xE1s peque\xF1a">A\u2212</button><button class="btn" data-f="2" aria-label="Letra m\xE1s grande">A+</button></div>\n <div class="grp"><button class="btn" id="scr" ').concat(r ? "" : "disabled", '>\u25B6 Autoscroll</button><input type="range" id="spd" min="1" max="10" value="').concat(S.view.spd || 3, '" aria-label="Velocidad del autoscroll" style="width:84px;accent-color:var(--acc)"></div>\n <div class="seg2"><button class="btn ').concat(inst === "guitar" ? "on" : "", '" data-i="guitar">Guitarra</button><button class="btn ').concat(inst === "piano" ? "on" : "", '" data-i="piano">Teclado</button></div>\n <div class="grp"><button class="btn ').concat(S.view.noting ? "on" : "", '" id="noting" ').concat(r ? "" : "disabled", '>\u270E Notas</button><button class="btn" id="imp">Importar letra</button><button class="btn" id="edit">Editar</button><button class="btn pri" id="stageBtn" ').concat(r ? "" : "disabled", ">Escenario</button></div>\n</div>\n").concat(both ? '<div class="row small" style="margin-top:12px"><span class="mut">Cifrado:</span><div class="seg2"><button class="btn '.concat(r.k === "local" ? "on" : "", '" data-src="local">Vuestro (con letra)</button><button class="btn ').concat(r.k === "draft" ? "on" : "", '" data-src="draft">Borrador de acordes</button></div></div>') : "", "\n").concat(r ? '<div class="diag" id="diag">'.concat(r.used.map((u) => diagram2(u.p, u.n, inst)).join(""), '</div>\n<div class="sheet').concat(S.view.only ? " chords-only" : "").concat(S.view.noting ? " noting" : "", '" id="sheet" style="--fs:').concat(S.prefs.fs, 'px">').concat(r.html, '</div>\n<p class="small mut">').concat(r.k === "local" ? "Cifrado importado por vosotros: se guarda solo en este navegador y no se publica." : "Borrador propio de acordes, sin letra. Revisadlo en el ensayo.", " Con \xAB\u270E Notas\xBB pod\xE9is apuntar arreglos o avisos en cualquier l\xEDnea; marcad \xABimportante\xBB lo que no se puede olvidar.</p>") : '<div class="card" style="margin-top:16px"><h3>A\xFAn no hay cifrado de este tema</h3><p>Pulsa <b>Importar letra</b> y suelta el PDF de Cifra Club que ten\xE9is guardado (o pega la cifra en texto). La p\xE1gina coloca cada acorde sobre su s\xEDlaba y a partir de ah\xED funciona todo: transposici\xF3n, capo, diagramas, notas y escenario.</p><button class="btn pri" id="imp2">Importar letra y acordes</button></div>', "\n").concat(refCard2(sg, c, inst, !r), '\n<div class="srcs"><span class="mut">Letra y acordes en:</span>').concat(linkRow(sg, "btn")).concat(S.local[sg.id] ? '<button class="btn" id="delLocal" style="min-height:32px;font-size:13px">Quitar letra importada</button>' : "", "</div>\n</div></div></section>");
+  };
+  const MERCH = [["rostro", "El rostro primate"], ["logo-circulo", "Logo \xB7 sello"], ["logo-chaqueta", "Logo \xB7 chaqueta Sgt."], ["logo-crema", "Logo \xB7 sello crema"], ["logo-arco", "Logo \xB7 arco"], ["voz", "Primate a la voz"], ["guitarra", "Primate a la guitarra"], ["bajo", "Primate al bajo"], ["teclas", "Primate a las teclas"], ["bateria", "Primate a la bater\xEDa"], ["bateria-gafas", "Bater\xEDa con gafas"], ["carlos", "Logo de Carlitos"], ["carlos-sin-fondo", "Logo de Carlitos \xB7 sin fondo"], ["bowie", "The Primates \xB7 Bowie"], ["bowie-teclas", "Bowie primate \xB7 teclas"], ["carlos-bowie", "Carlitos \xB7 Bowie a la bater\xEDa"], ["psicodelico", "Logo psicod\xE9lico"], ["pati-40", "The Primates 40 \xB7 Pati"], ["primatillos", "The Primatillos"], ["primatillos-color", "The Primatillos \xB7 color"], ["cartel-10", "Cartel del 10\xBA aniversario"]];
+  V.fotos = () => '<section class="band"><div class="wrap"><h2>Brand</h2><p class="lead">Logos, merchan, carteles y fotos de la banda.</p>\n<h3>Merchan</h3><div class="ph merch" style="margin-bottom:28px">'.concat(MERCH.map(([f, t]) => '<figure><img src="img/merch/'.concat(f, '.webp" data-full="img/merch/').concat(f, '.webp" alt="').concat(esc(t), '" loading="lazy"><figcaption><span>').concat(esc(t), "</span></figcaption></figure>")).join(""), '</div>\n<h3>La banda</h3><div class="ph" style="margin-bottom:28px">\n<figure><img loading="lazy" decoding="async" src="img/banda.webp" data-full="img/banda.webp" alt="Los Primates en Sonic Boom"><figcaption><span>Sonic Boom</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/ilustracion.webp" data-full="img/ilustracion.webp" alt="Ilustraci\xF3n de la banda como chimpanc\xE9s"><figcaption><span>Versi\xF3n primate</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/logo.webp" data-full="img/logo.webp" alt="Logo de The Primates" style="object-fit:contain;background:#000"><figcaption><span>Logo</span></figcaption></figure></div>\n<div class="drop" id="drop"><p style="margin:0 0 12px"><b>Arrastra aqu\xED m\xE1s fotos</b> o</p><label class="btn pri">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>\n<div class="row" style="justify-content:center;margin-top:12px"><label class="f" style="display:flex;align-items:center;gap:8px">\xC1lbum <select id="alb"><option>Conciertos</option><option>Ensayos</option><option>Carteles y dise\xF1os</option><option>Merchan</option><option>Otros</option></select></label></div>\n<p class="small mut" style="margin:12px 0 0">Las fotos que subas se guardan en este navegador. Para compartirlas con todos, p\xE1samelas y las a\xF1ado a la p\xE1gina.</p></div>\n<div id="phs" style="margin-top:24px"></div></div></section>');
+  V.estudio = (id) => {
+    const sg = song(id) || song(S.setlist[0]);
+    if (!sg) return "";
+    const st = S.studio[sg.id] || {};
+    const { txt } = chartText2(sg);
+    const secs = [...new Set(txt.split("\n").map((l) => (l.trim().match(SECRX) || [])[1]).filter(Boolean))];
+    const rows = secs.length ? secs : ["Intro", "Estrofa", "Estribillo", "Solo", "Final"];
+    const cell = (sec, m) => {
+      var _a2, _b2;
+      return esc(((_b2 = (_a2 = st.mx) == null ? void 0 : _a2[sec]) == null ? void 0 : _b2[m]) || "");
+    };
+    return '<section class="band"><div class="wrap"><h2>Estudio</h2><p class="lead">La ficha de trabajo de cada tema: tono de la banda, tempo, qui\xE9n canta y qui\xE9n toca qu\xE9 en cada parte. Se guarda al escribir.</p>\n<div class="row" style="margin-bottom:18px"><label class="f">Canci\xF3n <select id="stSong">'.concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '</select></label></div>\n<div class="grid g3" style="margin-bottom:20px">\n').concat([["tono", "Tono de la banda", sg.key ? sg.tr ? nm2(parseCh(sg.key).r + sg.tr, false) : sg.key : ""], ["bpm", "BPM de ensayo", ""], ["voz", "Voz principal", ""], ["coros", "Coros", ""], ["solo", "Solo(s)", ""], ["inicio", "Qui\xE9n cuenta / arranca", ""]].map(([k, l, ph]) => '<label class="f">'.concat(l, '<input type="text" data-k="').concat(k, '" value="').concat(esc(st[k] || ""), '" placeholder="').concat(esc(ph || "Por confirmar"), '"></label>')).join(""), '\n</div>\n<div class="card"><h3>Qui\xE9n toca qu\xE9</h3><div class="scroll"><table class="mx"><thead><tr><th>Parte</th>').concat(MEMBERS.map((m) => "<th>".concat(mnm(m), "</th>")).join(""), "</tr></thead>\n<tbody>").concat(rows.map((sec) => "<tr><th>".concat(esc(sec), "</th>").concat(MEMBERS.map((m) => '<td><input type="text" data-sec="'.concat(esc(sec), '" data-m="').concat(m.id, '" value="').concat(cell(sec, m.id), '" aria-label="').concat(esc(sec), " \xB7 ").concat(esc(m.name), '"></td>')).join(""), "</tr>")).join(""), '</tbody></table></div>\n<p class="small mut" style="margin-bottom:0">Vac\xEDo = sin asignar. \xAB\u2014\xBB si alguien no toca a prop\xF3sito. Las partes salen de las secciones del cifrado.</p></div>\n<div class="grid g2" style="margin-top:18px">\n<label class="f">Sonidos de Jimmy (CK61: Live Set, capas, split, efectos)<textarea data-k="ck61" placeholder="Ej.: Live Set y capa por confirmar en ensayo">').concat(esc(st.ck61 || ""), '</textarea></label>\n<label class="f">Notas de ensayo<textarea data-k="notas" placeholder="Cortes, finales, entradas, cosas a repasar\u2026">').concat(esc(st.notas || ""), '</textarea></label>\n</div>\n<div class="row" style="margin-top:14px;align-items:flex-end"><label class="f">Estado <select data-k="estado">').concat(["Por empezar", "Sac\xE1ndolo", "Casi", "Listo para directo"].map((o) => "<option ".concat(st.estado === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label>\n<a class="btn" href="#chords-').concat(esc(sg.id), '">Ver acordes</a></div></div></section>');
+  };
+  V.lab = () => '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Lab</h2><p class="lead" style="margin:6px 0 0">Temas nuevos, medleys y arreglos en pruebas.</p></div><button class="btn pri" id="labAdd">Nueva idea</button></div>\n<div class="lab">'.concat(["Idea", "Probando", "Listo", "Descartado"].map((stt) => {
+    const it = S.lab.filter((l) => l.status === stt);
+    return '<div class="col"><h3 style="margin:2px 4px">'.concat(stt, ' <span class="mut small">').concat(it.length, "</span></h3>\n").concat(it.map((l) => '<div class="idea"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>'.concat(esc(l.title), '</b><span class="pill">').concat(esc(l.type), "</span></div>\n").concat(l.songs ? '<div class="small" style="margin-top:6px">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "").concat(l.notes ? '<div class="small mut" style="margin-top:4px">'.concat(esc(l.notes), "</div>") : "", '\n<div class="row" style="margin-top:10px;gap:6px"><button class="btn" data-le="').concat(esc(l.id), '" style="min-height:32px;font-size:13px">Editar</button>').concat(["Idea", "Probando", "Listo", "Descartado"].filter((x) => x !== stt).map((x) => '<button class="btn" data-lm="'.concat(esc(l.id), '" data-to="').concat(x, '" style="min-height:32px;font-size:13px">\u2192 ').concat(x, "</button>")).join("")).concat(stt === "Listo" ? '<button class="btn" data-lp="'.concat(esc(l.id), '" style="min-height:32px;font-size:13px">Al repertorio</button>') : "", "</div></div>")).join("") || '<p class="mut small" style="margin:4px">Nada por aqu\xED.</p>', "\n</div>");
+  }).join(""), "</div></div></section>");
+  V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Las letras importadas, notas, fichas y cambios del setlist viven en el navegador de cada uno. Copiad este texto para pasarlo a otro navegador o dispositivo.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst">Volver a los datos iniciales</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
+  const rerender = () => {
+    const y = scrollY;
+    route2.last = null;
+    const v = (location.hash || "#historia").slice(1).split("-")[0];
+    route2.last = v;
+    app.innerHTML = "";
+    route2();
+    scrollTo(0, y);
+  };
+  window.addEventListener("hashchange", route2);
+  let io = null;
+  let scrT = null;
+  const B = {};
+  B.setlist = () => {
+    $("#sl").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const id = b.closest("li").dataset.id, i = S.setlist.indexOf(id);
+      if (b.dataset.a === "up" && i > 0) [S.setlist[i - 1], S.setlist[i]] = [S.setlist[i], S.setlist[i - 1]];
+      if (b.dataset.a === "dn" && i < S.setlist.length - 1) [S.setlist[i + 1], S.setlist[i]] = [S.setlist[i], S.setlist[i + 1]];
+      if (b.dataset.a === "rm") {
+        S.setlist.splice(i, 1);
+        const s = song(id);
+        if (s) s.group = "anterior";
+      }
+      save();
+      rerender();
+      if (b.dataset.a !== "rm") {
+        const nb = document.querySelector('li[data-id="'.concat(CSS.escape(id), '"] [data-a="').concat(b.dataset.a, '"]'));
+        nb && nb.focus();
+      }
+    };
+    app.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+      S.setlist.push(b.dataset.add);
+      const s = song(b.dataset.add);
+      if (s) s.group = "actual";
+      save();
+      rerender();
+    });
+    $("#addSong").onclick = () => songDialog2();
+    $("#goStage").onclick = () => openStage2(S.setlist[0]);
+  };
+  const capoOf = (t) => {
+    const m = t.match(/^#.*capo\D{0,12}(\d{1,2})/im);
+    return m ? +m[1] : 0;
+  };
+  B.chords = (id) => {
+    const sg = song(id) || song(S.setlist[0]) || S.songs[0];
+    if (!sg) return;
+    S.view.last = sg.id;
+    save();
+    const set = (k, v) => {
+      S.view[k] = S.view[k] || {};
+      S.view[k][sg.id] = v;
+      save();
+      rerender();
+    };
+    app.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
+      const v = +b.dataset.t;
+      let n = v === 0 ? sg.tr || 0 : trOf(sg) + v;
+      if (n > 11) n -= 12;
+      if (n < -11) n += 12;
+      set("tr", n);
+    });
+    app.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+      var _a2, _b2, _c;
+      const cur = (_c = (_b2 = (_a2 = S.view.capo) == null ? void 0 : _a2[sg.id]) != null ? _b2 : sg.capo) != null ? _c : 0;
+      set("capo", Math.max(0, Math.min(11, cur + +b.dataset.c)));
+    });
+    app.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
+      S.prefs.notation = b.dataset.n;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-x]").forEach((b) => b.onclick = () => {
+      S.prefs.acc = b.dataset.x;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+      S.view.inst = b.dataset.i;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+      S.view.only = b.dataset.o === "1";
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-src]").forEach((b) => b.onclick = () => set("src", b.dataset.src));
+    app.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
+      S.prefs.fs = Math.max(12, Math.min(36, S.prefs.fs + +b.dataset.f));
+      save();
+      const s = $("#sheet");
+      s && s.style.setProperty("--fs", S.prefs.fs + "px");
+    });
+    const scr = $("#scr");
+    if (scr) scr.onclick = () => {
+      if (scrT) stopScroll2();
+      else startScroll2(window, scr);
+    };
+    $("#spd").oninput = (e) => {
+      S.view.spd = +e.target.value;
+      save();
+    };
+    const sh = $("#sheet"), dg = $("#diag");
+    if (sh) {
+      sh.addEventListener("pointerdown", () => {
+        if (scrT) stopScroll2();
+      });
+      sh.addEventListener("click", (e) => {
+        const an = e.target.closest("[data-an]");
+        const k = chartText2(sg).k;
+        if (an) {
+          noteEditor2(sg, k, +an.dataset.an);
+          return;
+        }
+        const dn = e.target.closest("[data-dn]");
+        if (dn) {
+          delete S.notes[sg.id + ":" + k][dn.dataset.dn];
+          save();
+          rerender();
+          return;
+        }
+        const c = e.target.closest(".ch");
+        if (!c || !dg) return;
+        const f = [...dg.querySelectorAll("figure")].find((f2) => f2.querySelector("figcaption").textContent === c.dataset.ch);
+        if (f) {
+          f.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          f.animate([{ transform: "scale(1.08)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.22,1,.36,1)" });
+        }
+      });
+    }
+    const rc = $("#refc");
+    if (rc) rc.ontoggle = () => {
+      S.view.refOpen = rc.open;
+      save();
+    };
+    const nt = $("#noting");
+    if (nt) nt.onclick = () => {
+      S.view.noting = !S.view.noting;
+      save();
+      rerender();
+    };
+    $("#q").oninput = (e) => {
+      const q = e.target.value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      app.querySelectorAll("#songlist li[data-t]").forEach((li) => li.hidden = !li.dataset.t.includes(q));
+    };
+    $("#edit").onclick = () => songDialog2(sg);
+    $("#imp").onclick = () => importDialog2(sg);
+    const i2 = $("#imp2");
+    if (i2) i2.onclick = () => importDialog2(sg);
+    const dl = $("#delLocal");
+    if (dl) dl.onclick = () => {
+      if (!dl.dataset.sure) {
+        dl.dataset.sure = 1;
+        dl.textContent = "\xBFSeguro? Pulsa otra vez";
+        return;
+      }
+      delete S.local[sg.id];
+      save();
+      rerender();
+    };
+    const st = $("#stageBtn");
+    if (st) st.onclick = () => openStage2(sg.id);
+  };
+  let stId = null, wake = null;
+  const stMove = (d) => {
+    const l = stageList2(), i = l.indexOf(stId);
+    if (l[i + d]) {
+      stId = l[i + d];
+      stopScroll2();
+      drawStage2();
+    }
+  };
+  $("#stPrev").onclick = () => stMove(-1);
+  $("#stNext").onclick = () => stMove(1);
+  $("#stX").onclick = closeStage2;
+  const stTr = (d) => {
+    const sg = song(stId);
+    S.view.tr = S.view.tr || {};
+    S.view.tr[stId] = (trOf(sg) + d) % 12;
+    save();
+    drawStage2();
+  };
+  $("#stUp").onclick = () => stTr(1);
+  $("#stDn").onclick = () => stTr(-1);
+  $("#stFs").onclick = () => {
+    S.prefs.fs = Math.max(12, S.prefs.fs - 2);
+    save();
+    drawStage2();
+  };
+  $("#stFl").onclick = () => {
+    S.prefs.fs = Math.min(36, S.prefs.fs + 2);
+    save();
+    drawStage2();
+  };
+  $("#stScroll").onclick = () => {
+    if (scrT) stopScroll2();
+    else startScroll2($("#stBody"), $("#stScroll"));
+  };
+  $("#stBody").addEventListener("pointerdown", () => {
+    if (scrT) stopScroll2();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!$("#stage").classList.contains("on")) return;
+    if (e.key === "ArrowRight") stMove(1);
+    if (e.key === "ArrowLeft") stMove(-1);
+    if (e.key === "Escape") closeStage2();
+    if (e.key === " ") {
+      e.preventDefault();
+      $("#stScroll").click();
+    }
+  });
+  let dbP = null;
+  const db = () => dbP || (dbP = new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open("primates-fotos", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("f", { keyPath: "id" });
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    } catch (e) {
+      ko(e);
+    }
+  }));
+  const tx = async (mode, fn) => {
+    const d = await db();
+    return new Promise((ok, ko) => {
+      const t = d.transaction("f", mode), s = t.objectStore("f"), r = fn(s);
+      t.oncomplete = () => ok(r && r.result);
+      t.onerror = () => ko(t.error);
+    });
+  };
+  const urls = [];
+  async function drawPhotos() {
+    const box = $("#phs");
+    if (!box) return;
+    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    let all = [];
+    try {
+      all = await tx("readonly", (s) => s.getAll());
+    } catch (e) {
+      box.innerHTML = "";
+      return;
+    }
+    if (!all.length) {
+      box.innerHTML = "";
+      return;
+    }
+    const albums = [...new Set(all.map((p) => p.album))];
+    box.innerHTML = albums.map((a) => "<h3>".concat(esc(a), '</h3><div class="ph" style="margin-bottom:22px">').concat(all.filter((p) => p.album === a).sort((x, y) => y.at - x.at).map((p) => {
+      const u = URL.createObjectURL(p.blob);
+      urls.push(u);
+      return '<figure><img src="'.concat(u, '" alt="').concat(esc(p.name), '" loading="lazy" data-full="').concat(u, '"><figcaption><span>').concat(esc(p.name), '</span><button data-del="').concat(esc(p.id), '" aria-label="Borrar foto">\u2715</button></figcaption></figure>');
+    }).join(""), "</div>")).join("");
+  }
+  async function addFiles(files) {
+    const alb = $("#alb").value;
+    for (const f of files) {
+      if (!f.type.startsWith("image/")) continue;
+      try {
+        await tx("readwrite", (s) => s.put({ id: Date.now() + "-" + Math.random().toString(36).slice(2), name: f.name.replace(/\.[^.]+$/, ""), album: alb, blob: f, at: Date.now() }));
+      } catch (e) {
+      }
+    }
+    drawPhotos();
+  }
+  B.fotos = () => {
+    $("#file").onchange = (e) => addFiles(e.target.files);
+    const d = $("#drop");
+    d.ondragover = (e) => {
+      e.preventDefault();
+      d.classList.add("hot");
+    };
+    d.ondragleave = () => d.classList.remove("hot");
+    d.ondrop = (e) => {
+      e.preventDefault();
+      d.classList.remove("hot");
+      addFiles(e.dataTransfer.files);
+    };
+    app.onclick = async (e) => {
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        if (del.dataset.sure) {
+          await tx("readwrite", (s) => s.delete(del.dataset.del));
+          drawPhotos();
+        } else {
+          del.dataset.sure = 1;
+          del.textContent = "\xBFBorrar?";
+          setTimeout(() => {
+            if (del.isConnected) {
+              delete del.dataset.sure;
+              del.textContent = "\u2715";
+            }
+          }, 3e3);
+        }
+        return;
+      }
+      const im = e.target.closest(".ph img");
+      if (im) {
+        $("#lb img").src = im.dataset.full;
+        $("#lb img").alt = im.alt;
+        $("#lb").classList.add("on");
+      }
+    };
+    drawPhotos();
+  };
+  $("#lb").onclick = () => $("#lb").classList.remove("on");
+  const _route = route2;
+  window.addEventListener("hashchange", () => {
+    if (!location.hash.startsWith("#fotos")) app.onclick = null;
+  });
+  B.estudio = (id) => {
+    const sg = song(id) || song(S.setlist[0]);
+    if (!sg) return;
+    S.view.stu = sg.id;
+    save();
+    const st = S.studio[sg.id] = S.studio[sg.id] || {};
+    $("#stSong").onchange = (e) => {
+      location.hash = "estudio-" + e.target.value;
+    };
+    app.querySelectorAll("[data-k]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+      st[el.dataset.k] = el.value;
+      save();
+    }));
+    app.querySelectorAll("[data-sec]").forEach((el) => el.addEventListener("input", () => {
+      st.mx = st.mx || {};
+      st.mx[el.dataset.sec] = st.mx[el.dataset.sec] || {};
+      st.mx[el.dataset.sec][el.dataset.m] = el.value;
+      save();
+    }));
+  };
+  B.lab = () => {
+    $("#labAdd").onclick = () => labDialog2();
+    app.querySelectorAll("[data-le]").forEach((b) => b.onclick = () => labDialog2(S.lab.find((l) => l.id === b.dataset.le)));
+    app.querySelectorAll("[data-lm]").forEach((b) => b.onclick = () => {
+      S.lab.find((l) => l.id === b.dataset.lm).status = b.dataset.to;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-lp]").forEach((b) => b.onclick = () => {
+      const l = S.lab.find((x) => x.id === b.dataset.lp);
+      songDialog2();
+      const f = $("#sf");
+      f.title.value = l.title;
+      f.ver.value = l.notes || "";
+    });
+  };
+  B.datos = () => {
+    const msg = (t) => $("#msg").textContent = t;
+    $("#cp").onclick = () => {
+      navigator.clipboard.writeText($("#js").value).then(() => msg("Copiado."), () => {
+        $("#js").select();
+        msg("Selecciona y copia a mano.");
+      });
+    };
+    $("#impj").onclick = () => {
+      try {
+        const o = JSON.parse($("#js").value);
+        if (!o.songs || !o.setlist) throw 0;
+        delete o.schemaVersion;
+        S = Object.assign(blank(), o);
+        save();
+        msg("Importado.");
+      } catch (e) {
+        msg("El texto no es una copia v\xE1lida.");
+      }
+    };
+    $("#bund").onchange = async (e) => {
+      try {
+        const n = importBundle2(await e.target.files[0].text());
+        msg(n + " canciones con letra importadas.");
+      } catch (x) {
+        msg("Ese archivo no es un paquete de letras.");
+      }
+    };
+    $("#rst").onclick = (e) => {
+      const b = e.target;
+      if (!b.dataset.sure) {
+        b.dataset.sure = 1;
+        b.textContent = "\xBFSeguro? Pulsa otra vez";
+        return;
+      }
+      S = blank();
+      save();
+      rerender();
+    };
+  };
+  window.__p = { textToChordPro, pdfToChordPro };
+  const AVN = { "Pap\xE1 Primate": "papa", "Pablito": "pablito", "Pablo": "pablito", "Carlitos": "carlitos", "Carlos": "carlitos", "Jimmy": "jimmy", "Joako": "joako", "Manu": "manu", "\xC1lex": "alex", "Alex": "alex" };
+  const FX_PILOT = ["go-your-own-way", "roadhouse-blues", "back-to-black", "dont-stop-believin", "the-chain"];
+  const FX_TYPES = { intro: ["Introducci\xF3n", "#64d2ff"], estrofa: ["Estrofa", "#0a84ff"], pre: ["Preestribillo", "#bf5af2"], estribillo: ["Estribillo", "#ff9f0a"], puente: ["Puente", "#30d158"], solo: ["Solo", "#ff375f"], inst: ["Instrumental", "#5ac8fa"], final: ["Final", "#8e8e93"] };
+  const FX_SEED = {
+    "go-your-own-way": { key: "F", secs: [
+      ["intro", "Intro", "F", "Guitarra sobre F con suspensiones (la cifra lo escribe Fsus9)."],
+      ["estrofa", "Estrofa", "F C Bb", "I \u2013 V \u2013 IV, mayor y luminoso."],
+      ["pre", "Preestribillo", "Dm C Bb", "Baja al relativo menor antes del estribillo. Orden por confirmar."],
+      ["estribillo", "Estribillo", "Dm Bb C", "vi \u2013 IV \u2013 V: el estribillo se apoya en Re menor."],
+      ["solo", "Solo", "Dm Bb C", "Solo de guitarra sobre la rueda del estribillo."],
+      ["final", "Final", "Dm Bb C", "En la grabaci\xF3n el estribillo se repite hasta el fade. El final de la banda est\xE1 por definir."]
+    ] },
+    "roadhouse-blues": { key: "E", secs: [
+      ["intro", "Intro", "E", "Riff de shuffle en Mi, bajo y guitarra al un\xEDsono."],
+      ["estrofa", "Estrofa", "E7 A7 E7 B7 A7 E7", "Forma de blues: I7 \u2013 IV7 \u2013 I7 \u2013 V7 \u2013 IV7 \u2013 I7."],
+      ["estribillo", "Estribillo", "G A E", "Borrador propio. El G no aparece en las fuentes consultadas: revisar en el ensayo (la cifra publicada usa C7 y B7)."],
+      ["solo", "Solo", "E7 A7 B7", "Solo sobre la forma de la estrofa."],
+      ["final", "Final", "E7 B7 E7", "Cierre en E7. El corte final est\xE1 por definir."]
+    ] },
+    "back-to-black": { key: "Dm", secs: [
+      ["intro", "Intro", "Dm", "Entrada sobre Re menor. Qui\xE9n arranca: por definir."],
+      ["estrofa", "Estrofa", "Dm Gm Bb A7", "i \u2013 iv \u2013 \u266DVI \u2013 V7: menor con dominante, aire de girl group de los 60."],
+      ["estribillo", "Estribillo", "Dm Gm Bbmaj7 A7", "Mismo giro con Bbmaj7 (la cifra lo escribe Bb7M)."],
+      ["final", "Final", "Dm", "Cierre en Re menor. La forma del final est\xE1 por definir."]
+    ] },
+    "dont-stop-believin": { key: "E", secs: [
+      ["intro", "Intro (piano)", "E B C#m A E B G#m A", "I \u2013 V \u2013 vi \u2013 IV \xB7 I \u2013 V \u2013 iii \u2013 IV. Es la rueda que sostiene todo el tema."],
+      ["estrofa", "Estrofa", "E B C#m A E B G#m A", "La misma rueda del piano."],
+      ["pre", "Preestribillo", "A E A E A B", "Alterna IV y I y sube a V para crear tensi\xF3n. Orden por confirmar."],
+      ["inst", "Instrumental", "E B C#m A", "Interludio y solo de guitarra sobre la rueda."],
+      ["estribillo", "Estribillo", "E B C#m A", "El estribillo no llega hasta el final del tema."],
+      ["final", "Final", "E B C#m A", "La grabaci\xF3n acaba con un corte seco. Falta acordar c\xF3mo cort\xE1is."]
+    ] },
+    "the-chain": { key: "E", secs: [
+      ["intro", "Intro", "", "La cifra publicada usa afinaci\xF3n D A D G B D con formas de D y capo 2. Patr\xF3n por definir."],
+      ["estrofa", "Estrofa", "E", "Centro tonal en Mi."],
+      ["estribillo", "Estribillo", "", "\xABChain keep us together\xBB: patr\xF3n por definir."],
+      ["inst", "L\xEDnea de bajo", "Em", "El famoso cambio a Mi menor: bajo solo y entra la bater\xEDa."],
+      ["solo", "Solo", "Em D", "Solo de guitarra en Mi menor. Acordes del resumen de Chordify; orden por confirmar."],
+      ["final", "Final", "Em", "Cierre por definir."]
+    ] }
+  };
+  const FX_CF = {
+    // páginas públicas de Chordify comprobadas el 12/12/2026
+    "go-your-own-way": { p: "fleetwood-mac-songs/go-your-own-way-3-chords", ver: "Go Your Own Way (2018 Remaster) \xB7 grabaci\xF3n de estudio de 1976", k: "F", bpm: 136, ch: ["Dm", "Bb", "C", "F"], st: "ok", lyr: false, alt: "La p\xE1gina sin n\xFAmero usa el directo \xABTransmission Impossible\xBB: descartada." },
+    "roadhouse-blues": { p: "the-doors-songs/roadhouse-blues-2-chords", ver: "Greatest Hits \xB7 grabaci\xF3n de 1970", k: "E", bpm: 120, ch: ["Em", "E", "A", "B"], st: "ok", lyr: true },
+    "back-to-black": { p: "amy-winehouse-songs/back-to-black-chords", ver: "Metadatos \xAB08/03/2007, Londres\xBB: puede ser un directo", k: "Dm", bpm: 143, ch: ["Dm", "Gm", "Bb", "A"], st: "rec", lyr: false },
+    "dont-stop-believin": { p: "journey-songs/don-t-stop-believing-2-chords", ver: "Greatest Hits \xB7 grabaci\xF3n de 1981", k: "E", bpm: 120, ch: ["A", "E", "B", "G#m"], st: "ok", lyr: false, alt: "La p\xE1gina \xAB-4\xBB es la regrabaci\xF3n de 2008 (Revelation): descartada." },
+    "the-chain": { p: "fleetwood-mac-songs/the-chain-chords", ver: "Recopilatorio Classic \u201970s Rock (2013), grabaci\xF3n original", k: "Em", bpm: 75, ch: ["Em", "Am", "E", "D"], st: "ok", lyr: false }
+  };
+  const fxOn = (id) => FX_PILOT.includes(id) || S.setlist.includes(id) || !!FX_SEED[id];
+  const fxClone = (o) => JSON.parse(JSON.stringify(o));
+  const FX_DEG = ["I", "\u266DII", "II", "\u266DIII", "III", "IV", "\u266FIV", "V", "\u266DVI", "VI", "\u266DVII", "VII"];
+  const fxFam = (p) => p.r + (/^m(?!aj)/.test(p.q) ? "m" : /^5$/.test(p.q) ? "5" : "");
+  const fxIn = (voc, p) => /^5$/.test(p.q) ? voc.roots.has(p.r) : voc.fam.has(fxFam(p)) || voc.fam.has(p.r + "5");
+  const fxDD = (v, unit) => v ? "<dd>".concat(esc(v)).concat(unit || "", "</dd>") : '<dd class="p">pendiente</dd>';
+  const FX_LST = { ok: ["Comprobado", "ok"], rec: ["Comprobar versi\xF3n", "pend"], unv: ["Sin comprobar", ""], search: ["B\xFAsqueda por artista y t\xEDtulo", ""] };
+  let fxStId = null, fxCur = 0, fxWake = null;
+  {
+    const _bc = B.chords;
+    B.chords = (id) => {
+      _bc(id);
+      try {
+        fxMount2(id);
+      } catch (e) {
+        console.error("Ficha", e);
+      }
+    };
+  }
+  const CAN_EMBED = /^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname);
+  Object.assign(FX_SEED, {
+    "old-time-rock-and-roll": { key: "F#", secs: [
+      ["intro", "Intro (piano)", "F#", "Entrada de piano sobre el I. Qui\xE9n arranca: por definir."],
+      ["estrofa", "Estrofa", "F# B C# F#", "Rock and roll de tres acordes: I \u2013 IV \u2013 V \u2013 I. Orden por confirmar."],
+      ["estribillo", "Estribillo", "F# B C# F#", "Misma rueda de tres acordes. Orden por confirmar."],
+      ["solo", "Solo (saxo)", "F# B C#", "Solo sobre la rueda del estribillo."],
+      ["final", "Final", "F#", "Cierre por definir."]
+    ] },
+    "our-house": { key: "G", secs: [
+      ["intro", "Intro", "", "Intro de cuerdas y vientos. Patr\xF3n por definir."],
+      ["estrofa", "Estrofa", "", "Patr\xF3n por definir. La cifra publicada cambia de centro tonal varias veces."],
+      ["estribillo", "Estribillo", "", "\xABOur house, in the middle of our street\xBB: patr\xF3n por definir."],
+      ["puente", "Puente", "", "Patr\xF3n por definir."],
+      ["final", "Final", "", "Cierre por definir."]
+    ] },
+    "simply-irresistible": { key: "Bm", secs: [
+      ["intro", "Intro (riff)", "", "Tema de riff: la cifra publicada es sobre todo tablatura. No hay rueda de acordes fiable."],
+      ["estrofa", "Estrofa", "", "Patr\xF3n por definir en el ensayo."],
+      ["estribillo", "Estribillo", "", "Patr\xF3n por definir en el ensayo."],
+      ["solo", "Solo", "", "Por definir."],
+      ["final", "Final", "", "Por definir."]
+    ] },
+    "highway-star": { key: "Gm", secs: [
+      ["intro", "Intro", "", "Intro de bater\xEDa y guitarra. Patr\xF3n por definir."],
+      ["estrofa", "Estrofa (riff)", "G5", "Riff sobre Sol. Lo que pasa por encima: por definir."],
+      ["estribillo", "Estribillo", "", "Patr\xF3n por definir. La cifra usa quintas: Bb5, C5, D5, F5."],
+      ["solo", "Solo de \xF3rgano", "", "Por definir: la l\xEDnea de \xF3rgano no se traduce a acordes por aproximaci\xF3n."],
+      ["solo", "Solo de guitarra", "", "Por definir."],
+      ["final", "Final", "", "Cierre por definir."]
+    ] },
+    "sunday-bloody-sunday": { key: "Bbm", secs: [
+      ["intro", "Intro", "Bbm Db Gb", "Bater\xEDa marcial y guitarra. Con afinaci\xF3n medio tono abajo se tocan las formas Bm \u2013 D \u2013 G."],
+      ["estrofa", "Estrofa", "Bbm Db Gb", "i \u2013 \u266DIII \u2013 \u266DVI, la misma vuelta todo el tema. Orden por confirmar."],
+      ["estribillo", "Estribillo", "Bbm Db Gb", "\xABSunday, bloody Sunday\xBB. Misma vuelta."],
+      ["final", "Final", "Bbm", "Cierre por definir."]
+    ] },
+    "heroes": { key: "D", secs: [
+      ["intro", "Intro", "D G", "Pedal de D a G, I \u2013 IV."],
+      ["estrofa", "Estrofa", "D G", "La misma alternancia I \u2013 IV, en crescendo durante todo el tema."],
+      ["estribillo", "Estribillo", "", "\xABWe can be heroes\xBB: patr\xF3n por definir. La cifra simplificada usa C, Am y Em."],
+      ["final", "Final", "", "Cierre por definir."]
+    ] },
+    "enter-sandman": { key: "Em", secs: [
+      ["intro", "Intro (riff)", "E5", "Riff sobre Mi que va entrando por capas."],
+      ["estrofa", "Estrofa", "E5", "Riff de la intro. Lo que cambia encima: por definir."],
+      ["pre", "Preestribillo", "", "Patr\xF3n por definir. La cifra usa F#5, G5 y F5."],
+      ["estribillo", "Estribillo", "", "\xABExit light, enter night\xBB: patr\xF3n por definir."],
+      ["solo", "Solo", "", "Por definir."],
+      ["final", "Final", "", "Por definir."]
+    ] },
+    "crazy-train": { key: "A", secs: [
+      ["intro", "Intro (riff)", "F#5", "Riff sobre Fa sostenido. La cifra etiqueta el tema en A y hay otra versi\xF3n en Bm: no asumir el tono de la banda."],
+      ["estrofa", "Estrofa", "", "Patr\xF3n por definir. La cifra usa A5, E5, D5/A y G#5."],
+      ["estribillo", "Estribillo", "", "\xABCrazy, but that's how it goes\xBB: por definir."],
+      ["solo", "Solo", "", "Por definir."],
+      ["final", "Final", "", "Por definir."]
+    ] },
+    "seven-nation-army": { key: "E", secs: [
+      ["intro", "Intro (riff)", "", "Riff de siete notas sobre Mi, guitarra con octavador. Es una l\xEDnea, no una rueda de acordes."],
+      ["estrofa", "Estrofa", "", "Bajo el riff. Patr\xF3n de la banda: por definir."],
+      ["estribillo", "Estribillo", "", "Riff con distorsi\xF3n a toda potencia. Por definir."],
+      ["solo", "Solo", "", "Por definir."],
+      ["final", "Final", "", "Por definir."]
+    ] },
+    "living-loving-maid": { key: "A", secs: [
+      ["intro", "Intro (riff)", "A", "Riff en La."],
+      ["estrofa", "Estrofa", "A", "Sobre el riff de La. Orden por confirmar."],
+      ["estribillo", "Estribillo", "D A E", "IV \u2013 I \u2013 V. Orden por confirmar."],
+      ["puente", "Puente (bajo)", "", "El puente del bajo de Pablito, en pruebas en Lab. Patr\xF3n por definir."],
+      ["final", "Final", "A", "Cierre por definir."]
+    ] },
+    "cry-baby-cry": { key: "G", secs: [
+      ["intro", "Intro", "", "Por definir."],
+      ["estribillo", "Estribillo", "Em Em7M Em7 Em6 C", "\xABCry baby cry\xBB: l\xEDnea crom\xE1tica descendente sobre Mi menor. Orden por confirmar."],
+      ["estrofa", "Estrofa", "G F", "\xABThe king of Marigold\u2026\xBB. Patr\xF3n por definir con m\xE1s detalle."],
+      ["inst", "Enlace a Revolution 1", "", "Transici\xF3n del medley: por definir en el ensayo."],
+      ["final", "Final", "", "Por definir."]
+    ] }
+  });
+  {
+    const _fm = fxMap2;
+    fxMap2 = function(id) {
+      var _a2, _b2;
+      if (((_a2 = S.maps) == null ? void 0 : _a2[id]) || FX_SEED[id]) return _fm(id);
+      const sg = song(id);
+      const k = ((_b2 = (REF[id] || [])[0]) == null ? void 0 : _b2.k) || (sg == null ? void 0 : sg.key) || "";
+      return fxFromChart2(sg) || { key: k, secs: ["intro", "estrofa", "estribillo", "solo", "final"].map((t, i) => ({ id: "s" + i, type: t, label: FX_TYPES[t][0], pat: "", note: "Pendiente de definir.", bars: "", rep: "", dyn: "", cue: "", ok: false })) };
+    };
+  }
+  const cfGuess = (sg) => "https://chordify.net/search/" + encodeURIComponent(sg.artist.replace(/ & The Silver Bullet Band/, "") + " " + sg.title.split(" / ")[0]);
+  {
+    const A = "Aproximado: comprobar con la grabaci\xF3n.";
+    Object.assign(FX_SEED, {
+      "our-house": { key: "G", secs: [
+        ["intro", "Intro (cuerdas y vientos)", "G Em C D", A],
+        ["estrofa", "Estrofa", "G Em Am D", "\xABFather wears his Sunday best\u2026\xBB. " + A],
+        ["estribillo", "Estribillo", "C D G Em C D G", "\xABOur house, in the middle of our street\xBB. " + A],
+        ["puente", "Puente", "Bm Em A D", "Cambio de centro tonal, como avisa la cifra publicada. " + A],
+        ["final", "Final", "G", "Cierre en el I."]
+      ] },
+      "simply-irresistible": { key: "Bm", secs: [
+        ["intro", "Intro (riff)", "B5 A5 E5", "Riff de guitarra sobre Si; la cifra publicada es sobre todo tablatura. " + A],
+        ["estrofa", "Estrofa", "B5 A5", "Riff en Si con respuesta en La. " + A],
+        ["estribillo", "Estribillo", "E5 D5 B5", "\xABSimply irresistible\xBB. " + A],
+        ["solo", "Solo", "B5 A5 E5", "Sobre el riff de la intro. " + A],
+        ["final", "Final", "B5", "Corte seco en Si."]
+      ] },
+      "highway-star": { key: "Gm", secs: [
+        ["intro", "Intro", "G5", "Bajo y guitarra en pedal de Sol que va acelerando."],
+        ["estrofa", "Estrofa (riff)", "G5 Bb5 C5 G5", "Riff sobre Sol. " + A],
+        ["estribillo", "Estribillo", "C5 D5 G5", "\xABI'm a highway star\xBB. " + A],
+        ["solo", "Solo de \xF3rgano", "Gm", "\xD3rgano sobre pedal de Sol menor."],
+        ["solo", "Solo de guitarra", "Dm C Bb A5", "Progresi\xF3n de aire barroco, como se\xF1ala la cifra (Dm, Bb5, A5). " + A],
+        ["final", "Final", "G5", "Cierre en Sol."]
+      ] },
+      "the-chain": { key: "E", secs: [
+        ["intro", "Intro", "E D E", "Guitarra en D A D G B D con capo 2 (formas de D). " + A],
+        ["estrofa", "Estrofa", "E", "Centro tonal en Mi."],
+        ["estribillo", "Estribillo", "D E", "\xABChain keep us together\xBB. " + A],
+        ["inst", "L\xEDnea de bajo", "Em", "El famoso cambio a Mi menor: bajo solo y entra la bater\xEDa."],
+        ["solo", "Solo", "Em D", "Solo de guitarra en Mi menor (acordes del resumen de Chordify)."],
+        ["final", "Final", "Em", "Cierre en Mi menor."]
+      ] },
+      "heroes": { key: "D", secs: [
+        ["intro", "Intro", "D G", "Pedal de D a G, I \u2013 IV."],
+        ["estrofa", "Estrofa", "D G", "La misma alternancia I \u2013 IV, en crescendo durante todo el tema."],
+        ["estribillo", "Estribillo", "C G D", "\xABWe can be heroes\xBB. " + A],
+        ["puente", "Puente", "Am Em C D", "\xABI can remember\u2026\xBB. " + A],
+        ["final", "Final", "D G", "Se va apagando sobre I \u2013 IV."]
+      ] },
+      "enter-sandman": { key: "Em", secs: [
+        ["intro", "Intro (riff)", "E5", "Riff sobre Mi que va entrando por capas."],
+        ["estrofa", "Estrofa", "E5", "Riff de la intro."],
+        ["pre", "Preestribillo", "F#5 G5", "\xABSleep with one eye open\xBB. " + A],
+        ["estribillo", "Estribillo", "F#5 C5 B5", "\xABExit light, enter night\xBB. " + A],
+        ["solo", "Solo", "E5 F5", "Solo sobre Mi. " + A],
+        ["final", "Final", "E5", "Riff y corte."]
+      ] },
+      "crazy-train": { key: "A", secs: [
+        ["intro", "Intro (riff)", "F#5", "Riff sobre Fa sostenido."],
+        ["estrofa", "Estrofa", "A5 E5", "\xABCrazy, but that's how it goes\xBB. " + A],
+        ["estribillo", "Estribillo", "D5 E5 A5", "\xABI'm going off the rails on a crazy train\xBB. " + A],
+        ["solo", "Solo", "F#5 D5 E5", "Solo sobre el riff. " + A],
+        ["final", "Final", "F#5", "Vuelta al riff y corte."]
+      ] },
+      "seven-nation-army": { key: "E", secs: [
+        ["intro", "Intro (riff)", "E5 G5 D5 C5 B5", "El riff de siete notas, armonizado en quintas. " + A],
+        ["estrofa", "Estrofa", "E5 G5 D5 C5 B5", "Bajo el riff, sin distorsi\xF3n."],
+        ["estribillo", "Estribillo", "E5 G5 D5 C5 B5", "El mismo riff a toda potencia, con distorsi\xF3n."],
+        ["puente", "Puente", "G5 A5", "Subida antes del estribillo. " + A],
+        ["final", "Final", "E5", "Cierre en Mi."]
+      ] },
+      "living-loving-maid": { key: "A", secs: [
+        ["intro", "Intro (riff)", "A", "Riff en La."],
+        ["estrofa", "Estrofa", "A", "Sobre el riff de La."],
+        ["estribillo", "Estribillo", "D A E", "IV \u2013 I \u2013 V."],
+        ["puente", "Puente (bajo)", "D A E A", "El puente del bajo de Pablito. " + A],
+        ["final", "Final", "A", "Cierre en La."]
+      ] },
+      "cry-baby-cry": { key: "G", secs: [
+        ["intro", "Intro", "Em Em7M Em7 Em6 C", "Empieza directamente con el \xABCry baby cry\xBB."],
+        ["estribillo", "Estribillo", "Em Em7M Em7 Em6 C", "\xABCry baby cry\xBB: l\xEDnea crom\xE1tica descendente sobre Mi menor."],
+        ["estrofa", "Estrofa", "G F G Am F", "\xABThe king of Marigold\u2026\xBB. " + A],
+        ["inst", "Enlace a Revolution 1", "A D A E", "Revolution 1 est\xE1 en La. " + A],
+        ["final", "Final (Revolution 1)", "A E A", "Cierre del medley en La. " + A]
+      ] },
+      "birthday": { key: "A", secs: [
+        ["intro", "Intro (riff)", "A7", "Riff de guitarra y bajo sobre La."],
+        ["estrofa", "Estrofa", "A7 D7 A7 E7 A7", "Blues de doce compases."],
+        ["puente", "Puente", "A7", "\xABYes we're going to a party\xBB: tras el break de bater\xEDa, sobre La."],
+        ["puente", "Puente 2", "C7 G7 C7 E7", "\xABI would like you to dance\xBB. " + A],
+        ["solo", "Solo", "A7 D7 A7 E7 A7", "Sobre el blues de doce compases."],
+        ["final", "Final", "A7", "Cierre en La."]
+      ] }
+    });
+  }
+  try {
+    S.setlist.forEach((id) => {
+      var _a2;
+      const sg = song(id);
+      if (!sg) return;
+      if (sg.chart && sg.chart !== sg.chartAutoTxt) return;
+      const m = fxMap2(id);
+      if (!((_a2 = m == null ? void 0 : m.secs) == null ? void 0 : _a2.length)) return;
+      const txt = m.secs.map((s) => {
+        const ch = (s.pat || "").trim().split(/\s+/).filter(Boolean);
+        return "{".concat(s.label, "}\n") + (ch.length ? "| " + ch.map((c) => c + " . . .").join(" | ") + " |" : "| N.C. |") + (s.note ? "\n# ".concat(s.note.replace(/\n/g, " ")) : "");
+      }).join("\n") + "\n# Cifrado generado a partir del mapa musical: un acorde por comp\xE1s orientativo; compases y repeticiones por confirmar.";
+      sg.chart = txt;
+      sg.chartAutoTxt = txt;
+      if (!sg.key && m.key) sg.key = m.key;
+    });
+  } catch (e) {
+    console.error("cifrado auto", e);
+  }
+  const AX_URL = {
+    spSearch: (sg) => "https://open.spotify.com/search/" + encodeURIComponent(sg.artist.replace(/ & The Silver Bullet Band/, "") + " " + sg.title.split(" / ")[0]),
+    ytSearch: (sg, extra) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(sg.artist.replace(/ & The Silver Bullet Band/, "") + " " + sg.title.split(" / ")[0] + " " + (extra || "tutorial"))
+  };
+  const SP_SEED = {
+    // grabaciones originales localizadas con el conector de Spotify (12/12/2026); bpm = dato de Spotify
+    "go-your-own-way": ["07GvNcU1WdyZJq3XxP0kZa", "Rumours (2004 Remaster)", 135],
+    "roadhouse-blues": ["1Q5kgpp4pmyGqPwNBzkSrw", "Morrison Hotel", 121],
+    "simply-irresistible": ["0bSr5pybJSlgG5OZH441gF", "Heavy Nova", 143],
+    "dont-stop-believin": ["5RKQ5NdjSh2QzD4MaunT91", "Escape (2022 Remaster)", 120],
+    "highway-star": ["4gVTozEmzwAUXpwj3jEetX", "Machine Head", 173],
+    "the-chain": ["5e9TFTbltYBg2xThimr0rU", "Rumours (2004 Remaster)", 96],
+    "heroes": ["7Jh1bpe76CNTCgdgAdBw4Z", '"Heroes" (2017 Remaster)', 112],
+    "enter-sandman": ["3VqHuw0wFlIHcIPWkhIbdQ", "Metallica (Remastered)", 124],
+    "crazy-train": ["7ACxUo21jtTHzy7ZEV56vU", "Blizzard of Ozz", 138],
+    "seven-nation-army": ["3dPQuX8Gs42Y7b454ybpMR", "Elephant", 122],
+    "living-loving-maid": ["49C6EGQhCUSgyADHYvJ7ez", "Led Zeppelin II (Remaster)", 153]
+  };
+  const spOf = (sg) => {
+    if (S.spotify && sg.id in S.spotify) return S.spotify[sg.id];
+    const x = SP_SEED[sg.id];
+    return x ? { type: "track", id: x[0], url: "https://open.spotify.com/track/" + x[0], alb: x[1], bpm: x[2], seed: 1 } : null;
+  };
+  const spLink = (sg) => {
+    var _a2;
+    return ((_a2 = spOf(sg)) == null ? void 0 : _a2.url) || AX_URL.spSearch(sg);
+  };
+  const fmtT = (s) => {
+    s = Math.max(0, Math.round(s || 0));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+  const parseT = (t) => {
+    const m = String(t || "").trim().match(/^(?:(\d+):)?(\d{1,2})$/);
+    return m ? +(m[1] || 0) * 60 + +m[2] : null;
+  };
+  const TUNINGS = [
+    { id: "std", n: "Guitarra est\xE1ndar", s: [40, 45, 50, 55, 59, 64] },
+    { id: "eb", n: "Guitarra medio tono abajo (Eb)", s: [39, 44, 49, 54, 58, 63] },
+    { id: "dadgbd", n: "Guitarra D A D G B D", s: [38, 45, 50, 55, 59, 62] },
+    { id: "dropd", n: "Guitarra Drop D", s: [38, 45, 50, 55, 59, 64] },
+    { id: "dstd", n: "Guitarra un tono abajo (D)", s: [38, 43, 48, 53, 57, 62] },
+    { id: "bass", n: "Bajo est\xE1ndar", s: [28, 33, 38, 43] },
+    { id: "basseb", n: "Bajo medio tono abajo (Eb)", s: [27, 32, 37, 42] }
+  ];
+  const tunOfSong = (sg) => {
+    var _a2;
+    const t = ((_a2 = (REF[sg == null ? void 0 : sg.id] || [])[0]) == null ? void 0 : _a2.tun) || "";
+    if (/^Eb Ab/.test(t)) return "eb";
+    if (/^D A D G B D/.test(t)) return "dadgbd";
+    return "std";
+  };
+  const NN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const mName = (m) => {
+    const n = (/eb/.test(AXT.cur) ? FL : NN)[(m % 12 + 12) % 12];
+    return (S.prefs.notation === "lat" ? LAT[n[0]] + (n[1] || "") : n) + (Math.floor(m / 12) - 1);
+  };
+  const mFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  let axCtx = null;
+  const actx = () => axCtx || (axCtx = new (window.AudioContext || window.webkitAudioContext)());
+  const MET = { on: false, bpm: 100, beats: 4, beat: 0, next: 0, timer: null, acc: true };
+  let taps = [];
+  const TUN = { on: false, stream: null, an: null, buf: null, raf: null, osc: null };
+  async function tunStart() {
+    var _a2;
+    try {
+      const c = actx();
+      await ((_a2 = c.resume) == null ? void 0 : _a2.call(c));
+      TUN.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const src = c.createMediaStreamSource(TUN.stream);
+      TUN.an = c.createAnalyser();
+      TUN.an.fftSize = 4096;
+      src.connect(TUN.an);
+      TUN.buf = new Float32Array(TUN.an.fftSize);
+      TUN.on = true;
+      tunLoop2();
+      const b = $("#tunGo");
+      if (b) {
+        b.textContent = "\u25A0 Parar afinador";
+        b.classList.add("on");
+      }
+    } catch (e) {
+      const o = $("#tunNote");
+      if (o) o.innerHTML = '<span class="small" style="color:var(--warn)">No hay acceso al micr\xF3fono en esta p\xE1gina. Usa los tonos de referencia o abre el site en vuestro hosting.</span>';
+    }
+  }
+  let tunSm = null;
+  const AXT = { cur: "std", target(m) {
+    const t = TUNINGS.find((x) => x.id === AXT.cur) || TUNINGS[0];
+    let best = t.s[0];
+    t.s.forEach((s) => {
+      if (Math.abs(s - m) < Math.abs(best - m)) best = s;
+    });
+    return Math.abs(best - m) > 1.5 ? Math.round(m) : best;
+  } };
+  let ytApi = null, ytPlayer = null, ytLoop = null, ytAB = { a: null, b: null, on: false };
+  V.aula = (id) => {
+    var _a2, _b2, _c, _d, _e, _f;
+    const sg = song(id) || song(S.setlist[0]);
+    if (!sg) return "";
+    const vids = ((_a2 = S.aula) == null ? void 0 : _a2[sg.id]) || [], sp = spOf(sg), st = S.studio[sg.id] || {};
+    const bpm = +st.bpm || ((_b2 = spOf(sg)) == null ? void 0 : _b2.bpm) || ((_c = FX_CF == null ? void 0 : FX_CF[sg.id]) == null ? void 0 : _c.bpm) || MET.bpm;
+    MET.bpm = MET.on ? MET.bpm : bpm;
+    AXT.cur = ((_d = S.view.tun) == null ? void 0 : _d[sg.id]) || tunOfSong(sg);
+    const T = TUNINGS.find((t) => t.id === AXT.cur);
+    const ytQ = [["tutorial", "Tutorial"], ["guitar lesson", "Guitarra"], ["bass lesson", "Bajo"], ["drum lesson", "Bater\xEDa"], ["piano tutorial", "Teclado"], ["live", "En directo"]];
+    return '<section class="band"><div class="wrap"><h2>Aula</h2><p class="lead">Escuchar, ver tutoriales, practicar a tempo y afinar, tema a tema.</p>\n<div class="row" style="margin-bottom:18px"><label class="f">Canci\xF3n <select id="axSong">'.concat(S.setlist.map(song).filter(Boolean).map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '<optgroup label="Repertorio anterior">').concat(S.songs.filter((s) => !S.setlist.includes(s.id)).map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '</optgroup></select></label>\n<a class="btn" href="#chords-').concat(esc(sg.id), '">Acordes</a></div>\n\n<div class="grid g2">\n<div class="card"><h3 style="margin-top:0">Escuchar en Spotify</h3>\n').concat(sp ? "".concat(CAN_EMBED ? '<div class="ax-sp"><iframe src="https://open.spotify.com/embed/'.concat(sp.type, "/").concat(sp.id, '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>') : fxSpFake2(sg, sp), "\n").concat(sp.alb ? '<p class="small mut" style="margin:8px 0 0">Grabaci\xF3n original: '.concat(esc(sp.alb)).concat(sp.seed ? " \xB7 localizada en Spotify" : "", "</p>") : "", '<div class="row" style="margin-top:10px;gap:6px"><a class="btn pri" href="').concat(esc(sp.url), '" target="_blank" rel="noopener noreferrer">Abrir en Spotify \u2197</a><button class="btn" id="spDel">Cambiar enlace</button></div>\n<p class="small mut" style="margin-bottom:0">Si el reproductor no aparece, este navegador o la p\xE1gina no permite insertarlo: usa \xABAbrir en Spotify\xBB. Sin sesi\xF3n iniciada en Spotify solo suena un fragmento.</p>') : '<p class="small">Busca la grabaci\xF3n buena en Spotify, copia su enlace (\xABCompartir\xBB \u2192 \xABCopiar enlace de la canci\xF3n\xBB) y p\xE9galo aqu\xED. A partir de ah\xED la canci\xF3n se escucha desde esta p\xE1gina.</p>\n<div class="row" style="gap:6px"><a class="btn pri" href="'.concat(esc(AX_URL.spSearch(sg)), '" target="_blank" rel="noopener noreferrer">Buscar en Spotify \u2197</a></div>\n<div class="row" style="margin-top:10px;gap:6px"><input type="url" id="spIn" placeholder="https://open.spotify.com/track/\u2026" style="flex:1;min-width:200px"><button class="btn" id="spOk">Guardar</button></div>'), '\n</div>\n\n<div class="card"><h3 style="margin-top:0">Metr\xF3nomo</h3>\n<div class="ax-met"><div class="ax-bpm"><button class="btn" data-mb="-5" aria-label="Menos 5">\u22125</button><button class="btn" data-mb="-1" aria-label="Menos 1">\u22121</button><output id="metBpm" aria-live="polite">').concat(MET.bpm, '</output><button class="btn" data-mb="1" aria-label="M\xE1s 1">+1</button><button class="btn" data-mb="5" aria-label="M\xE1s 5">+5</button></div>\n<input type="range" id="metR" min="30" max="250" value="').concat(MET.bpm, '" aria-label="Tempo" style="width:100%;accent-color:var(--acc)">\n<div id="metDots" class="ax-dots">').concat(Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join(""), '</div>\n<div class="row" style="gap:6px;justify-content:center"><button class="btn pri ').concat(MET.on ? "on" : "", '" id="metGo">').concat(MET.on ? "\u25A0 Parar" : "\u25B6 Empezar", '</button><button class="btn" id="metTap">Tap</button>\n<label class="f" style="display:flex;align-items:center;gap:6px">Comp\xE1s <select id="metBeats">').concat([2, 3, 4, 5, 6, 7].map((n) => "<option ".concat(n === MET.beats ? "selected" : "", ">").concat(n, "</option>")).join(""), '</select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="metAcc" ').concat(MET.acc ? "checked" : "", '> Acentuar el 1</label></div>\n<p class="small mut" style="margin:10px 0 0">').concat(st.bpm ? "BPM de ensayo fijado en Estudio: ".concat(esc(st.bpm), ".") : ((_e = spOf(sg)) == null ? void 0 : _e.bpm) ? "Tempo de la grabaci\xF3n seg\xFAn Spotify: ".concat(spOf(sg).bpm, ". El de la banda est\xE1 pendiente.") : (FX_CF == null ? void 0 : FX_CF[sg.id]) ? "Tempo de la grabaci\xF3n seg\xFAn Chordify: ".concat(FX_CF[sg.id].bpm, ". El de la banda est\xE1 pendiente.") : "Tempo de la banda pendiente: fijadlo en Estudio.", ' <button class="btn" id="metSave" style="min-height:30px;font-size:13px;margin-left:4px">Guardar como BPM de ensayo</button></p></div></div>\n</div>\n\n<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tutoriales y v\xEDdeos</h3>\n<div class="row" style="gap:6px">').concat(ytQ.map(([q, l]) => '<a class="pill acc" href="'.concat(esc(AX_URL.ytSearch(sg, q)), '" target="_blank" rel="noopener noreferrer">').concat(l, " \u2197</a>")).join(""), '</div></div>\n<p class="small mut">Busca en YouTube con los botones, copia el enlace del v\xEDdeo que os sirva y a\xF1\xE1delo. Para cada v\xEDdeo pod\xE9is marcar desde d\xF3nde empieza y un bucle A-B, y bajar la velocidad.</p>\n<form id="ytF" class="ax-ytf"><input type="url" name="u" required placeholder="Enlace de YouTube"><input type="text" name="t" placeholder="T\xEDtulo (ej.: Solo de guitarra)"><select name="inst"><option value="">Para todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '">').concat(esc(m.name), "</option>")).join(""), '</select><input type="text" name="s" placeholder="Desde (m:ss)" inputmode="numeric" style="max-width:110px"><button class="btn pri">A\xF1adir</button></form>\n<div class="ax-vids">').concat(vids.length ? vids.map((v, i) => '<div class="ax-vid"><button class="ax-th" data-yp="'.concat(i, '" aria-label="Reproducir ').concat(esc(v.t || "v\xEDdeo"), '"><img src="https://i.ytimg.com/vi/').concat(encodeURIComponent(v.v), '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span>\u25B6</span></button><div><b>').concat(esc(v.t || "V\xEDdeo de YouTube"), '</b><div class="small mut">').concat(v.inst ? mnm(v.inst) : "Para todos").concat(v.start ? " \xB7 desde " + fmtT(v.start) : "").concat(v.end ? " \xB7 bucle hasta " + fmtT(v.end) : "", '</div><button class="btn" data-yd="').concat(i, '" style="min-height:28px;font-size:12px;margin-top:4px">Quitar</button></div></div>')).join("") : '<p class="mut small">A\xFAn no hay v\xEDdeos para este tema.</p>', '</div>\n<div id="ytTitle" style="margin-top:12px"></div><div id="ytHost"></div>\n<div class="row" id="ytCtl" hidden style="gap:6px;margin-top:10px"><span class="small mut">Velocidad</span><div class="seg2">').concat([0.5, 0.75, 1].map((r) => '<button class="btn '.concat(r === 1 ? "on" : "", '" data-yr="').concat(r, '">').concat(String(r).replace(".", ","), "\xD7</button>")).join(""), '</div>\n<button class="btn" id="ytA">Marcar A</button><button class="btn" id="ytB">Marcar B</button><span class="small" id="ytAB">A \u2014 \xB7 B \u2014</span><button class="btn" id="ytLoopBtn">Activar bucle</button><button class="btn" id="ytSaveAB">Guardar bucle en el v\xEDdeo</button></div>\n</div>\n\n<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Afinador</h3>\n<div class="row" style="gap:10px;align-items:flex-end"><label class="f">Afinaci\xF3n <select id="tunSel">').concat(TUNINGS.map((t) => '<option value="'.concat(t.id, '" ').concat(t.id === AXT.cur ? "selected" : "", ">").concat(esc(t.n), "</option>")).join(""), '</select></label>\n<button class="btn pri ').concat(TUN.on ? "on" : "", '" id="tunGo">').concat(TUN.on ? "\u25A0 Parar afinador" : "\u{1F3A4} Activar afinador", "</button></div>\n").concat(((_f = (REF[sg.id] || [])[0]) == null ? void 0 : _f.tun) && REF[sg.id][0].tun !== "standard" ? '<p class="small" style="margin:8px 0 0">Seg\xFAn la cifra publicada, este tema va en <b>'.concat(esc(REF[sg.id][0].tun), "</b>. Confirmad en el ensayo si lo toc\xE1is as\xED.</p>") : "", '\n<div class="ax-tun"><div class="ax-gauge"><i id="tunNeedle"></i><span>\u221250</span><span>0</span><span>+50</span></div><div id="tunNote"><b>\u2014</b><span>Toca una cuerda</span></div></div>\n<div class="row" style="gap:6px;justify-content:center">').concat(T.s.map((m) => '<button class="btn ax-str" data-str="'.concat(m, '" title="Escuchar ').concat(esc(mName(m)), '">').concat(esc(mName(m)), "</button>")).join(""), '</div>\n<p class="small mut" style="margin:10px 0 0">Pulsa una cuerda para o\xEDr su nota de referencia. El afinador usa el micr\xF3fono del dispositivo y no graba nada.</p></div>\n</div></section>');
+  };
+  B.aula = (id) => {
+    const sg = song(id) || song(S.setlist[0]);
+    if (!sg) return;
+    S.view.aula = sg.id;
+    save();
+    $("#axSong").onchange = (e) => {
+      location.hash = "aula-" + e.target.value;
+    };
+    const spOk = $("#spOk");
+    if (spOk) spOk.onclick = () => {
+      const p = spParse2($("#spIn").value.trim());
+      if (!p) return toast2("Pega un enlace de open.spotify.com/track/\u2026");
+      S.spotify = S.spotify || {};
+      S.spotify[sg.id] = p;
+      save();
+      rerender();
+    };
+    const spDel = $("#spDel");
+    if (spDel) spDel.onclick = () => {
+      S.spotify = S.spotify || {};
+      S.spotify[sg.id] = null;
+      save();
+      rerender();
+    };
+    const setB = (v) => {
+      MET.bpm = Math.max(30, Math.min(250, Math.round(v)));
+      $("#metBpm").textContent = MET.bpm;
+      $("#metR").value = MET.bpm;
+    };
+    app.querySelectorAll("[data-mb]").forEach((b) => b.onclick = () => setB(MET.bpm + +b.dataset.mb));
+    $("#metR").oninput = (e) => setB(+e.target.value);
+    $("#metGo").onclick = () => MET.on ? metStop2() : metStart2();
+    $("#metTap").onclick = () => {
+      const n = performance.now();
+      taps = taps.filter((t) => n - t < 2500);
+      taps.push(n);
+      if (taps.length > 1) {
+        const d = (taps.at(-1) - taps[0]) / (taps.length - 1);
+        setB(6e4 / d);
+      }
+    };
+    $("#metBeats").onchange = (e) => {
+      MET.beats = +e.target.value;
+      MET.beat = 0;
+      $("#metDots").innerHTML = Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join("");
+    };
+    $("#metAcc").onchange = (e) => {
+      MET.acc = e.target.checked;
+    };
+    $("#metSave").onclick = () => {
+      const st = S.studio[sg.id] = S.studio[sg.id] || {};
+      if (st.bpm && st.bpm != String(MET.bpm) && !confirmSoft()) return;
+      st.bpm = String(MET.bpm);
+      save();
+      toast2("BPM de ensayo guardado: " + MET.bpm);
+      rerender();
+    };
+    $("#ytF").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target, v = ytParse2(f.u.value);
+      if (!v) return toast2("Ese enlace no es de un v\xEDdeo de YouTube");
+      S.aula = S.aula || {};
+      (S.aula[sg.id] = S.aula[sg.id] || []).push({ v, t: f.t.value.trim(), inst: f.inst.value, start: parseT(f.s.value) });
+      save();
+      rerender();
+    };
+    app.querySelectorAll("[data-yd]").forEach((b) => b.onclick = () => {
+      S.aula[sg.id].splice(+b.dataset.yd, 1);
+      save();
+      rerender();
+    });
+    let curV = null;
+    app.querySelectorAll("[data-yp]").forEach((b) => b.onclick = () => {
+      curV = S.aula[sg.id][+b.dataset.yp];
+      ytOpen2(curV);
+      $("#ytHost").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    app.querySelectorAll("[data-yr]").forEach((b) => b.onclick = () => {
+      try {
+        ytPlayer.setPlaybackRate(+b.dataset.yr);
+      } catch (e) {
+      }
+      app.querySelectorAll("[data-yr]").forEach((x) => x.classList.toggle("on", x === b));
+    });
+    $("#ytA").onclick = () => {
+      try {
+        ytAB.a = ytPlayer.getCurrentTime();
+      } catch (e) {
+      }
+      axAB2();
+    };
+    $("#ytB").onclick = () => {
+      try {
+        ytAB.b = ytPlayer.getCurrentTime();
+      } catch (e) {
+      }
+      axAB2();
+    };
+    $("#ytLoopBtn").onclick = () => {
+      if (ytAB.a == null || ytAB.b == null || ytAB.b <= ytAB.a) return toast2("Marca primero A y despu\xE9s B");
+      ytAB.on = !ytAB.on;
+      axAB2();
+      clearInterval(ytLoop);
+      if (ytAB.on) {
+        try {
+          ytPlayer.seekTo(ytAB.a, true);
+          ytPlayer.playVideo();
+        } catch (e) {
+        }
+        ytLoop = setInterval(() => {
+          try {
+            if (ytPlayer.getCurrentTime() >= ytAB.b) ytPlayer.seekTo(ytAB.a, true);
+          } catch (e) {
+          }
+        }, 200);
+      }
+    };
+    $("#ytSaveAB").onclick = () => {
+      if (!curV) return;
+      curV.start = ytAB.a == null ? null : Math.floor(ytAB.a);
+      curV.end = ytAB.b == null ? null : Math.ceil(ytAB.b);
+      save();
+      toast2("Bucle guardado en el v\xEDdeo");
+    };
+    $("#tunSel").onchange = (e) => {
+      AXT.cur = e.target.value;
+      S.view.tun = S.view.tun || {};
+      S.view.tun[sg.id] = AXT.cur;
+      save();
+      const on = TUN.on;
+      rerender();
+      if (on) tunStart();
+    };
+    $("#tunGo").onclick = () => TUN.on ? tunStop2() : tunStart();
+    app.querySelectorAll("[data-str]").forEach((b) => b.onclick = () => refTone2(+b.dataset.str));
+  };
+  const confirmSoft = () => {
+    const b = $("#metSave");
+    if (b.dataset.c) return true;
+    b.dataset.c = 1;
+    b.textContent = "Pulsa otra vez para sustituir el BPM guardado";
+    return false;
+  };
+  window.addEventListener("hashchange", () => {
+    if (!location.hash.startsWith("#aula")) {
+      metStop2();
+      tunStop2();
+      ytStop2();
+    }
+  });
+  const ENS_SEED = () => [{ id: "e1", date: "2026-12-18", time: "20:00", dur: 3, place: "Sonic Boom \xB7 C. de Albasanz 79, Madrid", songs: [...NEXT], att: {}, notes: "Tres horas. Torreznos y copa despu\xE9s." }];
+  const ensList = () => {
+    if (!S.ensayos) {
+      S.ensayos = ENS_SEED();
+      save();
+    }
+    return S.ensayos;
+  };
+  const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const DIA = ["lunes", "martes", "mi\xE9rcoles", "jueves", "viernes", "s\xE1bado", "domingo"];
+  const ensDate = (e) => /* @__PURE__ */ new Date(e.date + "T" + (e.time || "20:00") + ":00");
+  const ensLabel = (e) => {
+    const d = ensDate(e);
+    return "".concat(DIA[(d.getDay() + 6) % 7], " ").concat(d.getDate(), " de ").concat(MES[d.getMonth()], " de ").concat(d.getFullYear()).concat(e.time ? ", " + e.time : "");
+  };
+  const ATT = { si: ["Voy", "ok"], no: ["No puedo", "no"], q: ["Sin responder", ""] };
+  const waUrl = (e) => "https://wa.me/?text=" + encodeURIComponent("\u{1F412} Ensayo The Primates\n".concat(ensLabel(e), "\n").concat(e.place || "", "\nTemas: ").concat((e.songs || []).map((id) => {
+    var _a2;
+    return (_a2 = song(id)) == null ? void 0 : _a2.title;
+  }).filter(Boolean).join(", ") || "por decidir").concat(e.notes ? "\n" + e.notes : ""));
+  V.ensayos = () => {
+    const L = ensList().slice().sort((a, b) => ensDate(a) - ensDate(b)), now = Date.now() - 6 * 36e5, up = L.filter((e) => ensDate(e) >= now), past = L.filter((e) => ensDate(e) < now).reverse();
+    const m = S.view.ensM ? /* @__PURE__ */ new Date(S.view.ensM + "-01T12:00:00") : new Date(up[0] ? ensDate(up[0]) : Date.now());
+    const y = m.getFullYear(), mo = m.getMonth();
+    const first = (new Date(y, mo, 1).getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), today = /* @__PURE__ */ new Date();
+    const byDay = {};
+    L.forEach((e) => {
+      const d = ensDate(e);
+      if (d.getFullYear() === y && d.getMonth() === mo) (byDay[d.getDate()] = byDay[d.getDate()] || []).push(e);
+    });
+    const card = (e) => '<article class="card ax-ens" id="ens-'.concat(esc(e.id), '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="small mut">').concat(ensDate(e) < now ? "Ensayo pasado" : "Pr\xF3ximo ensayo", '</div><h3 style="margin:2px 0 4px">').concat(esc(ensLabel(e)), '</h3><div class="mut">').concat(esc(e.place || "Lugar por decidir")).concat(e.dur ? " \xB7 " + esc(e.dur) + " h" : "", '</div></div><button class="btn" data-ee="').concat(esc(e.id), '">Editar</button></div>\n   <div class="small mut" style="margin:12px 0 6px">Temas</div><div class="row" style="gap:6px">').concat((e.songs || []).map((id) => song(id)).filter(Boolean).map((s) => '<a class="pill acc" href="#chords-'.concat(esc(s.id), '">').concat(esc(s.title), "</a>")).join("") || '<span class="small mut">Por decidir</span>', "</div>\n   ").concat(e.notes ? '<p class="small" style="margin:12px 0 0">'.concat(esc(e.notes), "</p>") : "", '\n   <div class="small mut" style="margin:14px 0 6px">\xBFQui\xE9n va? <span>(pulsa para cambiar)</span></div><div class="ax-att">').concat(MEMBERS.map((mb) => {
+      var _a2;
+      const a = ((_a2 = e.att) == null ? void 0 : _a2[mb.id]) || "q";
+      return '<button class="ax-a '.concat(ATT[a][1], '" data-ea="').concat(esc(e.id), '" data-m="').concat(mb.id, '" aria-label="').concat(esc(mb.name), ": ").concat(ATT[a][0], '"><b>').concat(mnm(mb), "</b><span>").concat(ATT[a][0], "</span></button>");
+    }).join(""), '</div>\n   <div class="row" style="gap:6px;margin-top:14px"><a class="btn pri" href="').concat(esc(gcalUrl2(e)), '" target="_blank" rel="noopener noreferrer">A\xF1adir a Google Calendar \u2197</a><button class="btn" data-ics="').concat(esc(e.id), '">Descargar .ics</button><a class="btn" href="').concat(esc(waUrl(e)), '" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp \u2197</a></div></article>');
+    return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Ensayos</h2><p class="lead" style="margin:6px 0 0">Calendario, temas de cada ensayo y qui\xE9n puede ir.</p></div><button class="btn pri" id="ensAdd">Nuevo ensayo</button></div>\n<div class="ax-cal-wrap"><div class="card ax-cal"><div class="row" style="justify-content:space-between"><button class="btn" data-cm="-1" aria-label="Mes anterior">\u2039</button><b style="text-transform:capitalize">'.concat(MES[mo], " ").concat(y, '</b><button class="btn" data-cm="1" aria-label="Mes siguiente">\u203A</button></div>\n<div class="ax-grid">').concat(["L", "M", "X", "J", "V", "S", "D"].map((d) => '<span class="h">'.concat(d, "</span>")).join("")).concat("<span></span>".repeat(first)).concat(Array.from({ length: days }, (_, i) => {
+      const d = i + 1, ev = byDay[d], isT = today.getFullYear() === y && today.getMonth() === mo && today.getDate() === d;
+      return ev ? '<a class="d ev'.concat(isT ? " t" : "", '" href="#ensayos" data-goto="').concat(esc(ev[0].id), '" title="').concat(esc(ev.map(ensLabel).join(" \xB7 ")), '">').concat(d, "</a>") : '<span class="d'.concat(isT ? " t" : "", '">').concat(d, "</span>");
+    }).join(""), "</div></div>\n<div>").concat(up.length ? up.map(card).join("") : '<div class="card"><p class="mut" style="margin:0">No hay ensayos a la vista. Crea el siguiente con \xABNuevo ensayo\xBB.</p></div>', "</div></div>\n").concat(past.length ? '<h3 style="margin-top:32px">Ensayos anteriores</h3><div class="grid g2">'.concat(past.map(card).join(""), "</div>") : "", '\n<p class="small mut" style="margin-top:18px">\xABA\xF1adir a Google Calendar\xBB abre el evento ya rellenado en vuestro calendario. Mientras el site no tenga datos compartidos, la asistencia que marqu\xE9is aqu\xED solo se ve en este navegador.</p></div></section>');
+  };
+  B.ensayos = () => {
+    $("#ensAdd").onclick = () => ensDialog2();
+    app.querySelectorAll("[data-ee]").forEach((b) => b.onclick = () => ensDialog2(S.ensayos.find((e) => e.id === b.dataset.ee)));
+    app.querySelectorAll("[data-cm]").forEach((b) => b.onclick = () => {
+      const cur = S.view.ensM ? /* @__PURE__ */ new Date(S.view.ensM + "-01T12:00:00") : new Date(ensDate(S.ensayos.slice().sort((a, b2) => ensDate(a) - ensDate(b2)).find((e) => ensDate(e) >= Date.now() - 6 * 36e5) || { date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }));
+      cur.setMonth(cur.getMonth() + +b.dataset.cm);
+      S.view.ensM = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0");
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-ea]").forEach((b) => b.onclick = () => {
+      const e = S.ensayos.find((x) => x.id === b.dataset.ea);
+      e.att = e.att || {};
+      const c = e.att[b.dataset.m] || "q";
+      e.att[b.dataset.m] = { q: "si", si: "no", no: "q" }[c];
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-ics]").forEach((b) => b.onclick = () => {
+      const e = S.ensayos.find((x) => x.id === b.dataset.ics), u = URL.createObjectURL(new Blob([icsText2(e)], { type: "text/calendar" })), a = document.createElement("a");
+      a.href = u;
+      a.download = "ensayo-primates-" + e.date + ".ics";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4e3);
+    });
+    app.querySelectorAll("[data-goto]").forEach((a) => a.onclick = (ev) => {
+      var _a2;
+      ev.preventDefault();
+      (_a2 = document.getElementById("ens-" + a.dataset.goto)) == null ? void 0 : _a2.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+  {
+    const _vl = V.lab;
+    V.lab = () => {
+      const h = _vl();
+      const cand = S.lab.filter((l) => l.status !== "Descartado").map((l) => ({ l, n: Object.values(l.votes || {}).filter(Boolean).length })).sort((a, b) => b.n - a.n || a.l.title.localeCompare(b.l.title));
+      const by = {};
+      S.lab.forEach((l) => {
+        if (l.by) by[l.by] = (by[l.by] || 0) + 1;
+      });
+      const rank = '<div class="card ax-vote" style="margin-bottom:22px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">Votaciones</h3><p class="small mut" style="margin:4px 0 0">Cada primate vota las ideas que quiere tocar; pulsa en tu nombre para votar o quitar el voto. Tradici\xF3n de la banda: dos propuestas por cabeza.</p></div></div>\n  <ol class="ax-rank">'.concat(cand.map(({ l, n }) => '<li><div class="ax-rk"><b>'.concat(esc(l.title), '</b><span class="small mut">').concat(esc(l.type), " \xB7 ").concat(esc(l.status)).concat(l.by ? " \xB7 propone " + mnm(l.by) : "", '</span></div><div class="ax-bar"><i style="width:').concat(n / MEMBERS.length * 100, '%"></i></div><b class="ax-n">').concat(n, "/").concat(MEMBERS.length, '</b>\n   <div class="ax-voters">').concat(MEMBERS.map((m) => {
+        var _a2, _b2;
+        return '<button class="'.concat(((_a2 = l.votes) == null ? void 0 : _a2[m.id]) ? "on" : "", '" data-lv="').concat(esc(l.id), '" data-m="').concat(m.id, '" aria-pressed="').concat(!!((_b2 = l.votes) == null ? void 0 : _b2[m.id]), '" title="').concat(esc(m.name), '">').concat(mav(m)).concat(esc(m.name), "</button>");
+      }).join(""), "</div></li>")).join("") || '<li class="mut small">No hay ideas abiertas.</li>', '</ol>\n  <div class="small mut">Propuestas por cabeza: ').concat(MEMBERS.map((m) => "".concat(mnm(m), " ").concat(by[m.id] || 0)).join(" \xB7 "), "</div></div>");
+      return h.replace('<div class="lab">', rank + '<div class="lab">');
+    };
+  }
+  {
+    const _bl = B.lab;
+    B.lab = () => {
+      _bl();
+      app.querySelectorAll("[data-lv]").forEach((b) => b.onclick = () => {
+        const l = S.lab.find((x) => x.id === b.dataset.lv);
+        l.votes = l.votes || {};
+        l.votes[b.dataset.m] = !l.votes[b.dataset.m];
+        save();
+        rerender();
+      });
+    };
+  }
+  const SP_GLYPH = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.5 9.3c3.7-1.1 8-.8 11.2 1.1M7.2 12.4c3-.9 6.6-.6 9.2.9M7.8 15.3c2.4-.6 5-.4 7.1.7" stroke="#000" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
+  {
+    const _b2 = B.chords;
+    B.chords = (id) => {
+      _b2(id);
+      const sg = song(id) || song(S.setlist[0]) || S.songs[0];
+      if (!sg) return;
+      const ok = $("#fxSpOk");
+      if (ok) ok.onclick = () => {
+        const p = spParse2($("#fxSpIn").value.trim());
+        if (!p) return toast2("Pega un enlace de open.spotify.com/track/\u2026");
+        S.spotify = S.spotify || {};
+        S.spotify[sg.id] = p;
+        save();
+        rerender();
+      };
+      const ch = $("#fxSpChg");
+      if (ch) ch.onclick = () => {
+        S.spotify = S.spotify || {};
+        S.spotify[sg.id] = null;
+        save();
+        rerender();
+      };
+    };
+  }
+  const CX_T = { riff: ["Riff", "#c8512b"], prog: ["Progresi\xF3n", "#5e5ce6"], letra: ["Letra / idea", "#30a46c"], ritmo: ["Ritmo / groove", "#d4a017"], melodia: ["Melod\xEDa", "#bf5af2"], estructura: ["Estructura", "#0a84ff"], sonido: ["Sonido / efecto", "#8e8e93"] };
+  const CX_ST = ["Idea", "Desarrollando", "En el Lab", "Archivada"];
+  const CX_LIKE = "\u{1F525}";
+  let cxDbP = null;
+  const cxDb = () => cxDbP || (cxDbP = new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open("primates-audio", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("a", { keyPath: "id" });
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    } catch (e) {
+      ko(e);
+    }
+  }));
+  const cxPut = (id, blob) => cxDb().then((d) => new Promise((ok, ko) => {
+    const t = d.transaction("a", "readwrite");
+    t.objectStore("a").put({ id, blob });
+    t.oncomplete = ok;
+    t.onerror = () => ko(t.error);
+  }));
+  const cxGetL = (id) => cxDb().then((d) => new Promise((ok) => {
+    const r = d.transaction("a").objectStore("a").get(id);
+    r.onsuccess = () => {
+      var _a2;
+      return ok(((_a2 = r.result) == null ? void 0 : _a2.blob) || null);
+    };
+    r.onerror = () => ok(null);
+  })).catch(() => null);
+  const CX_CH = 18e4, CX_MAX = 3 * 1024 * 1024;
+  const b64 = (buf) => {
+    let s = "";
+    const u = new Uint8Array(buf);
+    for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+    return btoa(s);
+  };
+  async function cxShare(c, blob) {
+    if (typeof SX === "undefined" || !SX.db || SX.ro) return false;
+    if (blob.size > CX_MAX) {
+      toast2("Audio guardado solo aqu\xED: para compartirlo con la banda debe ocupar menos de 3 MB (o usa un enlace)");
+      return false;
+    }
+    const all = b64(await blob.arrayBuffer()), n = Math.ceil(all.length / CX_CH);
+    try {
+      for (let i = 0; i < n; i++) await SX.db.collection("aud").doc(c.id + "_" + i).set({ d: all.slice(i * CX_CH, (i + 1) * CX_CH), i, n, type: blob.type || "audio/webm" });
+      c.audioN = n;
+      c.audioT = blob.type || "audio/webm";
+      return true;
+    } catch (e) {
+      toast2("No se pudo compartir el audio");
+      return false;
+    }
+  }
+  async function cxGetR(c) {
+    if (typeof SX === "undefined" || !SX.db || !(c == null ? void 0 : c.audioN)) return null;
+    try {
+      const parts = [];
+      for (let i = 0; i < c.audioN; i++) {
+        const s = await SX.db.collection("aud").doc(c.id + "_" + i).get();
+        if (!s.exists) return null;
+        parts.push(s.data().d);
+      }
+      const bin = atob(parts.join("")), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new Blob([u], { type: c.audioT || "audio/webm" });
+    } catch (e) {
+      return null;
+    }
+  }
+  const cxGet = (id) => cxGetL(id).then((b) => b || cxGetR((S.comp || []).find((x) => x.id === id)));
+  const cxDel = (id) => cxDb().then((d) => d.transaction("a", "readwrite").objectStore("a").delete(id)).catch(() => {
+  });
+  const cxMe = () => S.prefs.me || "";
+  const cxDate = (t) => {
+    try {
+      return new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {
+      return "";
+    }
+  };
+  const cxChords = (t) => esc(t || "").split(/(\s+)/).map((w) => {
+    const p = w.trim() && typeof parseCh === "function" ? parseCh(w.trim()) : null;
+    return p && !p.nc ? '<span class="cx-ch">'.concat(w, "</span>") : w;
+  }).join("");
+  const cxAssets = () => window.claude && typeof window.claude.use === "function" ? window.claude.use("assets").catch(() => null) : Promise.resolve(null);
+  const cxBlobUrl = (u) => typeof u === "string" && (/^https:\/\//.test(u) || /^\/_blob\/[A-Za-z0-9_-]+$/.test(u)) ? u : "";
+  const cxIcon = (t) => /^image\//.test(t) ? "\u{1F5BC}\uFE0F" : /pdf/.test(t) ? "\u{1F4C4}" : /^video\//.test(t) ? "\u{1F3AC}" : /^audio\//.test(t) ? "\u{1F3A7}" : "\u{1F4CE}";
+  async function cxUp(file) {
+    const a = await cxAssets();
+    if (!a) return null;
+    try {
+      const r = await a.upload(file);
+      return { id: r.id, url: r.url || "/_blob/" + r.id, name: file.name || "archivo", type: file.type || r.contentType || "", size: file.size };
+    } catch (e) {
+      if ((e == null ? void 0 : e.code) === "unsupported_type" || /unsupported/.test((e == null ? void 0 : e.message) || "")) toast2(e.message || "Tipo de archivo no admitido");
+      return null;
+    }
+  }
+  const cxSafeUrl = (u) => {
+    try {
+      const x = new URL(u);
+      return /^https?:$/.test(x.protocol) ? x.href : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  V.composicion = () => {
+    S.comp = S.comp || [];
+    const f = S.view.cx || {};
+    const me = cxMe();
+    let L = S.comp.filter((c) => (!f.m || c.by === f.m) && (!f.t || c.type === f.t) && (f.arch || c.status !== "Archivada"));
+    L = f.sort === "votos" ? L.sort((a, b) => Object.keys(b.likes || {}).length - Object.keys(a.likes || {}).length || b.at - a.at) : L.sort((a, b) => b.at - a.at);
+    const cnt = (id) => S.comp.filter((c) => c.by === id).length;
+    return '<section class="band"><div class="wrap">\n<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:18px"><div><h2 style="margin:0">Composici\xF3n</h2><p class="lead" style="margin:6px 0 0">Cada primate cuelga aqu\xED lo que se le ocurre: un riff, una progresi\xF3n, una frase de letra, un groove. Lo que guste a la banda pasa al Lab.</p></div>\n<button class="btn pri" id="cxAdd">\uFF0B Colgar idea</button></div>\n<div class="card cx-me"><span class="small mut">\xBFQui\xE9n eres en este dispositivo?</span><div class="cx-who">'.concat(MEMBERS.map((m) => '<button class="cx-mb '.concat(me === m.id ? "on" : "", '" data-me="').concat(m.id, '" aria-pressed="').concat(me === m.id, '">').concat(mav(m), "<span>").concat(esc(m.name), "</span>").concat(cnt(m.id) ? "<em>".concat(cnt(m.id), "</em>") : "", "</button>")).join(""), '</div>\n<p class="small mut" style="margin:6px 0 0">Se usa para firmar ideas, votos y comentarios. Se recuerda en este navegador.</p></div>\n<div class="row cx-fil"><label class="f">Primate <select id="cxFm"><option value="">Todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(f.m === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Tipo <select id="cxFt"><option value="">Todos</option>').concat(Object.entries(CX_T).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(f.t === k ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Orden <select id="cxFs"><option value="">M\xE1s recientes</option><option value="votos" ').concat(f.sort === "votos" ? "selected" : "", ">M\xE1s ").concat(CX_LIKE, '</option></select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cxFa" ').concat(f.arch ? "checked" : "", '> Ver archivadas</label></div>\n<div class="cx-grid">').concat(L.length ? L.map(cxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F3B8}</p><b>'.concat(S.comp.length ? "Ninguna idea con estos filtros." : "A\xFAn no hay ideas colgadas.", '</b><p class="small mut">Pulsa \xABColgar idea\xBB: t\xEDtulo, tipo, acordes o letra, y si quieres una nota de voz o un archivo de audio.</p></div>'), '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo grabar una idea r\xE1pida</summary>\n<p class="small">La forma m\xE1s r\xE1pida es la nota de voz del m\xF3vil (o GarageBand, BandLab o Ableton Note) y subir el archivo aqu\xED con \xABColgar idea\xBB. Si la idea vive en BandLab, Drive o Dropbox, pega el enlace. Los acordes se escriben como en el resto del site (Am, F, C/E\u2026).</p></details>\n</div></section>');
+  };
+  B.composicion = () => {
+    S.comp = S.comp || [];
+    const setF = (k, v) => {
+      S.view.cx = S.view.cx || {};
+      S.view.cx[k] = v;
+      save();
+      rerender();
+    };
+    $("#cxAdd").onclick = () => cxDialog2();
+    app.querySelectorAll("[data-me]").forEach((b) => b.onclick = () => {
+      S.prefs.me = S.prefs.me === b.dataset.me ? "" : b.dataset.me;
+      save();
+      rerender();
+    });
+    $("#cxFm").onchange = (e) => setF("m", e.target.value);
+    $("#cxFt").onchange = (e) => setF("t", e.target.value);
+    $("#cxFs").onchange = (e) => setF("sort", e.target.value);
+    $("#cxFa").onchange = (e) => setF("arch", e.target.checked);
+    const byId = (id) => S.comp.find((c) => c.id === id);
+    app.querySelectorAll("[data-cxe]").forEach((b) => b.onclick = () => cxDialog2(byId(b.dataset.cxe)));
+    app.querySelectorAll("[data-cxst]").forEach((s) => s.onchange = () => {
+      byId(s.dataset.cxst).status = s.value;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-cxl]").forEach((b) => b.onclick = () => {
+      const me = cxMe();
+      if (!me) return toast2("Elige primero qui\xE9n eres");
+      const c = byId(b.dataset.cxl);
+      c.likes = c.likes || {};
+      if (c.likes[me]) delete c.likes[me];
+      else c.likes[me] = Date.now();
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-cxk]").forEach((f) => f.onsubmit = (e) => {
+      e.preventDefault();
+      const me = cxMe(), t = f.t.value.trim();
+      if (!me || !t) return;
+      const c = byId(f.dataset.cxk);
+      (c.com = c.com || []).push({ by: me, t, at: Date.now() });
+      S.view.cxOpen = c.id;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-cxkd]").forEach((b) => b.onclick = () => {
+      const c = byId(b.dataset.cxkd);
+      c.com.splice(+b.dataset.i, 1);
+      S.view.cxOpen = c.id;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-cxlab]").forEach((b) => b.onclick = () => {
+      var _a2, _b2;
+      const c = byId(b.dataset.cxlab);
+      const T = ((_a2 = CX_T[c.type]) == null ? void 0 : _a2[0]) || "Idea";
+      S.lab.push({ id: "l" + Date.now(), title: c.title, type: c.song ? "Arreglo" : "Tema nuevo", status: "Idea", songs: c.song ? ((_b2 = song(c.song)) == null ? void 0 : _b2.title) || "" : "", by: c.by || "", notes: ["Desde Composici\xF3n (".concat(T, ")."), c.key && "Tono " + c.key, c.bpm && c.bpm + " BPM", c.chords && "Acordes: " + c.chords, c.notes, cxSafeUrl(c.link || "")].filter(Boolean).join(" \xB7 "), votes: {} });
+      c.status = "En el Lab";
+      save();
+      toast2("Idea pasada al Lab");
+      rerender();
+    });
+    if (S.view.cxOpen) {
+      const d = app.querySelector("#cx-".concat(CSS.escape(S.view.cxOpen), " details.cx-com"));
+      if (d) d.open = true;
+      delete S.view.cxOpen;
+    }
+    app.querySelectorAll("[data-cxlf]").forEach((b) => b.onclick = () => {
+      var _a2;
+      const c = byId(b.dataset.cxlf), f = (_a2 = c == null ? void 0 : c.files) == null ? void 0 : _a2[+b.dataset.i];
+      if (!f) return;
+      cxGetL(f.local).then((bl) => {
+        if (!bl) return toast2("Este archivo est\xE1 solo en el dispositivo de quien lo subi\xF3");
+        const u = URL.createObjectURL(bl), a = document.createElement("a");
+        a.href = u;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.click();
+      });
+    });
+    app.querySelectorAll("audio[data-cxa]").forEach((a) => cxGet(a.dataset.cxa).then((b) => {
+      if (b) a.src = URL.createObjectURL(b);
+      else a.replaceWith(Object.assign(document.createElement("p"), { className: "small mut", textContent: "El audio est\xE1 solo en el dispositivo de quien lo subi\xF3." }));
+    }));
+  };
+  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {} }, q: Promise.resolve(), t: null, note: "" };
+  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [] };
+  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v };
+  const sxClean = (o) => JSON.parse(JSON.stringify(o));
+  const SX_P = /* @__PURE__ */ new Map();
+  const sxBusy = () => {
+    var _a2;
+    const a = document.activeElement;
+    return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox";
+  };
+  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"] };
+  let sxPend = /* @__PURE__ */ new Set();
+  document.addEventListener("focusout", () => setTimeout(() => {
+    if (sxPend.size && !sxBusy()) {
+      sxPend.clear();
+      rerender();
+    }
+  }, 300));
+  async function sxInit() {
+    if (!window.claude || typeof window.claude.use !== "function") {
+      SX.state = "local";
+      sxBadge2();
+      return;
+    }
+    SX.state = "wait";
+    sxBadge2();
+    let db2 = null;
+    try {
+      db2 = await window.claude.use("db");
+    } catch (e) {
+      db2 = null;
+    }
+    if (!db2) {
+      SX.state = "local";
+      sxBadge2();
+      return;
+    }
+    SX.db = db2;
+    const tm = setTimeout(() => {
+      if (SX.state === "wait") {
+        SX.state = "slow";
+        sxBadge2();
+      }
+    }, 1e4);
+    for (const c of Object.keys(SX_COLS)) {
+      db2.collection(c).onSnapshot(
+        (s) => {
+          if (s.metadata.fromCache && !SX.ready[c]) return;
+          sxApply2(c, s);
+          if (Object.keys(SX_COLS).every((k) => SX.ready[k])) {
+            clearTimeout(tm);
+            if (!SX.ro) SX.state = "on";
+            sxBadge2();
+          }
+        },
+        (e) => {
+          clearTimeout(tm);
+          if ((e == null ? void 0 : e.code) === "revoked" || (e == null ? void 0 : e.code) === "not_granted") {
+            SX.db = null;
+            SX.state = "local";
+          } else SX.state = "slow";
+          sxBadge2();
+        }
+      );
+    }
+  }
+  for (const v of ["composicion", "lab", "ensayos"]) {
+    const _b2 = B[v];
+    B[v] = (id) => {
+      _b2 && _b2(id);
+      const w = app.querySelector(".wrap");
+      if (w && !w.querySelector(".sx-st")) w.insertAdjacentHTML("afterbegin", '<p class="sx-st small" aria-live="polite"></p>');
+      sxBadge2();
+    };
+  }
+  sxInit();
+  const VH_INK = ["voz", "guitarra", "bajo", "teclas", "bateria", "logo-arco", "rostro"];
+  const VH = { setlist: ["voz", "#ff9f0a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], estudio: ["teclas", "#5e5ce6"], aula: ["bajo", "#30d158"], ensayos: ["bateria", "#ff375f"], composicion: ["psicodelico", "#bf5af2"], lab: ["primatillos-color", "#64d2ff"], datos: ["logo-circulo", "#8e8e93"] };
+  let vxIO = null;
+  {
+    const _r = route2;
+    window.addEventListener("hashchange", () => setTimeout(vxAfter2, 60));
+  }
+  window.addEventListener("resize", () => vxInd2());
+  addEventListener("scroll", () => {
+    const h = document.querySelector("header.top");
+    h && h.classList.toggle("scrolled", scrollY > 8);
+  }, { passive: true });
+  if (matchMedia("(hover:hover)").matches) document.addEventListener("pointermove", (e) => {
+    const c = e.target.closest && e.target.closest(".card");
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", e.clientX - r.left + "px");
+    c.style.setProperty("--my", e.clientY - r.top + "px");
+  }, { passive: true });
+  setTimeout(vxAfter2, 80);
+  route2();
+  window.__jungleOk = 1;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {
+  });
+}

@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnóstico The Jungle</title>
+<style>body{font:15px -apple-system,sans-serif;padding:20px;background:#fff;color:#111}li{margin:4px 0}b{font-weight:600}.ok{color:#1a7f37}.ko{color:#c00}iframe{width:100%;height:260px;border:1px solid #ccc;border-radius:10px;margin-top:10px}</style></head>
+<body><h2>Diagnóstico de The Jungle</h2><p>Haz una captura de esta pantalla cuando ponga «Terminado».</p><ul id="o"></ul><iframe id="f" src="./?diag=1"></iframe>
+<script>
+var o=document.getElementById('o');function L(k,v,ok){var li=document.createElement('li');li.innerHTML='<b>'+k+':</b> <span class="'+(ok===false?'ko':ok?'ok':'')+'">'+String(v).replace(/[<>&]/g,'')+'</span>';o.appendChild(li)}
+L('Navegador',navigator.userAgent);L('Pantalla',innerWidth+'×'+innerHeight+' @'+devicePixelRatio);
+try{localStorage.setItem('_t','1');localStorage.removeItem('_t');L('localStorage','sí',true)}catch(e){L('localStorage','NO ('+e.name+')',false)}
+L('IndexedDB',!!window.indexedDB,!!window.indexedDB);L('Service worker API',!!navigator.serviceWorker);
+var errs=[];
+function get(u,n){return fetch(u,{cache:'no-store'}).then(function(r){return r.text().then(function(t){L(n,r.status+' · '+t.length+' bytes · '+(r.headers.get('content-type')||''),r.ok&&t.length>500)})}).catch(function(e){L(n,'ERROR '+e,false)})}
+var h=document.createElement('script');h.textContent='';
+Promise.all([get('./','HTML'),get('app.js','app.js'),get('img/logo.webp','Logo')]).then(function(){
+ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(r){L('Service workers registrados',r.length,r.length===0)})});
+var f=document.getElementById('f');
+f.addEventListener('load',function(){try{f.contentWindow.addEventListener('error',function(e){errs.push(e.message)})}catch(e){}
+ setTimeout(function(){try{var d=f.contentDocument,a=d.getElementById('app');L('Web dentro del marco','texto '+(d.body?d.body.innerText.length:0)+' · app '+(a?a.innerHTML.length:'sin #app')+' · JS arrancó: '+(f.contentWindow.__jungleOk?'sí':'NO'),!!f.contentWindow.__jungleOk);
+  var s=d.querySelectorAll('script[src]');L('Scripts',[].map.call(s,function(x){return x.getAttribute('src')}).join(', '))}catch(e){L('Web dentro del marco','ERROR '+e,false)}
+  L('Errores',errs.length?errs.join(' | '):'ninguno',!errs.length);L('Terminado',new Date().toLocaleTimeString())},4000)});
+</script></body></html>

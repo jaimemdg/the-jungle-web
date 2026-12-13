@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reiniciar The Jungle</title></head>
+<body style="font:18px -apple-system,sans-serif;padding:32px;background:#fff;color:#111">
+<h1>Reiniciando…</h1><p id="s">Borrando cachés y datos guardados de versiones anteriores en este navegador.</p>
+<p><a href="./?r=1">Abrir The Jungle</a></p>
+<script>
+(function(){var s=document.getElementById('s'),p=[];
+try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+try{if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+try{localStorage.clear();sessionStorage.clear()}catch(e){}
+try{['primates-fotos','primates-audio'].forEach(function(n){indexedDB.deleteDatabase(n)})}catch(e){}
+Promise.all(p).catch(function(){}).then(function(){s.textContent='Hecho. Abriendo la web…';setTimeout(function(){location.replace('./?r='+Date.now())},800)});
+})();
+</script></body></html>
