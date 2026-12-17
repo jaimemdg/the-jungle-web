@@ -1290,6 +1290,53 @@ var _a, _b;
       save();
       rerender();
     };
+  }, kxSong2 = function(t) {
+    if (!t) return null;
+    const s0 = song(t);
+    if (s0) return s0;
+    const k = kxNorm(t);
+    if (!k) return null;
+    return S.songs.find((s) => kxNorm(s.title) === k) || (k.length >= 6 ? S.songs.find((s) => kxNorm(s.title).startsWith(k)) : null) || null;
+  }, kxStats2 = function() {
+    const m = {};
+    for (const c of conList()) for (const x of c.set || []) {
+      const p = kxParse(x);
+      if (p.brk || !p.t) continue;
+      const s = kxSong2(p.t), k = s ? s.id : "~" + kxNorm(p.t);
+      const e = m[k] = m[k] || { s, t: p.t, n: 0, last: null };
+      e.n++;
+      if (!e.last || kxDate(c) > kxDate(e.last)) e.last = c;
+    }
+    return m;
+  }, kxDialog2 = function(c) {
+    const d = $("#dlg"), isNew = !c;
+    c = c || { id: "k" + Date.now().toString(36), date: "", title: "", place: "Sonic Boom \xB7 C. de Albasanz 79, Madrid", notes: "", set: [], src: "", videos: [] };
+    d.innerHTML = '<form method="dialog" id="kf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Nuevo concierto" : "Editar concierto", '</h3>\n<div class="row"><label class="f">Fecha<input type="date" name="date" required value="').concat(esc(c.date), '"></label><label class="f" style="flex:1">Nombre<input type="text" name="title" required value="').concat(esc(c.title), '" placeholder="Ej.: Sala Caravan"></label></div>\n<label class="f">Lugar<input type="text" name="place" value="').concat(esc(c.place), '"></label>\n<label class="f">Setlist (un tema por l\xEDnea; \xAB\u2014 Bis\xBB para un separador; \xAB \xB7 voz Manu\xBB detr\xE1s para una nota)<textarea name="set" style="min-height:220px">').concat(esc((c.set || []).join("\n")), '</textarea></label>\n<label class="f">C\xF3mo fue<textarea name="notes" style="font-family:inherit;font-size:16px">').concat(esc(c.notes), '</textarea></label>\n<label class="f">V\xEDdeos o \xE1lbumes (un enlace por l\xEDnea)<textarea name="videos" style="min-height:70px">').concat(esc((c.videos || []).join("\n")), '</textarea></label>\n<label class="f">Fuente<input type="text" name="src" value="').concat(esc(c.src), '"></label>\n<div class="row" style="justify-content:space-between"><span>').concat(isNew ? "" : '<button class="btn" value="del" formnovalidate id="kDel">Borrar</button>', '</span><span class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></span></div></form>');
+    d.showModal();
+    const del = $("#kDel");
+    if (del) del.onclick = (e) => {
+      if (!del.dataset.sure) {
+        e.preventDefault();
+        del.dataset.sure = 1;
+        del.textContent = "\xBFSeguro? Pulsa otra vez";
+      }
+    };
+    $("#kf").onsubmit = (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (v === "cancel") return;
+      if (v === "del") {
+        S.conciertos = conList().filter((x) => x.id !== c.id);
+        save();
+        rerender();
+        return;
+      }
+      const o = Object.fromEntries(new FormData(e.target)), lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
+      const data = { date: o.date, title: o.title.trim(), place: o.place.trim(), notes: o.notes.trim(), set: lines(o.set), videos: lines(o.videos).map(kxVid).filter(Boolean), src: o.src.trim() };
+      if (isNew) conList().push(__spreadValues({ id: c.id }, data));
+      else Object.assign(conList().find((x) => x.id === c.id) || c, data);
+      save();
+      rerender();
+    };
   }, rxNet2 = function(ok) {
     const was = RX.down;
     RX.down = !ok;
@@ -1531,7 +1578,7 @@ var _a, _b;
       vxReveal2();
     });
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
   const MEMBERS = [
     {
       id: "papa",
@@ -1838,7 +1885,7 @@ var _a, _b;
   })()).map(([d, t, x]) => "<li><time>".concat(d, "</time><div><b>").concat(esc(t), '</b><span class="mut">').concat(esc(x), "</span></div></li>")).join(""), '</ol>\n<p class="small mut rv">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al d\xEDa del mensaje; corregidme si no cuadran.</p>\n</div></section>\n<section class="band"><div class="wrap">\n<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del cap\xEDtulo \xABSGT\xBB y del chat. Roles generales: qui\xE9n canta o hace el solo en cada tema va en Estudio.</p>\n<div class="members">').concat(MEMBERS.map((m) => '<article class="card mem rv">'.concat(avatar2(m), "<div><h3>").concat(esc(m.name), '</h3><div class="role">').concat(esc(m.role), "</div><p>").concat(esc(m.bio), "</p></div></article>")).join(""), '</div>\n</div></section>\n<section class="band alt"><div class="wrap duo" style="align-items:center">\n<div class="rv"><h2>10\xBA aniversario</h2><p class="lead">19/04/2026 \xB7 Sonic Boom, C. de Albasanz 79, Madrid. El setlist de esa noche:</p>\n<ol class="setl">').concat(ANIV.map((id) => {
     var _a2;
     return id[0] === "|" ? '<li class="brk">'.concat(esc(id.slice(1)), "</li>") : '<li><a href="#chords-'.concat(id, '">').concat(esc(((_a2 = song(id)) == null ? void 0 : _a2.title) || id), "</a></li>");
-  }).join(""), '</ol></div>\n<figure class="photo rv" style="margin:0;aspect-ratio:2/3"><img src="img/ilustracion.webp" alt="Ilustraci\xF3n: seis chimpanc\xE9s con la camiseta de la banda ante el logo pintado en la pared" loading="lazy"><figcaption>La banda, en versi\xF3n primate.</figcaption></figure>\n</div></section>');
+  }).join(""), '</ol><p style="margin-top:14px"><a class="btn" href="#conciertos">Ver todos los conciertos \u2192</a></p></div>\n<figure class="photo rv" style="margin:0;aspect-ratio:2/3"><img src="img/ilustracion.webp" alt="Ilustraci\xF3n: seis chimpanc\xE9s con la camiseta de la banda ante el logo pintado en la pared" loading="lazy"><figcaption>La banda, en versi\xF3n primate.</figcaption></figure>\n</div></section>');
   V.setlist = () => {
     const items = S.setlist.map((id) => song(id)).filter(Boolean), NX = nextEns2();
     return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Setlist actual</h2><p class="lead" style="margin:6px 0 0">'.concat(items.length, ' temas. El setlist nuevo de mayo, lo a\xF1adido en septiembre y lo que toca en el pr\xF3ximo ensayo.</p></div>\n<div class="row"><button class="btn" id="addSong">A\xF1adir tema</button><button class="btn pri" id="goStage" ').concat(items.length ? "" : "disabled", ">Modo escenario</button></div></div>\n").concat((() => {
@@ -3493,6 +3540,149 @@ var _a, _b;
     });
     if (typeof SX !== "undefined" && SX.db) app.querySelectorAll(".sx-local").forEach((p) => p.remove());
   };
+  const KX_SEED = () => [
+    {
+      id: "k2016",
+      date: "2016-04-24",
+      title: "El cumple-concierto de Jimmy",
+      place: "Sonic Boom, Madrid",
+      notes: "Los treinta de Jimmy. Fecha aproximada: fin de semana del 23-24 de abril. Hubo un In-A-Gadda-Da-Vida de 17 minutos.",
+      set: ["Proud Mary", "Highway to Hell", "Helter Skelter", "Sympathy for the Devil", "Hey Joe", "In-A-Gadda-Da-Vida"],
+      src: "Chat: lista que propuso \xC1lex el 14/04/2016 y comentarios del 26/04/2016. Orden sin confirmar.",
+      videos: []
+    },
+    {
+      id: "k2017",
+      date: "2017-03-25",
+      title: "Primer concierto al completo",
+      place: "Sonic Boom, Madrid",
+      notes: "Setlist votado y ensayo doble ese mismo d\xEDa. Compartimos escenario con los amigos que tocaban antes. \xABComienza una nueva etapa\xBB.",
+      set: ["Lejos", "La de Kike", "Proud Mary", "Communication Breakdown", "Knockin' on Heaven's Door", "Stand by Me", "Whole Lotta Love", "Sympathy for the Devil", "\u2014 Bis", "Helter Skelter"],
+      src: "Chat: orden que pas\xF3 Pablo el 05/03 y el 22/03/2017.",
+      videos: []
+    },
+    {
+      id: "k2019",
+      date: "2019-03-29",
+      title: "Sala Caravan",
+      place: "Sala Caravan",
+      notes: "Tercer concierto y debut de Manu como vocalista, con su madre entre el p\xFAblico.",
+      set: ["Knockin' on Heaven's Door", "Sympathy for the Devil", "Helter Skelter", "Proud Mary", "Hey Joe \xB7 voz Manu", "Whole Lotta Love", "Highway to Hell", "Summer of \u201969", "Town Called Malice \xB7 voz Manu", "Communication Breakdown", "Smoke on the Water", "Hotel California", "Bobby Jean", "Living After Midnight", "Are You Gonna Be My Girl \xB7 voz Manu", "Creep \xB7 voz Manu", "La Matar\xE9 \xB7 voz Manu", "Don't Let Me Down \xB7 Manu y Pablo"],
+      src: "Chat: lista y reparto de voces del 04/02/2019. Es la lista prevista; el orden de esa noche no est\xE1 en el chat.",
+      videos: []
+    },
+    {
+      id: "k2024",
+      date: "2024-07-13",
+      title: "Concierto de verano",
+      place: "En familia",
+      notes: "Sin apenas ensayo, con mal sonido y los vecinos al acecho, pero inolvidable: la primera vez de Carlitos con sus t\xEDos.",
+      set: ["Proud Mary", "Burning Love", "Come Together", "Knockin' on Heaven's Door", "\u2014 Bis, si lo piden", "Sympathy for the Devil"],
+      src: "Chat: propuesta del 12/07/2024.",
+      videos: []
+    },
+    {
+      id: "k2026",
+      date: "2026-04-19",
+      title: "10\xBA aniversario",
+      place: "Sonic Boom \xB7 C. de Albasanz 79, Madrid",
+      notes: "Carlos presentado como nuevo miembro y los ni\xF1os a los coros de Another Brick. \xABHemos estado on fire\xBB.",
+      set: ANIV.map((x) => {
+        var _a2;
+        return x[0] === "|" ? "\u2014 " + x.slice(1) : ((_a2 = song(x)) == null ? void 0 : _a2.title) || x;
+      }),
+      src: "Setlist de esa noche.",
+      videos: []
+    }
+  ];
+  const conList = () => {
+    if (!Array.isArray(S.conciertos)) {
+      S.conciertos = KX_SEED();
+      save();
+    }
+    return S.conciertos;
+  };
+  const kxDate = (c) => /* @__PURE__ */ new Date((c.date || "2000-01-01") + "T12:00:00");
+  const kxLabel = (c) => {
+    const d = kxDate(c);
+    return d.getDate() + " de " + MES[d.getMonth()] + " de " + d.getFullYear();
+  };
+  const kxNorm = (t) => slug(String(t || "").replace(/^the\s+/i, "").replace(/[’']/g, ""));
+  const kxParse = (x) => {
+    x = String(x || "").trim();
+    if (/^[—|]/.test(x)) return { brk: x.replace(/^[—|]\s*/, "") };
+    x = x.replace(/^(\d+\s*[-.)]\s*|[-•*]\s*)/, "");
+    const i = x.indexOf(" \xB7 ");
+    return i > 0 ? { t: x.slice(0, i), n: x.slice(i + 3) } : { t: x, n: "" };
+  };
+  const kxVid = (u) => {
+    u = String(u || "").trim();
+    return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : "";
+  };
+  V.conciertos = () => {
+    const L = conList().slice().sort((a, b) => kxDate(b) - kxDate(a)), st = kxStats2(), top = Object.values(st).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)).filter((e) => e.n > 1).slice(0, 12);
+    const fotos = (S.fotos || []).filter((p) => p && p.con && p.url && (typeof cxBlobUrl !== "function" || cxBlobUrl(p.url)));
+    const card = (c) => {
+      const ph = fotos.filter((p) => p.con === c.id), vids = (c.videos || []).map(kxVid).filter(Boolean), n = (c.set || []).filter((x) => {
+        const p = kxParse(x);
+        return !p.brk && p.t;
+      }).length;
+      return '<article class="card kx-c rv" id="con-'.concat(esc(c.id), '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="small mut">').concat(esc(kxLabel(c)), '</div><h3 style="margin:2px 0 4px">').concat(esc(c.title || "Concierto"), '</h3><div class="mut">').concat(esc(c.place || "")).concat(n ? " \xB7 " + n + " temas" : "", '</div></div><button class="btn" data-ke="').concat(esc(c.id), '">Editar</button></div>\n').concat(c.notes ? '<p style="margin:12px 0 0">'.concat(esc(c.notes), "</p>") : "", "\n").concat(n ? '<ol class="setl kx-set">'.concat((c.set || []).map((x) => {
+        const p = kxParse(x);
+        if (p.brk !== void 0) return '<li class="brk">'.concat(esc(p.brk), "</li>");
+        const s = kxSong2(p.t);
+        return "<li>".concat(s ? '<a href="#chords-'.concat(esc(s.id), '">').concat(esc(s.title), "</a>") : esc(p.t)).concat(p.n ? ' <span class="small mut">\xB7 '.concat(esc(p.n), "</span>") : "", "</li>");
+      }).join(""), "</ol>") : '<p class="small mut">Setlist por apuntar. Pulsa \xABEditar\xBB y escribe un tema por l\xEDnea.</p>', "\n").concat(c.src ? '<p class="small mut" style="margin:10px 0 0">Fuente: '.concat(esc(c.src), "</p>") : "", "\n").concat(ph.length ? '<div class="kx-ph">'.concat(ph.map((p) => '<img src="'.concat(esc(p.url), '" alt="').concat(esc(p.name || "Foto del concierto"), '" loading="lazy" data-full="').concat(esc(p.url), '">')).join(""), "</div>") : "", '\n<div class="row" style="gap:6px;margin-top:14px"><label class="btn">\uFF0B Fotos<input type="file" accept="image/*" multiple hidden data-kf="').concat(esc(c.id), '"></label>').concat(vids.map((u, i) => '<a class="btn" href="'.concat(esc(u), '" target="_blank" rel="noopener noreferrer">').concat(/youtu/.test(u) ? "\u25B6 V\xEDdeo" : "Enlace").concat(vids.length > 1 ? " " + (i + 1) : "", " \u2197</a>")).join(""), "</div></article>");
+    };
+    return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Conciertos</h2><p class="lead" style="margin:6px 0 0">'.concat(L.length, ' conciertos y lo que son\xF3 en cada uno.</p></div><button class="btn pri" id="kAdd">Nuevo concierto</button></div>\n').concat(top.length ? '<div class="card kx-top rv" style="margin-bottom:22px"><h3 style="margin:0 0 8px">Los que m\xE1s hemos tocado</h3><div class="row" style="gap:6px">'.concat(top.map((e) => "".concat(e.s ? '<a class="pill acc" href="#chords-'.concat(esc(e.s.id), '">') : '<span class="pill">').concat(esc(e.s ? e.s.title : e.t), " \xB7 ").concat(e.n).concat(e.s ? "</a>" : "</span>")).join(""), "</div></div>") : "", '\n<div class="kx-list">').concat(L.map(card).join(""), '</div>\n<p class="small mut" style="margin-top:18px">Los setlists antiguos salen del chat de la banda y algunos son la lista prevista, no la que son\xF3: corregidlos con \xABEditar\xBB. Las fotos que sub\xE1is aqu\xED las ve toda la banda y tambi\xE9n aparecen en Brand.</p></div></section>');
+  };
+  B.conciertos = () => {
+    $("#kAdd").onclick = () => kxDialog2();
+    app.querySelectorAll("[data-ke]").forEach((b) => b.onclick = () => kxDialog2(conList().find((c) => c.id === b.dataset.ke)));
+    app.querySelectorAll("[data-kf]").forEach((inp) => inp.onchange = async () => {
+      const id = inp.dataset.kf, c = conList().find((x) => x.id === id);
+      let n = 0;
+      if (typeof phShared !== "function" || !phShared()) {
+        toast2("Ahora no hay conexi\xF3n con los datos de la banda. Prueba en un rato.");
+        return;
+      }
+      toast2("Subiendo\u2026");
+      for (const f of inp.files) {
+        if (!/^image\//.test(f.type)) continue;
+        try {
+          const ph = await phUp(f, "Conciertos", kxDate(c).getTime());
+          if (ph) {
+            ph.con = id;
+            ph.name = (c.title || "Concierto") + " \xB7 " + ph.name;
+            n++;
+          }
+        } catch (e) {
+        }
+      }
+      save();
+      toast2(n ? n + (n > 1 ? " fotos subidas" : " foto subida") : "No se ha podido subir");
+      rerender();
+    });
+    app.querySelectorAll(".kx-ph img").forEach((im) => im.onclick = () => {
+      $("#lb img").src = im.dataset.full;
+      $("#lb img").alt = im.alt;
+      $("#lb").classList.add("on");
+    });
+  };
+  {
+    const _bc = B.chords;
+    B.chords = (id) => {
+      _bc && _bc(id);
+      try {
+        const sg = song(id) || song(S.view.last) || song(S.setlist[0]);
+        const meta = app.querySelector(".meta");
+        if (!sg || !meta) return;
+        const e = kxStats2()[sg.id];
+        meta.insertAdjacentHTML("beforeend", '<span><b>En directo</b> <a href="#conciertos">'.concat(e ? (e.n > 1 ? e.n + " conciertos" : "1 concierto") + " \xB7 \xFAltimo " + esc(kxLabel(e.last)) : "a\xFAn no", "</a></span>"));
+      } catch (err) {
+      }
+    };
+  }
   const RX_API = (() => {
     const h = location.hostname;
     if (/(^|\.)workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(h)) return "";
@@ -3666,6 +3856,7 @@ var _a, _b;
     ens: ["ensayos", "list"],
     gdn: ["garden", "list"],
     fot: ["fotos", "list"],
+    con: ["conciertos", "list"],
     songs: ["songs", "list"],
     studio: ["studio", "map"],
     local: ["local", "map"],
@@ -3821,7 +4012,7 @@ var _a, _b;
     S = v;
   }, save: () => save(), rerender: () => rerender(), sx: SX, rx: typeof RX !== "undefined" ? RX : null };
   const VH_INK = ["voz", "guitarra", "bajo", "teclas", "bateria", "logo-arco", "rostro"];
-  const VH = { setlist: ["voz", "#ff9f0a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], estudio: ["teclas", "#5e5ce6"], aula: ["bajo", "#30d158"], ensayos: ["bateria", "#ff375f"], composicion: ["psicodelico", "#bf5af2"], lab: ["primatillos-color", "#64d2ff"], datos: ["logo-circulo", "#8e8e93"] };
+  const VH = { setlist: ["voz", "#ff9f0a"], conciertos: ["logo-arco", "#ffd60a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], estudio: ["teclas", "#5e5ce6"], aula: ["bajo", "#30d158"], ensayos: ["bateria", "#ff375f"], composicion: ["psicodelico", "#bf5af2"], lab: ["primatillos-color", "#64d2ff"], datos: ["logo-circulo", "#8e8e93"] };
   let vxIO = null;
   {
     const _r = route2;
