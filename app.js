@@ -556,6 +556,8 @@ var _a, _b;
     const toks = (s.pat || "").trim().split(/\s+/).filter(Boolean).map(parseCh).filter((p) => p && !p.nc);
     if (!toks.length) return '<span class="fx-badge pend">Pendiente</span>';
     const miss = toks.filter((p) => !fxIn(voc, p));
+    const own = s.ok ? ' <span class="fx-badge ok">Confirmado por la banda</span>' : "";
+    if (!voc.src.length) return '<span class="fx-badge pend">An\xE1lisis propio: comprobar en el ensayo</span>' + own;
     return (miss.length ? '<span class="fx-badge pend">Revisar: no est\xE1 en las fuentes</span>' : '<span class="fx-badge ok">\u2713 '.concat(esc(voc.src.join(" + ")), "</span>")) + (s.ok ? ' <span class="fx-badge ok">Confirmado por la banda</span>' : "");
   }, fxMus2 = function(sg, s) {
     var _a2, _b2;
@@ -1241,6 +1243,32 @@ var _a, _b;
       save();
       rerender();
     };
+  }, gxCard2 = function(g) {
+    const T = GX_T[g.type] || GX_T.enlace, link = gxSafe(g.link || ""), yt = link && gxYT(link), sg = g.song && song(g.song);
+    return '<article class="card gx-card" style="--c:'.concat(T[2], '" id="gx-').concat(esc(g.id), '">\n<div class="row" style="justify-content:space-between;gap:6px"><span class="gx-type">').concat(T[1], " ").concat(T[0], '</span><span class="small mut">').concat(esc(gxDate(g.date)), "</span></div>\n<h3>").concat(esc(g.title), "</h3>\n").concat(g.text ? '<p class="gx-text">'.concat(esc(g.text).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(yt ? '<button class="gx-yt" type="button" data-gxyt="'.concat(esc(yt), '" aria-label="Ver el v\xEDdeo: ').concat(esc(g.title), '"><img src="https://i.ytimg.com/vi/').concat(esc(yt), '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span>\u25B6</span></button>') : "", '\n<div class="row" style="gap:6px;margin-top:auto">').concat(sg ? '<a class="btn" href="#chords-'.concat(esc(sg.id), '">Ver acordes</a>') : "").concat(link ? '<a class="btn" href="'.concat(esc(link), '" target="_blank" rel="noopener noreferrer">').concat(yt ? "Abrir en YouTube" : "Abrir enlace", " \u2197</a>") : "").concat(g.seed ? "" : '<button class="btn" data-gxe="'.concat(esc(g.id), '">Editar</button><button class="btn" data-gxw="').concat(esc(g.id), '" title="Para que Jimmy lo deje fijo en la web">Enviar a Jimmy</button>'), "</div>\n</article>");
+  }, gxDialog2 = function(g) {
+    const d = $("#dlg"), isNew = !g;
+    g = g || { type: "ahora", title: "", date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), text: "", link: "", song: "" };
+    d.innerHTML = '<form method="dialog" id="gxf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Plantar algo nuevo" : "Editar", '</h3>\n<div class="row"><label class="f">Tipo <select name="type">').concat(Object.entries(GX_T).map(([k, [l, i]]) => '<option value="'.concat(k, '" ').concat(g.type === k ? "selected" : "", ">").concat(i, " ").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Fecha<input type="date" name="date" value="').concat(esc(g.date || ""), '"></label></div>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(g.title), '" placeholder="Ej.: Bohemian Rhapsody al piano"></label>\n<label class="f">Cu\xE9ntalo<textarea name="text" rows="3" style="font-family:inherit;font-size:16px" placeholder="Qu\xE9 es, d\xF3nde fue, c\xF3mo va\u2026">').concat(esc(g.text || ""), '</textarea></label>\n<label class="f">Enlace (YouTube, Instagram, Drive, BandLab\u2026)<input type="url" name="link" value="').concat(esc(g.link || ""), '" placeholder="https://\u2026"></label>\n<label class="f">Tema del repertorio (opcional) <select name="song"><option value="">\u2014</option>').concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(g.song === s.id ? "selected" : "", ">").concat(esc(s.title), "</option>")).join(""), '</select></label>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.showModal();
+    d.querySelector("#gxf").onsubmit = (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (v === "cancel") return;
+      S.garden = S.garden || [];
+      if (v === "del") {
+        S.garden = S.garden.filter((x) => x.id !== g.id);
+        save();
+        rerender();
+        return;
+      }
+      const fd = new FormData(e.target), o = Object.fromEntries(["type", "date", "title", "text", "link", "song"].map((k) => [k, String(fd.get(k) || "").trim()]));
+      if (o.link && !gxSafe(o.link)) o.link = "";
+      if (isNew) S.garden.push(__spreadValues({ id: "g" + Date.now(), at: Date.now() }, o));
+      else Object.assign(S.garden.find((x) => x.id === g.id) || {}, o);
+      S.view.gx = "";
+      save();
+      rerender();
+    };
   }, sxDirty2 = function() {
     try {
       if (!SX.db || SX.ro) return;
@@ -1386,7 +1414,7 @@ var _a, _b;
       vxReveal2();
     });
   };
-  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2160,7 +2188,7 @@ var _a, _b;
     "dont-stop-believin": { p: "journey-songs/don-t-stop-believing-2-chords", ver: "Greatest Hits \xB7 grabaci\xF3n de 1981", k: "E", bpm: 120, ch: ["A", "E", "B", "G#m"], st: "ok", lyr: false, alt: "La p\xE1gina \xAB-4\xBB es la regrabaci\xF3n de 2008 (Revelation): descartada." },
     "the-chain": { p: "fleetwood-mac-songs/the-chain-chords", ver: "Recopilatorio Classic \u201970s Rock (2013), grabaci\xF3n original", k: "Em", bpm: 75, ch: ["Em", "Am", "E", "D"], st: "ok", lyr: false }
   };
-  const fxOn = (id) => FX_PILOT.includes(id) || S.setlist.includes(id) || !!FX_SEED[id];
+  const fxOn = (id) => !!id;
   const fxClone = (o) => JSON.parse(JSON.stringify(o));
   const FX_DEG = ["I", "\u266DII", "II", "\u266DIII", "III", "IV", "\u266FIV", "V", "\u266DVI", "VI", "\u266DVII", "VII"];
   const fxFam = (p) => p.r + (/^m(?!aj)/.test(p.q) ? "m" : /^5$/.test(p.q) ? "5" : "");
@@ -2356,10 +2384,220 @@ var _a, _b;
       ] }
     });
   }
+  {
+    const A = "Aproximado: comprobar con la grabaci\xF3n.", P = "Seg\xFAn vuestro PDF de acordes.";
+    Object.assign(FX_SEED, {
+      "simple-man": { key: "C", secs: [
+        ["intro", "Intro (arpegio)", "C G Am", "Guitarra arpegiada; toda la canci\xF3n gira sobre C \u2013 G \u2013 Am."],
+        ["estrofa", "Estrofa", "C G Am", "Misma vuelta, din\xE1mica suave."],
+        ["estribillo", "Estribillo", "C G Am", "Misma vuelta: entra la banda entera y sube la intensidad."],
+        ["solo", "Solo", "C G Am", "Solo de guitarra sobre la vuelta."],
+        ["final", "Final", "C G Am", "\xDAltima vuelta y cierre en Am."]
+      ] },
+      "with-a-little-help": { key: "A", secs: [
+        ["intro", "Intro (\xF3rgano)", "A E F#m D", "\xD3rgano solo, tempo lento en 6/8 (versi\xF3n Joe Cocker)."],
+        ["estrofa", "Estrofa", "A E Bm E7 A", "Voz con banda contenida."],
+        ["estribillo", "Estribillo", "G D A", "Coros de respuesta; la banda crece."],
+        ["puente", "Puente", "F#m7 B7 A G D", "Puente de la versi\xF3n de Cocker. " + A],
+        ["final", "Final (crescendo con coros)", "G D A", "Repetir el estribillo creciendo y corte final en La."]
+      ] },
+      "come-together": { key: "Dm", secs: [
+        ["intro", "Intro (riff)", "Dm", "Riff de bajo y bater\xEDa sobre Re."],
+        ["estrofa", "Estrofa", "Dm A G A", "Riff en Re; al final de cada estrofa sube a La y Sol. " + P],
+        ["estribillo", "Estribillo", "Bm A G A", "\xABCome together\xBB: Si menor, La, Sol, La."],
+        ["inst", "Interludio (riff)", "Dm", "Vuelta al riff entre estrofas."],
+        ["solo", "Solo (piano y guitarra)", "Dm", "Sobre el riff en Re."],
+        ["final", "Final", "Bm A G A Dm", "Estribillo repetido y cierre con el riff en fade."]
+      ] },
+      "get-back": { key: "A", secs: [
+        ["intro", "Intro", "A G D A", "Guitarra r\xEDtmica sobre La con el giro Sol \u2013 Re de vuelta. " + P],
+        ["estrofa", "Estrofa", "A D A", "La casi todo el rato; pasa a Re y vuelve. " + P],
+        ["estribillo", "Estribillo", "A7 D7 A7 G D A", "\xABGet back\xBB: La7 \u2013 Re7 \u2013 La7 con el giro Sol \u2013 Re."],
+        ["solo", "Solo", "A D A G D", "Solo sobre la estrofa."],
+        ["final", "Final", "A7 D7 A7", "Estribillo final y cierre en La."]
+      ] },
+      "born-to-be-wild": { key: "Em", secs: [
+        ["intro", "Intro (riff)", "E5", "Riff de guitarra y \xF3rgano sobre Mi."],
+        ["estrofa", "Estrofa", "E5 G5 A E5", "Riff en Mi con la subida Sol \u2013 La al final de cada frase. " + P],
+        ["pre", "Preestribillo", "E5 G A G E5", "Subida a Sol y La antes del estribillo."],
+        ["estribillo", "Estribillo", "E5 D5", "\xABBorn to be wild\xBB: Mi \u2013 Re repetido."],
+        ["solo", "Solo (\xF3rgano)", "E7", "Sobre Mi7 con la 9 aumentada."],
+        ["final", "Final", "E5 D5 E5", "Estribillo repetido y fade."]
+      ] },
+      "gimme-some-lovin": { key: "G", secs: [
+        ["intro", "Intro (riff de \xF3rgano)", "G F G", "Riff de bajo y \xF3rgano sobre Sol. " + P],
+        ["estrofa", "Estrofa", "G C", "Sol \u2013 Do alternando todo el rato."],
+        ["pre", "Preestribillo", "G Bb C Eb", "Subida por Si\u266D y Mi\u266D (acordes prestados)."],
+        ["estribillo", "Estribillo", "G C G", "\xABGimme some lovin'\xBB: Sol \u2013 Do."],
+        ["final", "Final", "G C G", "Estribillo repetido y cierre en Sol."]
+      ] },
+      "house-of-the-rising-sun": { key: "Am", secs: [
+        ["intro", "Intro (arpegio)", "Am C D F Am E Am E", "Guitarra arpegiada en 6/8."],
+        ["estrofa", "Estrofa", "Am C D F Am C E", "Rueda de 16 compases; se repite en cada estrofa."],
+        ["estrofa", "Estrofa (2\xAA mitad)", "Am C D F Am E Am", "Segunda mitad de la rueda; cierra en Am."],
+        ["solo", "Solo de \xF3rgano", "Am C D F Am C E", "Sobre la rueda completa."],
+        ["final", "Final", "Am C D F Am E Am Dm Am", "\xDAltima vuelta, ralentizando, y cierre con Rem \u2013 Lam."]
+      ] },
+      "have-you-ever-seen-the-rain": { key: "C", secs: [
+        ["intro", "Intro", "Am F C G C", "Frase de guitarra. " + P],
+        ["estrofa", "Estrofa", "C G C", "Do casi todo el rato, paso por Sol."],
+        ["estribillo", "Estribillo", "F G C G/B Am Am/G", "\xABHave you ever seen the rain\xBB: bajo descendente Do \u2013 Si \u2013 La \u2013 Sol."],
+        ["estrofa", "Estrofa 2", "C G C", "Como la primera."],
+        ["final", "Final", "F G C G/B Am Am/G C", "Estribillo doble y cierre en Do."]
+      ] },
+      "while-my-guitar": { key: "Dm", secs: [
+        ["intro", "Intro", "Dm Dm/C Dm/B Bb Dm C Dm", "Suena en Rem: capo 5 con formas de Lam. " + P],
+        ["estrofa", "Estrofa", "Dm Dm/C Dm/B Bb Dm C G A", "Bajo descendente Re \u2013 Do \u2013 Si \u2013 Si\u266D."],
+        ["puente", "Puente", "D F#m Bm F#m Em A", "Cambia a Re mayor (formas de La con capo 5)."],
+        ["solo", "Solo", "Dm Dm/C Dm/B Bb Dm C G A", "Solo sobre la estrofa."],
+        ["final", "Final", "Dm Dm/C Dm/B Bb Dm", "Solo libre en fade sobre la estrofa."]
+      ] },
+      "oh-pretty-woman": { key: "A", secs: [
+        ["intro", "Intro (riff)", "E", "Bater\xEDa y riff de guitarra sobre Mi."],
+        ["estrofa", "Estrofa", "A F#m D E", "La \u2013 Fa#m dos veces y subida Re \u2013 Mi. " + P],
+        ["inst", "Riff", "E", "El riff vuelve entre estrofas."],
+        ["puente", "Puente", "Dm G C Am Dm G C A", "Cambia a Do; vuelve a La al final."],
+        ["estrofa", "Estrofa final", "F#m D E A F#m D E", "Retoma en La."],
+        ["final", "Final", "E A", "Riff y cierre en La."]
+      ] },
+      "burning-love": { key: "D", secs: [
+        ["intro", "Intro", "D G A D", "Rock and roll en Re. " + P],
+        ["estrofa", "Estrofa", "D G A D", "Re \u2013 Sol \u2013 La \u2013 Re."],
+        ["pre", "Preestribillo", "Bm A G A", "Baja por Si menor, La y Sol; vuelve con La."],
+        ["estribillo", "Estribillo", "D G A D", "\xABBurning love\xBB."],
+        ["final", "Final", "D G", "Re \u2013 Sol en bucle hasta el corte."]
+      ] },
+      "sunshine-of-your-love": { key: "D", secs: [
+        ["intro", "Intro (riff)", "D C D", "Riff de bajo y guitarra sobre Re (el PDF lo pone en Re, no en Sol)."],
+        ["estrofa", "Estrofa", "D C D G F G D", "Riff en Re dos veces, una en Sol y vuelta a Re. " + P],
+        ["estribillo", "Estribillo", "A C G A", "La \u2013 Do \u2013 Sol \u2013 La, con corte en Re."],
+        ["solo", "Solo", "D C D G F G D", "Solo sobre la estrofa."],
+        ["final", "Final", "D C D", "Riff y fade en Re."]
+      ] },
+      "are-you-gonna-be-my-girl": { key: "A", secs: [
+        ["intro", "Intro (bajo y bater\xEDa)", "A", "Bajo sobre La; entra la guitarra con el riff (el PDF va en La)."],
+        ["estrofa", "Estrofa", "D C G", "Re \u2013 Do \u2013 Sol repetido. " + P],
+        ["estribillo", "Estribillo", "A C D A E G", "\xABAre you gonna be my girl\xBB: La \u2013 Do \u2013 Re, cierre con Mi \u2013 Sol."],
+        ["solo", "Solo", "A C D A", "Sobre el estribillo."],
+        ["final", "Final", "D A G D", "Corte final."]
+      ] },
+      "another-brick": { key: "Dm", secs: [
+        ["intro", "Intro", "Dm", "Guitarra con eco sobre Re menor (el PDF va en Rem)."],
+        ["estrofa", "Estrofa", "Dm", "Re menor fijo, groove de bajo y bater\xEDa."],
+        ["estribillo", "Estribillo", "G Dm F C Dm", "Sube a Sol y Fa \u2013 Do antes de volver a Rem. " + P],
+        ["puente", "Coro de ni\xF1os", "Dm G Dm F C Dm", "Misma estructura con el coro infantil."],
+        ["solo", "Solo", "C Dm F", "Solo de guitarra sobre Rem."],
+        ["final", "Final", "Dm", "Corte y voces habladas."]
+      ] },
+      "town-called-malice": { key: "D", secs: [
+        ["intro", "Intro", "D", "Bater\xEDa y bajo Motown."],
+        ["estrofa", "Estrofa", "F#m Em F#m Em G F#m A D", "Fa#m \u2013 Mim y subida Sol \u2013 Fa#m \u2013 La \u2013 Re. " + P],
+        ["inst", "Instrumental", "F#m Em", "Enlace de \xF3rgano."],
+        ["puente", "Puente", "A D C# Bm C#m Bm", "Paso por Do# y Si menor. " + A],
+        ["estribillo", "Estribillo", "Em F#m G F#m A D", "Subida por grados hasta Re."],
+        ["final", "Final", "A Bm D C# C#m", "Cierre del PDF. " + A]
+      ] },
+      "rock-and-roll": { key: "A", secs: [
+        ["intro", "Intro (bater\xEDa)", "N.C.", "Arranca la bater\xEDa sola, 4 compases."],
+        ["estrofa", "Estrofa", "A D A E D A", "Blues de doce compases en La."],
+        ["solo", "Solo de guitarra", "A D A E D A", "Sobre el blues de doce."],
+        ["estrofa", "Estrofa final", "A D A E D A", "Doce compases m\xE1s."],
+        ["final", "Final", "A", "Redoble de bater\xEDa y acorde final."]
+      ] },
+      "dont-look-back": { key: "C", secs: [
+        ["intro", "Intro (piano)", "C F", "Piano. " + A],
+        ["estrofa", "Estrofa", "C G Am E F G C Am G", "Rueda principal."],
+        ["pre", "Preestribillo", "F Fm C F Fm Am G", "Fa \u2013 Fam (cambio a menor) antes del estribillo."],
+        ["estribillo", "Estribillo", "C G Am E F G C Am G", "Misma rueda que la estrofa, a tope."],
+        ["solo", "Solo", "F Fm C F Fm Am G", "Sobre el preestribillo."],
+        ["final", "Final", "F Fm C", "Cierre lento Fa \u2013 Fam \u2013 Do."]
+      ] },
+      "bobby-jean": { key: "Bb", secs: [
+        ["intro", "Intro (piano y \xF3rgano)", "Bb F Gm Eb", "En Si\u266D en el disco (capo 1 con formas de La). " + A],
+        ["estrofa", "Estrofa", "Bb Eb F Bb", "Rueda de I \u2013 IV \u2013 V. " + A],
+        ["estribillo", "Estribillo", "Gm Eb Bb F", "" + A],
+        ["solo", "Solo de saxo", "Bb F Gm Eb", "Sobre la rueda de la intro. " + A],
+        ["final", "Final", "Bb F Gm Eb Bb", "Saxo hasta el fade."]
+      ] },
+      "sympathy": { key: "E", secs: [
+        ["intro", "Intro (percusi\xF3n)", "E", "Congas y maracas; piano en Mi."],
+        ["estrofa", "Estrofa", "E D A E", "Mi \u2013 Re \u2013 La \u2013 Mi, sin parar."],
+        ["estribillo", "Estribillo", "B E", "Si \u2013 Mi."],
+        ["solo", "Solo de guitarra", "E D A E", "Sobre la estrofa."],
+        ["final", "Final (coros \xABuh-uh\xBB)", "E D A E", "Coros y fade."]
+      ] },
+      "knockin": { key: "G", secs: [
+        ["intro", "Intro", "G D Am G D C", "Sol \u2013 Re \u2013 Lam / Sol \u2013 Re \u2013 Do."],
+        ["estrofa", "Estrofa", "G D Am G D C", "Misma rueda."],
+        ["estribillo", "Estribillo", "G D Am G D C", "\xABKnock knock knockin'\xBB: misma rueda con coros."],
+        ["final", "Final", "G D C G", "Cierre en Sol."]
+      ] },
+      "helter-skelter": { key: "E", secs: [
+        ["intro", "Intro", "E", "Guitarra sola sobre Mi. " + A],
+        ["estrofa", "Estrofa", "E E7 G A", "Riff sobre Mi y subida Sol \u2013 La. " + A],
+        ["estribillo", "Estribillo", "A E A E", "\xABHelter skelter\xBB. " + A],
+        ["solo", "Solo", "E", "Ruido sobre Mi."],
+        ["final", "Final", "E", "Falso final y vuelta; cierre ca\xF3tico."]
+      ] },
+      "hey-joe": { key: "E", secs: [
+        ["intro", "Intro (guitarra)", "E", "Frase de guitarra sobre Mi."],
+        ["estrofa", "Estrofa", "C G D A E", "Rueda de quintas: Do \u2013 Sol \u2013 Re \u2013 La \u2013 Mi, siempre igual."],
+        ["solo", "Solo", "C G D A E", "Sobre la rueda."],
+        ["final", "Final", "C G D A E", "Rueda y fade en Mi."]
+      ] },
+      "summer-of-69": { key: "D", secs: [
+        ["intro", "Intro", "D A", "Guitarra Re \u2013 La."],
+        ["estrofa", "Estrofa", "D A", "Re \u2013 La todo el rato."],
+        ["pre", "Preestribillo", "Bm A D G", "Si menor \u2013 La \u2013 Re \u2013 Sol."],
+        ["estribillo", "Estribillo", "D A", "Re \u2013 La."],
+        ["puente", "Puente", "F Bb C Bb", "Cambio a Fa: Fa \u2013 Si\u266D \u2013 Do."],
+        ["final", "Final", "D A", "Estribillo y cierre en Re."]
+      ] },
+      "proud-mary": { key: "D", secs: [
+        ["intro", "Intro", "C A C A C A G F D", "El riff famoso Do \u2013 La antes de entrar en Re."],
+        ["estrofa", "Estrofa", "D", "Re fijo."],
+        ["estribillo", "Estribillo", "A Bm D", "La \u2013 Si menor y \xABrolling on the river\xBB en Re."],
+        ["solo", "Solo", "D A Bm D", "Sobre estrofa y estribillo."],
+        ["final", "Final", "A Bm D", "Estribillo repetido y cierre en Re."]
+      ] },
+      "la-matare": { key: "E", secs: [
+        ["intro", "Intro", "E A B", "Rock en Mi. " + A],
+        ["estrofa", "Estrofa", "E A E B", "" + A],
+        ["estribillo", "Estribillo", "A B E", "" + A],
+        ["solo", "Solo", "E A B", "Sobre la estrofa. " + A],
+        ["final", "Final", "E", "Cierre en Mi."]
+      ] },
+      "whole-lotta-love": { key: "E", secs: [
+        ["intro", "Intro (riff)", "E", "Riff sobre Mi."],
+        ["estrofa", "Estrofa", "E D A", "Riff en Mi con los acentos Re \u2013 La al final de la frase."],
+        ["estribillo", "Estribillo", "E D A", "\xABWhole lotta love\xBB."],
+        ["inst", "Secci\xF3n libre (theremin)", "N.C.", "Parte de efectos y percusi\xF3n; sin acordes."],
+        ["solo", "Solo de guitarra", "E D A", "Sobre los acentos."],
+        ["final", "Final", "E", "Riff y cierre en Mi."]
+      ] }
+    });
+    try {
+      const g = song("get-back");
+      if (g && /^\{Intro\}\n\| D \. \. \. \| D \. \. \. \|\n\{Estrofa\}/.test(g.chart || "")) {
+        g.chart = "";
+        g.key = "A";
+        g.ver = "Tono de vuestro PDF: A.";
+      }
+      [["sunshine-of-your-love", "D"], ["are-you-gonna-be-my-girl", "A"], ["another-brick", "Dm"]].forEach(([id, k]) => {
+        const s = song(id);
+        if (s && !s.chart && /^Tono de vuestro PDF/.test(s.ver || "")) {
+          s.key = k;
+          s.ver = "Tono de vuestro PDF: " + k + ".";
+        }
+      });
+    } catch (e) {
+      console.error("mapas 17/12", e);
+    }
+  }
   try {
-    S.setlist.forEach((id) => {
+    S.songs.forEach((sg) => {
       var _a2;
-      const sg = song(id);
+      const id = sg.id;
       if (!sg) return;
       if (sg.chart && sg.chart !== sg.chartAutoTxt) return;
       const m = fxMap2(id);
@@ -2370,7 +2608,7 @@ var _a, _b;
       }).join("\n") + "\n# Cifrado generado a partir del mapa musical: un acorde por comp\xE1s orientativo; compases y repeticiones por confirmar.";
       sg.chart = txt;
       sg.chartAutoTxt = txt;
-      if (!sg.key && m.key) sg.key = m.key;
+      if (m.key) sg.key = m.key;
     });
   } catch (e) {
     console.error("cifrado auto", e);
@@ -2958,9 +3196,88 @@ var _a, _b;
       else a.replaceWith(Object.assign(document.createElement("p"), { className: "small mut", textContent: "El audio est\xE1 solo en el dispositivo de quien lo subi\xF3." }));
     }));
   };
-  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {} }, q: Promise.resolve(), t: null, note: "" };
-  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [] };
-  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v };
+  const GX_T = {
+    ahora: ["Tocando ahora", "\u{1F3B9}", "#30a46c"],
+    comp: ["Composiciones", "\u{1F3BC}", "#bf5af2"],
+    idea: ["Ideas", "\u{1F4A1}", "#d4a017"],
+    video: ["V\xEDdeos", "\u{1F3AC}", "#ff375f"],
+    concierto: ["Conciertos", "\u{1F3A4}", "#0a84ff"],
+    enlace: ["Enlaces", "\u{1F517}", "#8e8e93"]
+  };
+  const GX_SEED = [
+    { id: "g-highway-star", type: "ahora", title: "Highway Star \xB7 Deep Purple", date: "2026-05-01", song: "highway-star", text: "Uno de los dos temas que eligi\xF3 Carlitos para el setlist nuevo de mayo de 2026." },
+    { id: "g-the-chain", type: "ahora", title: "The Chain \xB7 Fleetwood Mac", date: "2026-05-01", song: "the-chain", text: "El otro tema que eligi\xF3 Carlitos para el setlist nuevo." },
+    { id: "g-aniversario", type: "concierto", title: "10\xBA aniversario \xB7 presentaci\xF3n como nuevo primate", date: "2026-04-19", text: "Sonic Boom, Madrid. Coge las baquetas en Rock and Roll y despu\xE9s pasa al piano: While My Guitar Gently Weeps, Come Together, Don\u2019t Look Back in Anger, Proud Mary y Sympathy for the Devil. Cuerdas y coros en La Matar\xE9 y Another Brick in the Wall." },
+    { id: "g-debut", type: "concierto", title: "Debut con The Primates \xB7 concierto de verano", date: "2024-07-13", text: "La primera vez que toca con sus t\xEDos, para toda la familia. Sin apenas ensayo y con la amenaza de los vecinos, pero \xE9l estaba en su salsa." },
+    { id: "g-garageband", type: "idea", title: "Montar la maqueta de la banda en GarageBand", date: "2024-06-26", text: "La idea de Pablo: cuando queramos grabar la maqueta, que nos la monte Carlitos." },
+    { id: "g-obsesion", type: "video", title: "La canci\xF3n que se empe\xF1\xF3 en aprender", date: "2021-02-27", link: "https://www.youtube.com/watch?v=cf8Jnk1w1dk", text: "Febrero de 2021: estaba obsesionado con aprenderla y la iba sacando poco a poco." }
+  ];
+  const gxSafe = (u) => {
+    try {
+      const x = new URL(u);
+      return /^https?:$/.test(x.protocol) ? x.href : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const gxYT = (u) => {
+    try {
+      const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./, "");
+      let id = "";
+      if (h === "youtu.be") id = x.pathname.slice(1);
+      else if (/youtube\.com$/.test(h)) id = x.searchParams.get("v") || (x.pathname.match(/^\/(shorts|embed|live)\/([^/?]+)/) || [])[2] || "";
+      return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const gxDate = (d) => {
+    if (!d) return "";
+    try {
+      return (/* @__PURE__ */ new Date(d + (d.length === 10 ? "T12:00" : ""))).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {
+      return d;
+    }
+  };
+  const gxAll = () => GX_SEED.map((x) => __spreadProps(__spreadValues({}, x), { seed: 1 })).concat((S.garden || []).filter((x) => x && x.id));
+  V.garden = () => {
+    const f = S.view.gx || "";
+    const all = gxAll().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const L = f ? all.filter((g) => g.type === f) : all;
+    const cnt = (t) => all.filter((g) => g.type === t).length;
+    const ahora = all.filter((g) => g.type === "ahora");
+    return '<section class="gx-hero"><div class="wrap gx-hero-in">\n<img class="gx-logo" src="img/merch/carlos.webp" alt="Logo de Carlitos: primate con gafas de sol y baquetas cruzadas" width="760" height="760" decoding="async" fetchpriority="high">\n<div><p class="gx-kicker">El rinc\xF3n de Carlitos</p><h2 class="gx-title">Charlie\u2019s Garden</h2>\n<p class="lead" style="margin:6px 0 0">Aqu\xED crece lo suyo: ideas, v\xEDdeos, conciertos, composiciones y los temas nuevos que est\xE1 tocando. Piano, teclados y bater\xEDa.</p>\n<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" id="gxAdd">\uFF0B Plantar algo nuevo</button>'.concat(mnm("carlitos"), '</div></div></div></section>\n<section class="band"><div class="wrap">\n').concat(ahora.length ? '<div class="card gx-now"><b>\u{1F3B9} Ahora mismo est\xE1 tocando</b><div class="gx-now-l">'.concat(ahora.map((g) => g.song && song(g.song) ? '<a href="#chords-'.concat(esc(g.song), '">').concat(esc(g.title), "</a>") : "<span>".concat(esc(g.title), "</span>")).join(""), "</div></div>") : "", '\n<div class="gx-chips" role="group" aria-label="Filtrar por tipo"><button class="gx-chip ').concat(f ? "" : "on", '" data-gxf="" aria-pressed="').concat(!f, '">Todo <em>').concat(all.length, "</em></button>").concat(Object.entries(GX_T).map(([k, [l, i]]) => '<button class="gx-chip '.concat(f === k ? "on" : "", '" data-gxf="').concat(k, '" aria-pressed="').concat(f === k, '">').concat(i, " ").concat(l, " <em>").concat(cnt(k), "</em></button>")).join(""), '</div>\n<div class="gx-grid">').concat(L.length ? L.map(gxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F331}</p><b>A\xFAn no hay nada plantado aqu\xED.</b><p class="small mut">Pulsa \xABPlantar algo nuevo\xBB y cuelga un enlace, una idea o un tema.</p></div>', '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo se usa este jard\xEDn</summary>\n<p class="small">Cualquiera puede plantar algo: un enlace a un v\xEDdeo (YouTube se ve aqu\xED mismo), un concierto con su fecha, una composici\xF3n o un tema que est\xE9 aprendiendo. Si va con acordes, se enlaza a su ficha. Para notas de voz y maquetas est\xE1 la pesta\xF1a <a href="#composicion">Composici\xF3n</a>.</p>\n<p class="small sx-local">En esta web lo que plantas se guarda en tu navegador. Pulsa \xABEnviar a Jimmy\xBB en la tarjeta y lo deja fijo para toda la banda.</p></details>\n</div></section>');
+  };
+  B.garden = () => {
+    S.garden = S.garden || [];
+    $("#gxAdd").onclick = () => gxDialog2();
+    app.querySelectorAll("[data-gxf]").forEach((b) => b.onclick = () => {
+      S.view.gx = b.dataset.gxf;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-gxe]").forEach((b) => b.onclick = () => gxDialog2(S.garden.find((x) => x.id === b.dataset.gxe)));
+    app.querySelectorAll("[data-gxw]").forEach((b) => b.onclick = () => {
+      const g = S.garden.find((x) => x.id === b.dataset.gxw);
+      if (!g) return;
+      const T = GX_T[g.type] || GX_T.enlace;
+      const t = "\u{1F331} Para Charlie's Garden\n".concat(T[1], " ").concat(T[0], ": ").concat(g.title).concat(g.date ? " (" + gxDate(g.date) + ")" : "").concat(g.text ? "\n" + g.text : "").concat(g.link ? "\n" + g.link : "");
+      open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+    });
+    app.querySelectorAll("[data-gxyt]").forEach((b) => b.onclick = () => {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.gxyt + "?autoplay=1&rel=0";
+      f.title = "V\xEDdeo de YouTube";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.className = "gx-yt-f";
+      b.replaceWith(f);
+    });
+    if (typeof SX !== "undefined" && SX.db) app.querySelectorAll(".sx-local").forEach((p) => p.remove());
+  };
+  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {}, gdn: {} }, q: Promise.resolve(), t: null, note: "" };
+  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [], gdn: () => S.garden = S.garden || [] };
+  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v, gdn: (v) => S.garden = v };
   const sxClean = (o) => JSON.parse(JSON.stringify(o));
   const SX_P = /* @__PURE__ */ new Map();
   const sxBusy = () => {
@@ -2968,7 +3285,7 @@ var _a, _b;
     const a = document.activeElement;
     return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox";
   };
-  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"] };
+  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"], gdn: ["garden"] };
   let sxPend = /* @__PURE__ */ new Set();
   document.addEventListener("focusout", () => setTimeout(() => {
     if (sxPend.size && !sxBusy()) {
@@ -3024,11 +3341,11 @@ var _a, _b;
       );
     }
   }
-  for (const v of ["composicion", "lab", "ensayos"]) {
+  for (const v of ["composicion", "lab", "ensayos", "garden"]) {
     const _b2 = B[v];
     B[v] = (id) => {
       _b2 && _b2(id);
-      const w = app.querySelector(".wrap");
+      const w = app.querySelector("section.band .wrap") || app.querySelector(".wrap");
       if (w && !w.querySelector(".sx-st")) w.insertAdjacentHTML("afterbegin", '<p class="sx-st small" aria-live="polite"></p>');
       sxBadge2();
     };

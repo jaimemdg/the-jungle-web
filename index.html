@@ -468,6 +468,29 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
  dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.4)}
 }
 @media(prefers-reduced-motion:reduce){.vh img,.btn.rec{animation:none}}
+/* Charlie's Garden */
+.gx-hero{background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,#30a46c 22%,var(--bg,#fff)),var(--bg,#fff) 70%);padding:28px 0 6px}
+.gx-hero-in{display:flex;align-items:center;gap:clamp(16px,4vw,40px);flex-wrap:wrap}
+.gx-logo{width:clamp(150px,30vw,240px);height:auto;border-radius:50%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.22));animation:vhIn .8s var(--ease,ease) both,float 8s ease-in-out .8s infinite}
+.gx-hero-in>div{flex:1;min-width:240px}
+.gx-kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#30a46c}
+.gx-title{margin:2px 0 0;font-size:clamp(34px,6vw,54px);line-height:1.05;letter-spacing:-.02em}
+.gx-now{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px;border-left:4px solid #30a46c}
+.gx-now-l{display:flex;flex-wrap:wrap;gap:8px}.gx-now-l>*{background:var(--alt);border-radius:999px;padding:4px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
+.gx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.gx-chip{border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:38px}
+.gx-chip em{font-style:normal;font-size:11px;background:var(--alt);border-radius:999px;padding:1px 7px;margin-left:2px}
+.gx-chip.on{border-color:#30a46c;box-shadow:0 0 0 2px #30a46c inset}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.gx-card{display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--c)}
+.gx-card h3{margin:0;font-size:20px}
+.gx-type{font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:3px 10px}
+.gx-text{margin:0;font-size:15px}
+.gx-yt{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.gx-yt img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.gx-yt span{position:absolute;inset:0;margin:auto;width:64px;height:44px;border-radius:12px;background:rgba(255,0,0,.9);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+.gx-yt-f{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.gx-logo{animation:none}}
 </style>
 <script>addEventListener("error", function(e) {
   if (window.__jungleOk) return;
@@ -483,7 +506,7 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <header class="top"><div class="wrap">
   <a class="brand" href="#historia"><img src="img/logo.webp" alt="" width="30" height="30"><span>The Jungle <small class="brand-sub">The Primates</small></span></a>
   <nav class="tabs" id="tabs" aria-label="Secciones">
-    <a href="#historia">Historia</a><a href="#setlist">Setlist</a><a href="#chords">Chords</a><a href="#fotos">Brand</a><a href="#estudio">Estudio</a><a href="#aula">Aula</a><a href="#ensayos">Ensayos</a><a href="#composicion">Composición</a><a href="#lab">Lab</a>
+    <a href="#historia">Historia</a><a href="#setlist">Setlist</a><a href="#chords">Chords</a><a href="#fotos">Brand</a><a href="#estudio">Estudio</a><a href="#aula">Aula</a><a href="#ensayos">Ensayos</a><a href="#composicion">Composición</a><a href="#garden">Charlie’s Garden</a><a href="#lab">Lab</a>
   </nav>
 </div></header>
 <main id="app">
@@ -536,6 +559,6 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <div id="lb" role="dialog" aria-label="Foto ampliada"><img loading="lazy" decoding="async" alt=""></div>
 <dialog id="dlg"></dialog>
 
-<script src="app.js?v=6cdc79b4fe"></script>
+<script src="app.js?v=b70825c135"></script>
 </body>
 </html>
