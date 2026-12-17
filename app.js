@@ -1400,7 +1400,7 @@ var _a, _b;
     const last = SX.last[c] = SX.last[c] || {};
     if (!SX.ready[c]) {
       SX.ready[c] = true;
-      const L = sxLocal2(c), base = SX.base[c] || null, legacy = !base && S.prefs.sx && S.prefs.sx[c], M = /* @__PURE__ */ new Map();
+      const L = sxLocal2(c), base = SX.base[c] || null, M = /* @__PURE__ */ new Map();
       for (const [id, r] of R) {
         const rj = JSON.stringify(r);
         last[id] = rj;
@@ -1415,7 +1415,6 @@ var _a, _b;
       for (const [id, l] of L) if (!R.has(id)) {
         const bh = base && base[id];
         if (bh && bh === sxH(JSON.stringify(l))) continue;
-        if (legacy && !bh) continue;
         M.set(id, sxClean(l));
       }
       if (c === "ens" && !M.size && typeof ENS_SEED === "function") ENS_SEED().forEach((x) => M.set(x.id, x));
