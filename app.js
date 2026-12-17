@@ -556,6 +556,8 @@ var _a, _b;
     const toks = (s.pat || "").trim().split(/\s+/).filter(Boolean).map(parseCh).filter((p) => p && !p.nc);
     if (!toks.length) return '<span class="fx-badge pend">Pendiente</span>';
     const miss = toks.filter((p) => !fxIn(voc, p));
+    const own = s.ok ? ' <span class="fx-badge ok">Confirmado por la banda</span>' : "";
+    if (!voc.src.length) return '<span class="fx-badge pend">An\xE1lisis propio: comprobar en el ensayo</span>' + own;
     return (miss.length ? '<span class="fx-badge pend">Revisar: no est\xE1 en las fuentes</span>' : '<span class="fx-badge ok">\u2713 '.concat(esc(voc.src.join(" + ")), "</span>")) + (s.ok ? ' <span class="fx-badge ok">Confirmado por la banda</span>' : "");
   }, fxMus2 = function(sg, s) {
     var _a2, _b2;
@@ -1183,8 +1185,8 @@ var _a, _b;
       if (o.link && !cxSafeUrl(o.link)) o.link = "";
       const file = fd.get("file"), vid = fd.get("vid");
       let blob = recBlob || (vid && vid.size ? vid : null) || (file && file.size ? file : null);
-      if (blob && blob.size > 32 * 1024 * 1024) {
-        toast2("El archivo supera 32 MB: graba un trozo m\xE1s corto");
+      if (blob && blob.size > 31 * 1024 * 1024) {
+        toast2("El archivo supera 31 MB: graba un trozo m\xE1s corto");
         blob = null;
       }
       if (isNew) {
@@ -1220,8 +1222,8 @@ var _a, _b;
       if (rm.length) c.files = (c.files || []).filter((f, i) => !rm.includes(i));
       for (const f of fd.getAll("att")) {
         if (!f || !f.size) continue;
-        if (f.size > 32 * 1024 * 1024) {
-          toast2(f.name + ": supera 32 MB");
+        if (f.size > 31 * 1024 * 1024) {
+          toast2(f.name + ": supera 31 MB");
           continue;
         }
         const up = await cxUp(f);
@@ -1267,6 +1269,63 @@ var _a, _b;
       save();
       rerender();
     };
+  }, rxNet2 = function(ok) {
+    const was = RX.down;
+    RX.down = !ok;
+    if (was !== RX.down && typeof sxNet2 === "function") sxNet2(ok);
+  }, rxView2 = function(c) {
+    const m = new Map(RX.cols[c] || []);
+    for (const o of RX.q) if (o.c === c) {
+      if (o.d) m.delete(o.id);
+      else m.set(o.id, o.b);
+    }
+    return m;
+  }, rxEmit2 = function(c) {
+    const m = rxView2(c);
+    const snap = { docs: [...m].map(([id, b]) => ({ id, exists: true, data: () => b })), metadata: { fromCache: false } };
+    (RX.subs[c] || []).forEach((s) => {
+      try {
+        s.cb(snap);
+      } catch (e) {
+        console.warn(e);
+      }
+    });
+  }, rxEnq2 = function(op) {
+    const i = RX.q.findIndex((o) => !o._f && o.c === op.c && o.id === op.id);
+    if (i >= 0) RX.q.splice(i, 1);
+    RX.q.push(op);
+    rxSaveQ();
+    clearTimeout(RX.ft);
+    RX.ft = setTimeout(rxFlush, 400);
+  }, rxLoop2 = function() {
+    clearTimeout(RX.t);
+    const ms = document.hidden ? 6e4 : RX.down ? 15e3 : 8e3;
+    RX.t = setTimeout(() => {
+      rxPull().then(() => {
+        if (RX.q.length) rxFlush();
+      }).finally(rxLoop2);
+    }, ms);
+  }, sxLocal2 = function(c) {
+    const [k, sh] = SX_DEF[c], m = /* @__PURE__ */ new Map();
+    if (sh === "list") {
+      for (const it of S[k] || []) if (it && it.id && SX_ID.test(it.id)) m.set(it.id, it);
+    } else if (sh === "map") {
+      for (const [id, v] of Object.entries(S[k] || {})) if (v !== void 0 && SX_ID.test(id)) m.set(id, { v });
+    } else for (const id of SX_ONE) if (S[id] !== void 0) m.set(id, { v: S[id] });
+    return m;
+  }, sxSet2 = function(c, m) {
+    const [k, sh] = SX_DEF[c];
+    if (sh === "list") {
+      const cur = S[k] || [], ord = new Map(cur.map((x, i) => [x && x.id, i]));
+      const list = [...m].map(([id, b]) => __spreadProps(__spreadValues({}, b), { id }));
+      list.sort((a, b) => (ord.has(a.id) ? ord.get(a.id) : 1e9) - (ord.has(b.id) ? ord.get(b.id) : 1e9));
+      S[k] = list.concat(cur.filter((x) => x && !(x.id && SX_ID.test(x.id))));
+    } else if (sh === "map") {
+      const keep = {};
+      for (const [id, v] of Object.entries(S[k] || {})) if (!SX_ID.test(id)) keep[id] = v;
+      for (const [id, b] of m) keep[id] = b ? b.v : void 0;
+      S[k] = keep;
+    } else for (const [id, b] of m) if (SX_ONE.includes(id) && b && b.v !== void 0) S[id] = b.v;
   }, sxDirty2 = function() {
     try {
       if (!SX.db || SX.ro) return;
@@ -1275,37 +1334,50 @@ var _a, _b;
     }
     clearTimeout(SX.t);
     SX.t = setTimeout(sxPush2, 700);
+  }, sxBaseLater2 = function() {
+    clearTimeout(SX.bt);
+    SX.bt = setTimeout(() => {
+      for (const c of Object.keys(SX.last)) {
+        if (!SX.ready[c]) continue;
+        const b = {};
+        for (const [id, j] of Object.entries(SX.last[c])) b[id] = sxH(j);
+        SX.base[c] = b;
+      }
+      try {
+        localStorage.setItem("primates.sxh", JSON.stringify(SX.base));
+      } catch (e) {
+      }
+    }, 1500);
   }, sxPush2 = function() {
     clearTimeout(SX.t);
-    for (const c of Object.keys(SX_COLS)) {
+    if (!SX.db || SX.ro) return;
+    for (const c of Object.keys(SX_DEF)) {
       if (!SX.ready[c]) continue;
-      const list = SX_COLS[c]() || [];
-      const seen = /* @__PURE__ */ new Set();
-      for (const it of list) {
-        if (!it || !it.id) continue;
-        seen.add(it.id);
-        const j = JSON.stringify(it);
-        if (SX.last[c][it.id] !== j) {
-          SX.last[c][it.id] = j;
-          const body = sxClean(it), k = c + "/" + it.id;
+      const cur = sxLocal2(c), last = SX.last[c] = SX.last[c] || {};
+      for (const [id, b] of cur) {
+        const j = JSON.stringify(b);
+        if (last[id] !== j) {
+          last[id] = j;
+          const body = JSON.parse(j), k = c + "/" + id;
           SX_P.set(k, { op: "set", body });
-          sxQ2(() => SX.db.collection(c).doc(it.id).set(body), k);
+          sxQ2(() => SX.db.collection(c).doc(id).set(body), k);
         }
       }
-      for (const id of Object.keys(SX.last[c])) if (!seen.has(id)) {
-        delete SX.last[c][id];
+      for (const id of Object.keys(last)) if (!cur.has(id)) {
+        delete last[id];
         const k = c + "/" + id;
         SX_P.set(k, { op: "del" });
         sxQ2(() => SX.db.collection(c).doc(id).delete(), k);
       }
     }
+    sxBaseLater2();
   }, sxQ2 = function(fn, k) {
     const done = () => {
       if (k) SX_P.delete(k);
     };
     SX.q = SX.q.then(fn).then(done).catch((e) => {
       done();
-      if ((e == null ? void 0 : e.code) === "invalid_argument") {
+      if ((e == null ? void 0 : e.code) === "invalid_argument" && !(window.claude && window.claude.band)) {
         if (!SX.ro) {
           SX.ro = true;
           SX.state = "ro";
@@ -1317,50 +1389,76 @@ var _a, _b;
       });
       else console.warn("db", e);
     });
+  }, sxRefresh2 = function(c) {
+    const v = sxView();
+    if (v === "aula" && (c !== "aula" || typeof MET !== "undefined" && MET.on || typeof TUN !== "undefined" && TUN.on)) return;
+    if (v === "datos") return;
+    if (sxBusy()) sxPend = true;
+    else rerender();
   }, sxApply2 = function(c, snap) {
-    const remote = snap.docs.map((d) => __spreadProps(__spreadValues({}, sxClean(d.data())), { id: d.id }));
+    const R = new Map(snap.docs.map((d) => [d.id, sxClean(d.data())]));
+    const last = SX.last[c] = SX.last[c] || {};
     if (!SX.ready[c]) {
       SX.ready[c] = true;
+      const L = sxLocal2(c), base = SX.base[c] || null, M = /* @__PURE__ */ new Map();
+      for (const [id, r] of R) {
+        const rj = JSON.stringify(r);
+        last[id] = rj;
+        const l = L.get(id), bh = base && base[id];
+        if (!l) {
+          if (!(bh && bh === sxH(rj))) M.set(id, r);
+          continue;
+        }
+        const lj = JSON.stringify(l);
+        M.set(id, lj !== rj && bh && bh === sxH(rj) && sxH(lj) !== bh ? sxClean(l) : r);
+      }
+      for (const [id, l] of L) if (!R.has(id)) {
+        const bh = base && base[id];
+        if (bh && bh === sxH(JSON.stringify(l))) continue;
+        M.set(id, sxClean(l));
+      }
+      if (c === "ens" && !M.size && typeof ENS_SEED === "function") ENS_SEED().forEach((x) => M.set(x.id, x));
       S.prefs.sx = S.prefs.sx || {};
-      const ids = new Set(remote.map((r) => r.id));
-      const mine = S.prefs.sx[c] ? [] : (SX_COLS[c]() || []).filter((x) => x && x.id && !ids.has(x.id));
       S.prefs.sx[c] = 1;
-      remote.forEach((r) => SX.last[c][r.id] = JSON.stringify(r));
-      let list = remote.concat(mine);
-      if (c === "ens" && !list.length && typeof ENS_SEED === "function") list = ENS_SEED();
-      SX_SET[c](list);
+      sxSet2(c, M);
       save();
       sxPush2();
     } else {
       sxPush2();
-      const pend = (id) => SX_P.get(c + "/" + id);
-      const list = remote.filter((r) => {
-        var _a2;
-        return ((_a2 = pend(r.id)) == null ? void 0 : _a2.op) !== "del";
-      }).map((r) => {
-        const p = pend(r.id);
-        if (p) return sxClean(p.body);
-        SX.last[c][r.id] = JSON.stringify(r);
-        return r;
-      });
-      for (const [k, p] of SX_P) if (k.startsWith(c + "/") && p.op === "set" && !list.find((x) => x.id === p.body.id)) list.push(sxClean(p.body));
-      for (const id of Object.keys(SX.last[c])) if (!list.find((r) => r.id === id)) delete SX.last[c][id];
-      const ord = new Map((SX_COLS[c]() || []).map((x, i) => [x.id, i]));
-      list.sort((a, b) => {
-        var _a2, _b2;
-        return ((_a2 = ord.get(a.id)) != null ? _a2 : 1e9) - ((_b2 = ord.get(b.id)) != null ? _b2 : 1e9);
-      });
-      SX_SET[c](list);
+      const M = /* @__PURE__ */ new Map();
+      for (const [id, r] of R) {
+        const p = SX_P.get(c + "/" + id);
+        if (p && p.op === "del") continue;
+        if (p) M.set(id, sxClean(p.body));
+        else {
+          last[id] = JSON.stringify(r);
+          M.set(id, r);
+        }
+      }
+      for (const [k, p] of SX_P) if (k.startsWith(c + "/") && p.op === "set") {
+        const id = k.slice(c.length + 1);
+        if (!M.has(id)) M.set(id, sxClean(p.body));
+      }
+      for (const id of Object.keys(last)) if (!M.has(id) && !SX_P.has(c + "/" + id)) delete last[id];
+      const before = JSON.stringify([...sxLocal2(c)]);
+      sxSet2(c, M);
+      if (JSON.stringify([...sxLocal2(c)]) === before) {
+        sxBaseLater2();
+        return;
+      }
       save();
+      sxBaseLater2();
     }
-    const v = (location.hash || "#historia").slice(1).split("-")[0];
-    if (SX_VIEW[c].includes(v)) {
-      if (sxBusy()) sxPend.add(c);
-      else rerender();
-    }
+    sxRefresh2(c);
+    sxBadge2();
+  }, sxNet2 = function(ok) {
+    if (!SX.db) return;
+    if (ok) {
+      if (SX.state === "slow" && Object.keys(SX_DEF).every((k) => SX.ready[k])) SX.state = SX.ro ? "ro" : "on";
+    } else if (SX.state === "on" || SX.state === "wait") SX.state = "slow";
     sxBadge2();
   }, sxBadge2 = function() {
-    const txt = SX.state === "on" ? "\u25CF Compartido con la banda" : SX.state === "ro" ? "\u25CF Compartido (solo lectura)" : SX.state === "wait" ? "\u25CB Conectando con los datos de la banda\u2026" : SX.state === "slow" ? "\u25CB Sin conexi\xF3n con los datos compartidos: lo que hagas se guarda aqu\xED y se enviar\xE1 al volver" : "\u25CB Guardado solo en este navegador";
+    const txt = SX.state === "on" ? "\u25CF Compartido con la banda" : SX.state === "ro" ? "\u25CF Compartido (solo lectura)" : SX.state === "wait" ? "\u25CB Conectando con los datos de la banda\u2026" : SX.state === "slow" ? "\u25CB Sin conexi\xF3n con los datos de la banda: lo que hagas se guarda aqu\xED y se enviar\xE1 al volver" : "\u25CB Guardado solo en este navegador";
     document.querySelectorAll(".sx-st").forEach((e) => {
       e.textContent = txt;
       e.dataset.s = SX.state;
@@ -1412,7 +1510,7 @@ var _a, _b;
       vxReveal2();
     });
   };
-  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
   const MEMBERS = [
     {
       id: "papa",
@@ -1728,7 +1826,7 @@ var _a, _b;
     return '<section class="wrap"><div class="cl">\n<div><input type="text" id="q" placeholder="Buscar canci\xF3n" aria-label="Buscar canci\xF3n" style="width:100%;margin-bottom:10px;border-radius:999px">\n<ul class="songlist" id="songlist"><li class="grp">Setlist actual</li>'.concat(grp("actual").map(li).join(""), '<li class="grp">Repertorio anterior</li>').concat(grp("anterior").map(li).join(""), '</ul></div>\n<div>\n<h2 style="margin-bottom:4px;font-size:clamp(28px,3.6vw,40px)">').concat(esc(sg.title), '</h2><div class="mut" style="font-size:19px;margin-bottom:6px">').concat(esc(sg.artist), '</div>\n<div class="meta"><span><b>Tono original</b> ').concat(esc(sg.key || "por confirmar"), "</span>").concat(sg.key ? "<span><b>Suena en</b> ".concat(esc(c.soundKey), "</span>") : "").concat(c.capo ? "<span><b>Capo</b> ".concat(c.capo, " \xB7 formas en ").concat(esc(nm2(kp.r + c.t - c.capo, c.flats) + (minor ? "m" : "")), "</span>") : "", "<span><b>BPM</b> ").concat(sg.bpm || "por confirmar", "</span></div>\n").concat(sg.ver ? '<p class="small mut" style="margin:-4px 0 12px">'.concat(esc(sg.ver), "</p>") : "", '\n<div class="row" style="margin:0 0 14px;gap:6px">').concat(linkRow(sg, "pill acc"), '</div>\n<div class="tools" role="toolbar" aria-label="Herramientas del cancionero">\n <div class="grp"><span class="lbl">Tono</span><button class="btn" data-t="-1" aria-label="Bajar medio tono">\u2212\xBD</button><span class="val" aria-live="polite">').concat(c.t > 0 ? "+" : "").concat(c.t, '</span><button class="btn" data-t="1" aria-label="Subir medio tono">+\xBD</button><button class="btn" data-t="0" title="Tono de la banda">\u21BA</button></div>\n <div class="grp"><span class="lbl">Capo</span><button class="btn" data-c="-1" aria-label="Capo abajo">\u2212</button><span class="val">').concat(c.capo, '</span><button class="btn" data-c="1" aria-label="Capo arriba">+</button></div>\n <div class="seg2"><button class="btn ').concat(S.prefs.notation === "en" ? "on" : "", '" data-n="en">C D E</button><button class="btn ').concat(S.prefs.notation === "lat" ? "on" : "", '" data-n="lat">Do Re Mi</button></div>\n <div class="seg2"><button class="btn ').concat(S.prefs.acc === "auto" ? "on" : "", '" data-x="auto" title="Seg\xFAn la tonalidad">Auto</button><button class="btn ').concat(S.prefs.acc === "#" ? "on" : "", '" data-x="#" aria-label="Sostenidos">\u266F</button><button class="btn ').concat(S.prefs.acc === "b" ? "on" : "", '" data-x="b" aria-label="Bemoles">\u266D</button></div>\n ').concat(r && r.k === "local" ? '<div class="seg2"><button class="btn '.concat(S.view.only ? "" : "on", '" data-o="0">Letra + acordes</button><button class="btn ').concat(S.view.only ? "on" : "", '" data-o="1">Solo acordes</button></div>') : "", '\n <div class="grp"><button class="btn" data-f="-2" aria-label="Letra m\xE1s peque\xF1a">A\u2212</button><button class="btn" data-f="2" aria-label="Letra m\xE1s grande">A+</button></div>\n <div class="grp"><button class="btn" id="scr" ').concat(r ? "" : "disabled", '>\u25B6 Autoscroll</button><input type="range" id="spd" min="1" max="10" value="').concat(S.view.spd || 3, '" aria-label="Velocidad del autoscroll" style="width:84px;accent-color:var(--acc)"></div>\n <div class="seg2"><button class="btn ').concat(inst === "guitar" ? "on" : "", '" data-i="guitar">Guitarra</button><button class="btn ').concat(inst === "piano" ? "on" : "", '" data-i="piano">Teclado</button></div>\n <div class="grp"><button class="btn ').concat(S.view.noting ? "on" : "", '" id="noting" ').concat(r ? "" : "disabled", '>\u270E Notas</button><button class="btn" id="imp">Importar letra</button><button class="btn" id="edit">Editar</button><button class="btn pri" id="stageBtn" ').concat(r ? "" : "disabled", ">Escenario</button></div>\n</div>\n").concat(both ? '<div class="row small" style="margin-top:12px"><span class="mut">Cifrado:</span><div class="seg2"><button class="btn '.concat(r.k === "local" ? "on" : "", '" data-src="local">Vuestro (con letra)</button><button class="btn ').concat(r.k === "draft" ? "on" : "", '" data-src="draft">Borrador de acordes</button></div></div>') : "", "\n").concat(r ? '<div class="diag" id="diag">'.concat(r.used.map((u) => diagram2(u.p, u.n, inst)).join(""), '</div>\n<div class="sheet').concat(S.view.only ? " chords-only" : "").concat(S.view.noting ? " noting" : "", '" id="sheet" style="--fs:').concat(S.prefs.fs, 'px">').concat(r.html, '</div>\n<p class="small mut">').concat(r.k === "local" ? "Cifrado importado por vosotros: se guarda solo en este navegador y no se publica." : "Borrador propio de acordes, sin letra. Revisadlo en el ensayo.", " Con \xAB\u270E Notas\xBB pod\xE9is apuntar arreglos o avisos en cualquier l\xEDnea; marcad \xABimportante\xBB lo que no se puede olvidar.</p>") : '<div class="card" style="margin-top:16px"><h3>A\xFAn no hay cifrado de este tema</h3><p>Pulsa <b>Importar letra</b> y suelta el PDF de Cifra Club que ten\xE9is guardado (o pega la cifra en texto). La p\xE1gina coloca cada acorde sobre su s\xEDlaba y a partir de ah\xED funciona todo: transposici\xF3n, capo, diagramas, notas y escenario.</p><button class="btn pri" id="imp2">Importar letra y acordes</button></div>', "\n").concat(refCard2(sg, c, inst, !r), '\n<div class="srcs"><span class="mut">Letra y acordes en:</span>').concat(linkRow(sg, "btn")).concat(S.local[sg.id] ? '<button class="btn" id="delLocal" style="min-height:32px;font-size:13px">Quitar letra importada</button>' : "", "</div>\n</div></div></section>");
   };
   const MERCH = [["rostro", "El rostro primate"], ["logo-circulo", "Logo \xB7 sello"], ["logo-chaqueta", "Logo \xB7 chaqueta Sgt."], ["logo-crema", "Logo \xB7 sello crema"], ["logo-arco", "Logo \xB7 arco"], ["voz", "Primate a la voz"], ["guitarra", "Primate a la guitarra"], ["bajo", "Primate al bajo"], ["teclas", "Primate a las teclas"], ["bateria", "Primate a la bater\xEDa"], ["bateria-gafas", "Bater\xEDa con gafas"], ["carlos", "Logo de Carlitos"], ["carlos-sin-fondo", "Logo de Carlitos \xB7 sin fondo"], ["bowie", "The Primates \xB7 Bowie"], ["bowie-teclas", "Bowie primate \xB7 teclas"], ["carlos-bowie", "Carlitos \xB7 Bowie a la bater\xEDa"], ["psicodelico", "Logo psicod\xE9lico"], ["pati-40", "The Primates 40 \xB7 Pati"], ["primatillos", "The Primatillos"], ["primatillos-color", "The Primatillos \xB7 color"], ["cartel-10", "Cartel del 10\xBA aniversario"]];
-  V.fotos = () => '<section class="band"><div class="wrap"><h2>Brand</h2><p class="lead">Logos, merchan, carteles y fotos de la banda.</p>\n<h3>Merchan</h3><div class="ph merch" style="margin-bottom:28px">'.concat(MERCH.map(([f, t]) => '<figure><img src="img/merch/'.concat(f, '.webp" data-full="img/merch/').concat(f, '.webp" alt="').concat(esc(t), '" loading="lazy"><figcaption><span>').concat(esc(t), "</span></figcaption></figure>")).join(""), '</div>\n<h3>La banda</h3><div class="ph" style="margin-bottom:28px">\n<figure><img loading="lazy" decoding="async" src="img/banda.webp" data-full="img/banda.webp" alt="Los Primates en Sonic Boom"><figcaption><span>Sonic Boom</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/ilustracion.webp" data-full="img/ilustracion.webp" alt="Ilustraci\xF3n de la banda como chimpanc\xE9s"><figcaption><span>Versi\xF3n primate</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/logo.webp" data-full="img/logo.webp" alt="Logo de The Primates" style="object-fit:contain;background:#000"><figcaption><span>Logo</span></figcaption></figure></div>\n<div class="drop" id="drop"><p style="margin:0 0 12px"><b>Arrastra aqu\xED m\xE1s fotos</b> o</p><label class="btn pri">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>\n<div class="row" style="justify-content:center;margin-top:12px"><label class="f" style="display:flex;align-items:center;gap:8px">\xC1lbum <select id="alb"><option>Conciertos</option><option>Ensayos</option><option>Carteles y dise\xF1os</option><option>Merchan</option><option>Otros</option></select></label></div>\n<p class="small mut" style="margin:12px 0 0">Las fotos que subas se guardan en este navegador. Para compartirlas con todos, p\xE1samelas y las a\xF1ado a la p\xE1gina.</p></div>\n<div id="phs" style="margin-top:24px"></div></div></section>');
+  V.fotos = () => '<section class="band"><div class="wrap"><h2>Brand</h2><p class="lead">Logos, merchan, carteles y fotos de la banda.</p>\n<h3>Merchan</h3><div class="ph merch" style="margin-bottom:28px">'.concat(MERCH.map(([f, t]) => '<figure><img src="img/merch/'.concat(f, '.webp" data-full="img/merch/').concat(f, '.webp" alt="').concat(esc(t), '" loading="lazy"><figcaption><span>').concat(esc(t), "</span></figcaption></figure>")).join(""), '</div>\n<h3>La banda</h3><div class="ph" style="margin-bottom:28px">\n<figure><img loading="lazy" decoding="async" src="img/banda.webp" data-full="img/banda.webp" alt="Los Primates en Sonic Boom"><figcaption><span>Sonic Boom</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/ilustracion.webp" data-full="img/ilustracion.webp" alt="Ilustraci\xF3n de la banda como chimpanc\xE9s"><figcaption><span>Versi\xF3n primate</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/logo.webp" data-full="img/logo.webp" alt="Logo de The Primates" style="object-fit:contain;background:#000"><figcaption><span>Logo</span></figcaption></figure></div>\n<div class="drop" id="drop"><p style="margin:0 0 12px"><b>Arrastra aqu\xED m\xE1s fotos</b> o</p><label class="btn pri">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>\n<div class="row" style="justify-content:center;margin-top:12px"><label class="f" style="display:flex;align-items:center;gap:8px">\xC1lbum <select id="alb"><option>Conciertos</option><option>Ensayos</option><option>Carteles y dise\xF1os</option><option>Merchan</option><option>Otros</option></select></label></div>\n<p class="small mut" style="margin:12px 0 0" id="phNote">Las fotos que subas las ver\xE1 toda la banda.</p></div>\n<div id="phs" style="margin-top:24px"></div></div></section>');
   V.estudio = (id) => {
     const sg = song(id) || song(S.setlist[0]);
     if (!sg) return "";
@@ -1981,37 +2079,111 @@ var _a, _b;
     });
   };
   const urls = [];
-  async function drawPhotos() {
-    const box = $("#phs");
-    if (!box) return;
-    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+  const phShared = () => typeof SX !== "undefined" && SX.db && !SX.ro && typeof cxAssets === "function";
+  async function phShrink(f) {
+    try {
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 7e5 || typeof createImageBitmap !== "function") return f;
+      const bm = await createImageBitmap(f), k = Math.min(1, 2048 / Math.max(bm.width, bm.height));
+      if (k === 1 && f.size < 25e5) return f;
+      const c = document.createElement("canvas");
+      c.width = Math.round(bm.width * k);
+      c.height = Math.round(bm.height * k);
+      c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+      const bl = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.86));
+      return bl && bl.size < f.size ? new File([bl], f.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : f;
+    } catch (e) {
+      return f;
+    }
+  }
+  async function phUp(f, album, at) {
+    const a = await cxAssets();
+    if (!a) return null;
+    const sm = await phShrink(f);
+    const r = await a.upload(sm);
+    const ph = { id: "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: (f.name || "foto").replace(/\.[^.]+$/, ""), album, at: at || Date.now(), url: r.url || "/_blob/" + r.id, type: sm.type || "", by: S.prefs.me || "" };
+    S.fotos = S.fotos || [];
+    S.fotos.push(ph);
+    save();
+    return ph;
+  }
+  let phMig = false;
+  async function phMigrate() {
+    if (phMig || !phShared()) return;
+    phMig = true;
     let all = [];
     try {
       all = await tx("readonly", (s) => s.getAll());
     } catch (e) {
-      box.innerHTML = "";
       return;
     }
+    if (!all.length) return;
+    toast2("Compartiendo con la banda " + all.length + " foto" + (all.length > 1 ? "s" : "") + " de este navegador\u2026");
+    let n = 0;
+    for (const p of all) {
+      try {
+        const f = new File([p.blob], p.name || "foto", { type: p.blob.type || "image/jpeg" });
+        if (await phUp(f, p.album, p.at)) {
+          await tx("readwrite", (s) => s.delete(p.id));
+          n++;
+        }
+      } catch (e) {
+      }
+    }
+    if (n) toast2(n + " foto" + (n > 1 ? "s" : "") + " compartida" + (n > 1 ? "s" : "") + " con la banda");
+    drawPhotos();
+  }
+  async function drawPhotos() {
+    const box = $("#phs");
+    if (!box) return;
+    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    let loc = [];
+    try {
+      loc = await tx("readonly", (s) => s.getAll());
+    } catch (e) {
+      loc = [];
+    }
+    const all = loc.map((p) => {
+      const u = URL.createObjectURL(p.blob);
+      urls.push(u);
+      return __spreadProps(__spreadValues({}, p), { u, local: 1 });
+    }).concat((S.fotos || []).filter((p) => p && p.url && (typeof cxBlobUrl !== "function" || cxBlobUrl(p.url))).map((p) => __spreadProps(__spreadValues({}, p), { u: p.url })));
+    const nt = $("#phNote");
+    if (nt) nt.textContent = phShared() ? "Las fotos que subas las ver\xE1 toda la banda." : "Ahora mismo no hay conexi\xF3n con los datos de la banda: las fotos se guardan en este navegador y se compartir\xE1n solas al volver.";
     if (!all.length) {
       box.innerHTML = "";
       return;
     }
-    const albums = [...new Set(all.map((p) => p.album))];
-    box.innerHTML = albums.map((a) => "<h3>".concat(esc(a), '</h3><div class="ph" style="margin-bottom:22px">').concat(all.filter((p) => p.album === a).sort((x, y) => y.at - x.at).map((p) => {
-      const u = URL.createObjectURL(p.blob);
-      urls.push(u);
-      return '<figure><img src="'.concat(u, '" alt="').concat(esc(p.name), '" loading="lazy" data-full="').concat(u, '"><figcaption><span>').concat(esc(p.name), '</span><button data-del="').concat(esc(p.id), '" aria-label="Borrar foto">\u2715</button></figcaption></figure>');
-    }).join(""), "</div>")).join("");
+    const albums = [...new Set(all.map((p) => p.album || "Otros"))];
+    const who = (id) => {
+      const m = typeof MEMBERS !== "undefined" && MEMBERS.find((x) => x.id === id);
+      return m ? " \xB7 " + m.name : "";
+    };
+    box.innerHTML = albums.map((a) => "<h3>".concat(esc(a), '</h3><div class="ph" style="margin-bottom:22px">').concat(all.filter((p) => (p.album || "Otros") === a).sort((x, y) => y.at - x.at).map((p) => '<figure><img src="'.concat(esc(p.u), '" alt="').concat(esc(p.name), '" loading="lazy" data-full="').concat(esc(p.u), '"><figcaption><span>').concat(esc(p.name)).concat(p.local ? ' <small class="mut">(solo aqu\xED)</small>' : esc(who(p.by)), '</span><button data-del="').concat(esc(p.id), '" ').concat(p.local ? 'data-loc="1"' : "", ' aria-label="Borrar foto">\u2715</button></figcaption></figure>')).join(""), "</div>")).join("");
+    phMigrate();
   }
   async function addFiles(files) {
     const alb = $("#alb").value;
+    let n = 0, bad = 0;
     for (const f of files) {
       if (!f.type.startsWith("image/")) continue;
+      if (phShared()) {
+        try {
+          if (await phUp(f, alb)) {
+            n++;
+            continue;
+          }
+        } catch (e) {
+          if (e && e.message) toast2(e.message);
+        }
+        bad++;
+      }
       try {
         await tx("readwrite", (s) => s.put({ id: Date.now() + "-" + Math.random().toString(36).slice(2), name: f.name.replace(/\.[^.]+$/, ""), album: alb, blob: f, at: Date.now() }));
       } catch (e) {
       }
     }
+    if (n) toast2(n > 1 ? n + " fotos compartidas con la banda" : "Foto compartida con la banda");
+    if (bad) toast2("Alguna foto se ha guardado solo aqu\xED; se compartir\xE1 al volver la conexi\xF3n");
     drawPhotos();
   }
   B.fotos = () => {
@@ -2031,7 +2203,11 @@ var _a, _b;
       const del = e.target.closest("[data-del]");
       if (del) {
         if (del.dataset.sure) {
-          await tx("readwrite", (s) => s.delete(del.dataset.del));
+          if (del.dataset.loc) await tx("readwrite", (s) => s.delete(del.dataset.del));
+          else {
+            S.fotos = (S.fotos || []).filter((p) => p.id !== del.dataset.del);
+            save();
+          }
           drawPhotos();
         } else {
           del.dataset.sure = 1;
@@ -2186,7 +2362,7 @@ var _a, _b;
     "dont-stop-believin": { p: "journey-songs/don-t-stop-believing-2-chords", ver: "Greatest Hits \xB7 grabaci\xF3n de 1981", k: "E", bpm: 120, ch: ["A", "E", "B", "G#m"], st: "ok", lyr: false, alt: "La p\xE1gina \xAB-4\xBB es la regrabaci\xF3n de 2008 (Revelation): descartada." },
     "the-chain": { p: "fleetwood-mac-songs/the-chain-chords", ver: "Recopilatorio Classic \u201970s Rock (2013), grabaci\xF3n original", k: "Em", bpm: 75, ch: ["Em", "Am", "E", "D"], st: "ok", lyr: false }
   };
-  const fxOn = (id) => FX_PILOT.includes(id) || S.setlist.includes(id) || !!FX_SEED[id];
+  const fxOn = (id) => !!id;
   const fxClone = (o) => JSON.parse(JSON.stringify(o));
   const FX_DEG = ["I", "\u266DII", "II", "\u266DIII", "III", "IV", "\u266FIV", "V", "\u266DVI", "VI", "\u266DVII", "VII"];
   const fxFam = (p) => p.r + (/^m(?!aj)/.test(p.q) ? "m" : /^5$/.test(p.q) ? "5" : "");
@@ -2382,10 +2558,220 @@ var _a, _b;
       ] }
     });
   }
+  {
+    const A = "Aproximado: comprobar con la grabaci\xF3n.", P = "Seg\xFAn vuestro PDF de acordes.";
+    Object.assign(FX_SEED, {
+      "simple-man": { key: "C", secs: [
+        ["intro", "Intro (arpegio)", "C G Am", "Guitarra arpegiada; toda la canci\xF3n gira sobre C \u2013 G \u2013 Am."],
+        ["estrofa", "Estrofa", "C G Am", "Misma vuelta, din\xE1mica suave."],
+        ["estribillo", "Estribillo", "C G Am", "Misma vuelta: entra la banda entera y sube la intensidad."],
+        ["solo", "Solo", "C G Am", "Solo de guitarra sobre la vuelta."],
+        ["final", "Final", "C G Am", "\xDAltima vuelta y cierre en Am."]
+      ] },
+      "with-a-little-help": { key: "A", secs: [
+        ["intro", "Intro (\xF3rgano)", "A E F#m D", "\xD3rgano solo, tempo lento en 6/8 (versi\xF3n Joe Cocker)."],
+        ["estrofa", "Estrofa", "A E Bm E7 A", "Voz con banda contenida."],
+        ["estribillo", "Estribillo", "G D A", "Coros de respuesta; la banda crece."],
+        ["puente", "Puente", "F#m7 B7 A G D", "Puente de la versi\xF3n de Cocker. " + A],
+        ["final", "Final (crescendo con coros)", "G D A", "Repetir el estribillo creciendo y corte final en La."]
+      ] },
+      "come-together": { key: "Dm", secs: [
+        ["intro", "Intro (riff)", "Dm", "Riff de bajo y bater\xEDa sobre Re."],
+        ["estrofa", "Estrofa", "Dm A G A", "Riff en Re; al final de cada estrofa sube a La y Sol. " + P],
+        ["estribillo", "Estribillo", "Bm A G A", "\xABCome together\xBB: Si menor, La, Sol, La."],
+        ["inst", "Interludio (riff)", "Dm", "Vuelta al riff entre estrofas."],
+        ["solo", "Solo (piano y guitarra)", "Dm", "Sobre el riff en Re."],
+        ["final", "Final", "Bm A G A Dm", "Estribillo repetido y cierre con el riff en fade."]
+      ] },
+      "get-back": { key: "A", secs: [
+        ["intro", "Intro", "A G D A", "Guitarra r\xEDtmica sobre La con el giro Sol \u2013 Re de vuelta. " + P],
+        ["estrofa", "Estrofa", "A D A", "La casi todo el rato; pasa a Re y vuelve. " + P],
+        ["estribillo", "Estribillo", "A7 D7 A7 G D A", "\xABGet back\xBB: La7 \u2013 Re7 \u2013 La7 con el giro Sol \u2013 Re."],
+        ["solo", "Solo", "A D A G D", "Solo sobre la estrofa."],
+        ["final", "Final", "A7 D7 A7", "Estribillo final y cierre en La."]
+      ] },
+      "born-to-be-wild": { key: "Em", secs: [
+        ["intro", "Intro (riff)", "E5", "Riff de guitarra y \xF3rgano sobre Mi."],
+        ["estrofa", "Estrofa", "E5 G5 A E5", "Riff en Mi con la subida Sol \u2013 La al final de cada frase. " + P],
+        ["pre", "Preestribillo", "E5 G A G E5", "Subida a Sol y La antes del estribillo."],
+        ["estribillo", "Estribillo", "E5 D5", "\xABBorn to be wild\xBB: Mi \u2013 Re repetido."],
+        ["solo", "Solo (\xF3rgano)", "E7", "Sobre Mi7 con la 9 aumentada."],
+        ["final", "Final", "E5 D5 E5", "Estribillo repetido y fade."]
+      ] },
+      "gimme-some-lovin": { key: "G", secs: [
+        ["intro", "Intro (riff de \xF3rgano)", "G F G", "Riff de bajo y \xF3rgano sobre Sol. " + P],
+        ["estrofa", "Estrofa", "G C", "Sol \u2013 Do alternando todo el rato."],
+        ["pre", "Preestribillo", "G Bb C Eb", "Subida por Si\u266D y Mi\u266D (acordes prestados)."],
+        ["estribillo", "Estribillo", "G C G", "\xABGimme some lovin'\xBB: Sol \u2013 Do."],
+        ["final", "Final", "G C G", "Estribillo repetido y cierre en Sol."]
+      ] },
+      "house-of-the-rising-sun": { key: "Am", secs: [
+        ["intro", "Intro (arpegio)", "Am C D F Am E Am E", "Guitarra arpegiada en 6/8."],
+        ["estrofa", "Estrofa", "Am C D F Am C E", "Rueda de 16 compases; se repite en cada estrofa."],
+        ["estrofa", "Estrofa (2\xAA mitad)", "Am C D F Am E Am", "Segunda mitad de la rueda; cierra en Am."],
+        ["solo", "Solo de \xF3rgano", "Am C D F Am C E", "Sobre la rueda completa."],
+        ["final", "Final", "Am C D F Am E Am Dm Am", "\xDAltima vuelta, ralentizando, y cierre con Rem \u2013 Lam."]
+      ] },
+      "have-you-ever-seen-the-rain": { key: "C", secs: [
+        ["intro", "Intro", "Am F C G C", "Frase de guitarra. " + P],
+        ["estrofa", "Estrofa", "C G C", "Do casi todo el rato, paso por Sol."],
+        ["estribillo", "Estribillo", "F G C G/B Am Am/G", "\xABHave you ever seen the rain\xBB: bajo descendente Do \u2013 Si \u2013 La \u2013 Sol."],
+        ["estrofa", "Estrofa 2", "C G C", "Como la primera."],
+        ["final", "Final", "F G C G/B Am Am/G C", "Estribillo doble y cierre en Do."]
+      ] },
+      "while-my-guitar": { key: "Dm", secs: [
+        ["intro", "Intro", "Dm Dm/C Dm/B Bb Dm C Dm", "Suena en Rem: capo 5 con formas de Lam. " + P],
+        ["estrofa", "Estrofa", "Dm Dm/C Dm/B Bb Dm C G A", "Bajo descendente Re \u2013 Do \u2013 Si \u2013 Si\u266D."],
+        ["puente", "Puente", "D F#m Bm F#m Em A", "Cambia a Re mayor (formas de La con capo 5)."],
+        ["solo", "Solo", "Dm Dm/C Dm/B Bb Dm C G A", "Solo sobre la estrofa."],
+        ["final", "Final", "Dm Dm/C Dm/B Bb Dm", "Solo libre en fade sobre la estrofa."]
+      ] },
+      "oh-pretty-woman": { key: "A", secs: [
+        ["intro", "Intro (riff)", "E", "Bater\xEDa y riff de guitarra sobre Mi."],
+        ["estrofa", "Estrofa", "A F#m D E", "La \u2013 Fa#m dos veces y subida Re \u2013 Mi. " + P],
+        ["inst", "Riff", "E", "El riff vuelve entre estrofas."],
+        ["puente", "Puente", "Dm G C Am Dm G C A", "Cambia a Do; vuelve a La al final."],
+        ["estrofa", "Estrofa final", "F#m D E A F#m D E", "Retoma en La."],
+        ["final", "Final", "E A", "Riff y cierre en La."]
+      ] },
+      "burning-love": { key: "D", secs: [
+        ["intro", "Intro", "D G A D", "Rock and roll en Re. " + P],
+        ["estrofa", "Estrofa", "D G A D", "Re \u2013 Sol \u2013 La \u2013 Re."],
+        ["pre", "Preestribillo", "Bm A G A", "Baja por Si menor, La y Sol; vuelve con La."],
+        ["estribillo", "Estribillo", "D G A D", "\xABBurning love\xBB."],
+        ["final", "Final", "D G", "Re \u2013 Sol en bucle hasta el corte."]
+      ] },
+      "sunshine-of-your-love": { key: "D", secs: [
+        ["intro", "Intro (riff)", "D C D", "Riff de bajo y guitarra sobre Re (el PDF lo pone en Re, no en Sol)."],
+        ["estrofa", "Estrofa", "D C D G F G D", "Riff en Re dos veces, una en Sol y vuelta a Re. " + P],
+        ["estribillo", "Estribillo", "A C G A", "La \u2013 Do \u2013 Sol \u2013 La, con corte en Re."],
+        ["solo", "Solo", "D C D G F G D", "Solo sobre la estrofa."],
+        ["final", "Final", "D C D", "Riff y fade en Re."]
+      ] },
+      "are-you-gonna-be-my-girl": { key: "A", secs: [
+        ["intro", "Intro (bajo y bater\xEDa)", "A", "Bajo sobre La; entra la guitarra con el riff (el PDF va en La)."],
+        ["estrofa", "Estrofa", "D C G", "Re \u2013 Do \u2013 Sol repetido. " + P],
+        ["estribillo", "Estribillo", "A C D A E G", "\xABAre you gonna be my girl\xBB: La \u2013 Do \u2013 Re, cierre con Mi \u2013 Sol."],
+        ["solo", "Solo", "A C D A", "Sobre el estribillo."],
+        ["final", "Final", "D A G D", "Corte final."]
+      ] },
+      "another-brick": { key: "Dm", secs: [
+        ["intro", "Intro", "Dm", "Guitarra con eco sobre Re menor (el PDF va en Rem)."],
+        ["estrofa", "Estrofa", "Dm", "Re menor fijo, groove de bajo y bater\xEDa."],
+        ["estribillo", "Estribillo", "G Dm F C Dm", "Sube a Sol y Fa \u2013 Do antes de volver a Rem. " + P],
+        ["puente", "Coro de ni\xF1os", "Dm G Dm F C Dm", "Misma estructura con el coro infantil."],
+        ["solo", "Solo", "C Dm F", "Solo de guitarra sobre Rem."],
+        ["final", "Final", "Dm", "Corte y voces habladas."]
+      ] },
+      "town-called-malice": { key: "D", secs: [
+        ["intro", "Intro", "D", "Bater\xEDa y bajo Motown."],
+        ["estrofa", "Estrofa", "F#m Em F#m Em G F#m A D", "Fa#m \u2013 Mim y subida Sol \u2013 Fa#m \u2013 La \u2013 Re. " + P],
+        ["inst", "Instrumental", "F#m Em", "Enlace de \xF3rgano."],
+        ["puente", "Puente", "A D C# Bm C#m Bm", "Paso por Do# y Si menor. " + A],
+        ["estribillo", "Estribillo", "Em F#m G F#m A D", "Subida por grados hasta Re."],
+        ["final", "Final", "A Bm D C# C#m", "Cierre del PDF. " + A]
+      ] },
+      "rock-and-roll": { key: "A", secs: [
+        ["intro", "Intro (bater\xEDa)", "N.C.", "Arranca la bater\xEDa sola, 4 compases."],
+        ["estrofa", "Estrofa", "A D A E D A", "Blues de doce compases en La."],
+        ["solo", "Solo de guitarra", "A D A E D A", "Sobre el blues de doce."],
+        ["estrofa", "Estrofa final", "A D A E D A", "Doce compases m\xE1s."],
+        ["final", "Final", "A", "Redoble de bater\xEDa y acorde final."]
+      ] },
+      "dont-look-back": { key: "C", secs: [
+        ["intro", "Intro (piano)", "C F", "Piano. " + A],
+        ["estrofa", "Estrofa", "C G Am E F G C Am G", "Rueda principal."],
+        ["pre", "Preestribillo", "F Fm C F Fm Am G", "Fa \u2013 Fam (cambio a menor) antes del estribillo."],
+        ["estribillo", "Estribillo", "C G Am E F G C Am G", "Misma rueda que la estrofa, a tope."],
+        ["solo", "Solo", "F Fm C F Fm Am G", "Sobre el preestribillo."],
+        ["final", "Final", "F Fm C", "Cierre lento Fa \u2013 Fam \u2013 Do."]
+      ] },
+      "bobby-jean": { key: "Bb", secs: [
+        ["intro", "Intro (piano y \xF3rgano)", "Bb F Gm Eb", "En Si\u266D en el disco (capo 1 con formas de La). " + A],
+        ["estrofa", "Estrofa", "Bb Eb F Bb", "Rueda de I \u2013 IV \u2013 V. " + A],
+        ["estribillo", "Estribillo", "Gm Eb Bb F", "" + A],
+        ["solo", "Solo de saxo", "Bb F Gm Eb", "Sobre la rueda de la intro. " + A],
+        ["final", "Final", "Bb F Gm Eb Bb", "Saxo hasta el fade."]
+      ] },
+      "sympathy": { key: "E", secs: [
+        ["intro", "Intro (percusi\xF3n)", "E", "Congas y maracas; piano en Mi."],
+        ["estrofa", "Estrofa", "E D A E", "Mi \u2013 Re \u2013 La \u2013 Mi, sin parar."],
+        ["estribillo", "Estribillo", "B E", "Si \u2013 Mi."],
+        ["solo", "Solo de guitarra", "E D A E", "Sobre la estrofa."],
+        ["final", "Final (coros \xABuh-uh\xBB)", "E D A E", "Coros y fade."]
+      ] },
+      "knockin": { key: "G", secs: [
+        ["intro", "Intro", "G D Am G D C", "Sol \u2013 Re \u2013 Lam / Sol \u2013 Re \u2013 Do."],
+        ["estrofa", "Estrofa", "G D Am G D C", "Misma rueda."],
+        ["estribillo", "Estribillo", "G D Am G D C", "\xABKnock knock knockin'\xBB: misma rueda con coros."],
+        ["final", "Final", "G D C G", "Cierre en Sol."]
+      ] },
+      "helter-skelter": { key: "E", secs: [
+        ["intro", "Intro", "E", "Guitarra sola sobre Mi. " + A],
+        ["estrofa", "Estrofa", "E E7 G A", "Riff sobre Mi y subida Sol \u2013 La. " + A],
+        ["estribillo", "Estribillo", "A E A E", "\xABHelter skelter\xBB. " + A],
+        ["solo", "Solo", "E", "Ruido sobre Mi."],
+        ["final", "Final", "E", "Falso final y vuelta; cierre ca\xF3tico."]
+      ] },
+      "hey-joe": { key: "E", secs: [
+        ["intro", "Intro (guitarra)", "E", "Frase de guitarra sobre Mi."],
+        ["estrofa", "Estrofa", "C G D A E", "Rueda de quintas: Do \u2013 Sol \u2013 Re \u2013 La \u2013 Mi, siempre igual."],
+        ["solo", "Solo", "C G D A E", "Sobre la rueda."],
+        ["final", "Final", "C G D A E", "Rueda y fade en Mi."]
+      ] },
+      "summer-of-69": { key: "D", secs: [
+        ["intro", "Intro", "D A", "Guitarra Re \u2013 La."],
+        ["estrofa", "Estrofa", "D A", "Re \u2013 La todo el rato."],
+        ["pre", "Preestribillo", "Bm A D G", "Si menor \u2013 La \u2013 Re \u2013 Sol."],
+        ["estribillo", "Estribillo", "D A", "Re \u2013 La."],
+        ["puente", "Puente", "F Bb C Bb", "Cambio a Fa: Fa \u2013 Si\u266D \u2013 Do."],
+        ["final", "Final", "D A", "Estribillo y cierre en Re."]
+      ] },
+      "proud-mary": { key: "D", secs: [
+        ["intro", "Intro", "C A C A C A G F D", "El riff famoso Do \u2013 La antes de entrar en Re."],
+        ["estrofa", "Estrofa", "D", "Re fijo."],
+        ["estribillo", "Estribillo", "A Bm D", "La \u2013 Si menor y \xABrolling on the river\xBB en Re."],
+        ["solo", "Solo", "D A Bm D", "Sobre estrofa y estribillo."],
+        ["final", "Final", "A Bm D", "Estribillo repetido y cierre en Re."]
+      ] },
+      "la-matare": { key: "E", secs: [
+        ["intro", "Intro", "E A B", "Rock en Mi. " + A],
+        ["estrofa", "Estrofa", "E A E B", "" + A],
+        ["estribillo", "Estribillo", "A B E", "" + A],
+        ["solo", "Solo", "E A B", "Sobre la estrofa. " + A],
+        ["final", "Final", "E", "Cierre en Mi."]
+      ] },
+      "whole-lotta-love": { key: "E", secs: [
+        ["intro", "Intro (riff)", "E", "Riff sobre Mi."],
+        ["estrofa", "Estrofa", "E D A", "Riff en Mi con los acentos Re \u2013 La al final de la frase."],
+        ["estribillo", "Estribillo", "E D A", "\xABWhole lotta love\xBB."],
+        ["inst", "Secci\xF3n libre (theremin)", "N.C.", "Parte de efectos y percusi\xF3n; sin acordes."],
+        ["solo", "Solo de guitarra", "E D A", "Sobre los acentos."],
+        ["final", "Final", "E", "Riff y cierre en Mi."]
+      ] }
+    });
+    try {
+      const g = song("get-back");
+      if (g && /^\{Intro\}\n\| D \. \. \. \| D \. \. \. \|\n\{Estrofa\}/.test(g.chart || "")) {
+        g.chart = "";
+        g.key = "A";
+        g.ver = "Tono de vuestro PDF: A.";
+      }
+      [["sunshine-of-your-love", "D"], ["are-you-gonna-be-my-girl", "A"], ["another-brick", "Dm"]].forEach(([id, k]) => {
+        const s = song(id);
+        if (s && !s.chart && /^Tono de vuestro PDF/.test(s.ver || "")) {
+          s.key = k;
+          s.ver = "Tono de vuestro PDF: " + k + ".";
+        }
+      });
+    } catch (e) {
+      console.error("mapas 17/12", e);
+    }
+  }
   try {
-    S.setlist.forEach((id) => {
+    S.songs.forEach((sg) => {
       var _a2;
-      const sg = song(id);
+      const id = sg.id;
       if (!sg) return;
       if (sg.chart && sg.chart !== sg.chartAutoTxt) return;
       const m = fxMap2(id);
@@ -2396,7 +2782,7 @@ var _a, _b;
       }).join("\n") + "\n# Cifrado generado a partir del mapa musical: un acorde por comp\xE1s orientativo; compases y repeticiones por confirmar.";
       sg.chart = txt;
       sg.chartAutoTxt = txt;
-      if (!sg.key && m.key) sg.key = m.key;
+      if (m.key) sg.key = m.key;
     });
   } catch (e) {
     console.error("cifrado auto", e);
@@ -2869,7 +3255,7 @@ var _a, _b;
     return p && !p.nc ? '<span class="cx-ch">'.concat(w, "</span>") : w;
   }).join("");
   const cxAssets = () => window.claude && typeof window.claude.use === "function" ? window.claude.use("assets").catch(() => null) : Promise.resolve(null);
-  const cxBlobUrl = (u) => typeof u === "string" && (/^https:\/\//.test(u) || /^\/_blob\/[A-Za-z0-9_-]+$/.test(u)) ? u : "";
+  const cxBlobUrl = (u) => typeof u === "string" && (/^https:\/\//.test(u) || /^\/_blob\/[A-Za-z0-9_-]+$/.test(u) || u.startsWith(location.origin + "/_blob/")) ? u : "";
   const cxIcon = (t) => /^image\//.test(t) ? "\u{1F5BC}\uFE0F" : /pdf/.test(t) ? "\u{1F4C4}" : /^video\//.test(t) ? "\u{1F3AC}" : /^audio\//.test(t) ? "\u{1F3A7}" : "\u{1F4CE}";
   async function cxUp(file) {
     const a = await cxAssets();
@@ -3063,24 +3449,227 @@ var _a, _b;
     });
     if (typeof SX !== "undefined" && SX.db) app.querySelectorAll(".sx-local").forEach((p) => p.remove());
   };
-  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {}, gdn: {} }, q: Promise.resolve(), t: null, note: "" };
-  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [], gdn: () => S.garden = S.garden || [] };
-  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v, gdn: (v) => S.garden = v };
-  const sxClean = (o) => JSON.parse(JSON.stringify(o));
+  const RX_API = (() => {
+    const h = location.hostname;
+    if (/(^|\.)workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(h)) return "";
+    if (/github\.io$/.test(h)) return "https://the-jungle-primates.jaimemdg.workers.dev";
+    return null;
+  })();
+  const RX = { seq: 0, cols: {}, subs: {}, q: [], ok: false, down: false, pulling: false, flushing: false, t: null, ft: null, single: false };
+  try {
+    RX.q = (JSON.parse(localStorage.getItem("primates.sxq")) || []).filter((o) => o && o.c && o.id);
+  } catch (e) {
+    RX.q = [];
+  }
+  const rxSaveQ = () => {
+    try {
+      localStorage.setItem("primates.sxq", JSON.stringify(RX.q.map((o) => ({ c: o.c, id: o.id, b: o.b, d: o.d }))));
+    } catch (e) {
+    }
+  };
+  const rxWho = () => {
+    try {
+      return S.prefs && S.prefs.me || "";
+    } catch (e) {
+      return "";
+    }
+  };
+  async function rxFetch(path, opt) {
+    let r;
+    opt = opt || {};
+    try {
+      r = await fetch(RX_API + path, __spreadProps(__spreadValues({ cache: "no-store" }, opt), { headers: __spreadValues({ "x-who": rxWho() }, opt.headers || {}) }));
+    } catch (e) {
+      const x = new Error("sin conexi\xF3n");
+      x.code = "unavailable";
+      throw x;
+    }
+    if (!r.ok) {
+      const x = new Error("HTTP " + r.status);
+      x.status = r.status;
+      x.code = r.status >= 500 || r.status === 429 ? "unavailable" : r.status === 413 ? "too_large" : "invalid_argument";
+      throw x;
+    }
+    return r.json();
+  }
+  async function rxPull() {
+    if (RX.pulling) return;
+    RX.pulling = true;
+    try {
+      const r = await rxFetch("/api/changes?since=" + (RX.ok ? RX.seq : 0));
+      const touched = /* @__PURE__ */ new Set();
+      if (r.full) {
+        const fresh = {};
+        for (const d of r.docs) (fresh[d.c] = fresh[d.c] || /* @__PURE__ */ new Map()).set(d.id, d.b);
+        Object.keys(RX.cols).concat(Object.keys(fresh)).forEach((c) => touched.add(c));
+        RX.cols = fresh;
+      } else for (const d of r.docs) {
+        const m = RX.cols[d.c] = RX.cols[d.c] || /* @__PURE__ */ new Map();
+        if (d.d) m.delete(d.id);
+        else m.set(d.id, d.b);
+        touched.add(d.c);
+      }
+      RX.seq = r.seq;
+      const first = !RX.ok;
+      RX.ok = true;
+      rxNet2(true);
+      for (const c of Object.keys(RX.subs)) if (first || touched.has(c)) rxEmit2(c);
+    } catch (e) {
+      rxNet2(false);
+      if (!RX.ok) for (const c of Object.keys(RX.subs)) RX.subs[c].forEach((s) => s.err && s.err({ code: "unavailable" }));
+    } finally {
+      RX.pulling = false;
+    }
+  }
+  async function rxFlush() {
+    if (RX.flushing) return;
+    const todo = RX.q.filter((o) => !o._f);
+    if (!todo.length) return;
+    RX.flushing = true;
+    const batch = [];
+    let size = 0;
+    for (const o of todo) {
+      const s = o.d ? 50 : JSON.stringify(o.b).length + 50;
+      if (batch.length && (size + s > 3e6 || batch.length >= 200 || RX.single)) break;
+      batch.push(o);
+      size += s;
+    }
+    batch.forEach((o) => o._f = 1);
+    let again = false;
+    try {
+      await rxFetch("/api/write", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ops: batch.map((o) => o.d ? { c: o.c, id: o.id, d: 1 } : { c: o.c, id: o.id, b: o.b }) }) });
+      RX.q = RX.q.filter((o) => !batch.includes(o));
+      rxSaveQ();
+      rxNet2(true);
+      RX.single = false;
+      again = true;
+      for (const o of batch) {
+        const m = RX.cols[o.c] = RX.cols[o.c] || /* @__PURE__ */ new Map();
+        if (o.d) m.delete(o.id);
+        else m.set(o.id, o.b);
+      }
+    } catch (e) {
+      batch.forEach((o) => delete o._f);
+      if (e.code === "unavailable") {
+        rxNet2(false);
+        clearTimeout(RX.ft);
+        RX.ft = setTimeout(rxFlush, 5e3 + Math.random() * 5e3);
+      } else if (batch.length > 1) {
+        RX.single = true;
+        again = true;
+      } else {
+        RX.q = RX.q.filter((o) => !batch.includes(o));
+        rxSaveQ();
+        again = true;
+        toast2(e.code === "too_large" ? "Un cambio es demasiado grande para compartirlo" : "No se pudo guardar un cambio en la web de la banda");
+      }
+    } finally {
+      RX.flushing = false;
+    }
+    if (again && RX.q.some((o) => !o._f)) rxFlush();
+  }
+  const RXDB = { collection: (c) => ({
+    onSnapshot(cb, err) {
+      (RX.subs[c] = RX.subs[c] || []).push({ cb, err });
+      if (RX.ok) setTimeout(() => rxEmit2(c), 0);
+      return () => {
+        RX.subs[c] = (RX.subs[c] || []).filter((s) => s.cb !== cb);
+      };
+    },
+    doc: (id) => ({
+      set: async (b) => {
+        rxEnq2({ c, id, b: JSON.parse(JSON.stringify(b)) });
+      },
+      delete: async () => {
+        rxEnq2({ c, id, d: 1 });
+      },
+      get: async () => {
+        const p = RX.q.filter((o) => o.c === c && o.id === id).pop();
+        if (p) return { exists: !p.d, data: () => p.b };
+        const r = await rxFetch("/api/doc?c=" + encodeURIComponent(c) + "&id=" + encodeURIComponent(id));
+        return { exists: !!r.exists, data: () => r.b };
+      }
+    })
+  }) };
+  const RXAS = { upload: async (file) => {
+    try {
+      return await rxFetch("/api/blob", { method: "POST", headers: { "content-type": file.type || "application/octet-stream", "x-name": encodeURIComponent(file.name || "archivo") }, body: file });
+    } catch (e) {
+      if (e.code === "too_large") throw { code: "unsupported_type", message: "Archivo demasiado grande para compartir (m\xE1ximo 31 MB)" };
+      throw e;
+    }
+  } };
+  if (RX_API !== null && !(window.claude && typeof window.claude.use === "function")) {
+    window.claude = { use: async (k) => k === "db" ? RXDB : k === "assets" ? RXAS : null, band: true };
+    rxPull().then(() => {
+      if (RX.q.length) rxFlush();
+    }).finally(rxLoop2);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        rxPull();
+        rxLoop2();
+      }
+    });
+    window.addEventListener("online", () => {
+      rxPull();
+      rxFlush();
+    });
+    window.addEventListener("pagehide", rxSaveQ);
+  }
+  const SX_DEF = {
+    comp: ["comp", "list"],
+    lab: ["lab", "list"],
+    ens: ["ensayos", "list"],
+    gdn: ["garden", "list"],
+    fot: ["fotos", "list"],
+    songs: ["songs", "list"],
+    studio: ["studio", "map"],
+    local: ["local", "map"],
+    lcapo: ["localCapo", "map"],
+    maps: ["maps", "map"],
+    spot: ["spotify", "map"],
+    chfy: ["chordify", "map"],
+    aula: ["aula", "map"],
+    notes: ["notes", "map"],
+    one: [null, "one"]
+  };
+  const SX_ONE = ["setlist"];
+  const SX_ID = /^[A-Za-z0-9_.:-]{1,160}$/;
+  const SX = { db: null, state: "local", ro: false, ready: {}, last: {}, base: {}, q: Promise.resolve(), t: null, bt: null };
+  try {
+    SX.base = JSON.parse(localStorage.getItem("primates.sxh")) || {};
+  } catch (e) {
+    SX.base = {};
+  }
+  const sxClean = (o) => o === void 0 ? void 0 : JSON.parse(JSON.stringify(o));
+  const sxH = (s) => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36) + "." + s.length.toString(36);
+  };
   const SX_P = /* @__PURE__ */ new Map();
   const sxBusy = () => {
     var _a2;
     const a = document.activeElement;
-    return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox";
+    return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox" || [...document.querySelectorAll("#app audio,#app video")].some((m) => !m.paused);
   };
-  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"], gdn: ["garden"] };
-  let sxPend = /* @__PURE__ */ new Set();
+  const sxView = () => (location.hash || "#historia").slice(1).split("-")[0];
+  let sxPend = false;
   document.addEventListener("focusout", () => setTimeout(() => {
-    if (sxPend.size && !sxBusy()) {
-      sxPend.clear();
+    if (sxPend && !sxBusy()) {
+      sxPend = false;
       rerender();
     }
   }, 300));
+  document.addEventListener("pause", () => setTimeout(() => {
+    if (sxPend && !sxBusy()) {
+      sxPend = false;
+      rerender();
+    }
+  }, 300), true);
   async function sxInit() {
     if (!window.claude || typeof window.claude.use !== "function") {
       SX.state = "local";
@@ -3107,14 +3696,14 @@ var _a, _b;
         sxBadge2();
       }
     }, 1e4);
-    for (const c of Object.keys(SX_COLS)) {
+    for (const c of Object.keys(SX_DEF)) {
       db2.collection(c).onSnapshot(
         (s) => {
-          if (s.metadata.fromCache && !SX.ready[c]) return;
+          if (s.metadata && s.metadata.fromCache && !SX.ready[c]) return;
           sxApply2(c, s);
-          if (Object.keys(SX_COLS).every((k) => SX.ready[k])) {
+          if (Object.keys(SX_DEF).every((k) => SX.ready[k])) {
             clearTimeout(tm);
-            if (!SX.ro) SX.state = "on";
+            if (SX.state === "wait" || SX.state === "slow") SX.state = SX.ro ? "ro" : "on";
             sxBadge2();
           }
         },
@@ -3129,7 +3718,7 @@ var _a, _b;
       );
     }
   }
-  for (const v of ["composicion", "lab", "ensayos", "garden"]) {
+  for (const v of ["composicion", "lab", "ensayos", "garden", "fotos", "setlist", "estudio"]) {
     const _b2 = B[v];
     B[v] = (id) => {
       _b2 && _b2(id);
@@ -3139,6 +3728,54 @@ var _a, _b;
     };
   }
   sxInit();
+  let sxMig = false;
+  async function sxMigrateFiles() {
+    if (sxMig || !SX.db || SX.ro || !SX.ready.comp || typeof cxUp !== "function") return;
+    sxMig = true;
+    let n = 0;
+    for (const c of S.comp || []) {
+      if (!c || !c.id) continue;
+      try {
+        if (c.audio && !c.audioUrl && !c.audioN) {
+          const b = await cxGetL(c.id);
+          if (b) {
+            const up = await cxUp(new File([b], "nota-de-voz." + (/mp4|aac/.test(b.type) ? "m4a" : /ogg/.test(b.type) ? "ogg" : "webm"), { type: b.type || "audio/mp4" }));
+            if (up) {
+              c.audioUrl = up.url;
+              n++;
+            }
+          }
+        }
+      } catch (e) {
+      }
+      for (let i = 0; i < (c.files || []).length; i++) {
+        const f = c.files[i];
+        if (!f || !f.local) continue;
+        try {
+          const b = await cxGetL(f.local);
+          if (!b) continue;
+          const up = await cxUp(new File([b], f.name || "archivo", { type: f.type || b.type || "" }));
+          if (up) {
+            c.files[i] = up;
+            n++;
+          }
+        } catch (e) {
+        }
+      }
+    }
+    if (n) {
+      save();
+      toast2(n + " archivo" + (n > 1 ? "s" : "") + " de Composici\xF3n compartido" + (n > 1 ? "s" : "") + " con la banda");
+    }
+  }
+  setInterval(() => {
+    if (!sxMig && SX.state === "on") sxMigrateFiles();
+  }, 5e3);
+  window.__band = { get S() {
+    return S;
+  }, set S(v) {
+    S = v;
+  }, save: () => save(), rerender: () => rerender(), sx: SX, rx: typeof RX !== "undefined" ? RX : null };
   const VH_INK = ["voz", "guitarra", "bajo", "teclas", "bateria", "logo-arco", "rostro"];
   const VH = { setlist: ["voz", "#ff9f0a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], estudio: ["teclas", "#5e5ce6"], aula: ["bajo", "#30d158"], ensayos: ["bateria", "#ff375f"], composicion: ["psicodelico", "#bf5af2"], lab: ["primatillos-color", "#64d2ff"], datos: ["logo-circulo", "#8e8e93"] };
   let vxIO = null;
