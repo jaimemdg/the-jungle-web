@@ -3596,7 +3596,7 @@ var _a, _b;
     }
   ];
   const conList = () => {
-    if (!Array.isArray(S.conciertos)) {
+    if (!Array.isArray(S.conciertos) || !S.conciertos.length) {
       S.conciertos = KX_SEED();
       save();
     }
