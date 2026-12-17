@@ -1241,6 +1241,32 @@ var _a, _b;
       save();
       rerender();
     };
+  }, gxCard2 = function(g) {
+    const T = GX_T[g.type] || GX_T.enlace, link = gxSafe(g.link || ""), yt = link && gxYT(link), sg = g.song && song(g.song);
+    return '<article class="card gx-card" style="--c:'.concat(T[2], '" id="gx-').concat(esc(g.id), '">\n<div class="row" style="justify-content:space-between;gap:6px"><span class="gx-type">').concat(T[1], " ").concat(T[0], '</span><span class="small mut">').concat(esc(gxDate(g.date)), "</span></div>\n<h3>").concat(esc(g.title), "</h3>\n").concat(g.text ? '<p class="gx-text">'.concat(esc(g.text).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(yt ? '<button class="gx-yt" type="button" data-gxyt="'.concat(esc(yt), '" aria-label="Ver el v\xEDdeo: ').concat(esc(g.title), '"><img src="https://i.ytimg.com/vi/').concat(esc(yt), '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span>\u25B6</span></button>') : "", '\n<div class="row" style="gap:6px;margin-top:auto">').concat(sg ? '<a class="btn" href="#chords-'.concat(esc(sg.id), '">Ver acordes</a>') : "").concat(link ? '<a class="btn" href="'.concat(esc(link), '" target="_blank" rel="noopener noreferrer">').concat(yt ? "Abrir en YouTube" : "Abrir enlace", " \u2197</a>") : "").concat(g.seed ? "" : '<button class="btn" data-gxe="'.concat(esc(g.id), '">Editar</button><button class="btn" data-gxw="').concat(esc(g.id), '" title="Para que Jimmy lo deje fijo en la web">Enviar a Jimmy</button>'), "</div>\n</article>");
+  }, gxDialog2 = function(g) {
+    const d = $("#dlg"), isNew = !g;
+    g = g || { type: "ahora", title: "", date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), text: "", link: "", song: "" };
+    d.innerHTML = '<form method="dialog" id="gxf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Plantar algo nuevo" : "Editar", '</h3>\n<div class="row"><label class="f">Tipo <select name="type">').concat(Object.entries(GX_T).map(([k, [l, i]]) => '<option value="'.concat(k, '" ').concat(g.type === k ? "selected" : "", ">").concat(i, " ").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Fecha<input type="date" name="date" value="').concat(esc(g.date || ""), '"></label></div>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(g.title), '" placeholder="Ej.: Bohemian Rhapsody al piano"></label>\n<label class="f">Cu\xE9ntalo<textarea name="text" rows="3" style="font-family:inherit;font-size:16px" placeholder="Qu\xE9 es, d\xF3nde fue, c\xF3mo va\u2026">').concat(esc(g.text || ""), '</textarea></label>\n<label class="f">Enlace (YouTube, Instagram, Drive, BandLab\u2026)<input type="url" name="link" value="').concat(esc(g.link || ""), '" placeholder="https://\u2026"></label>\n<label class="f">Tema del repertorio (opcional) <select name="song"><option value="">\u2014</option>').concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(g.song === s.id ? "selected" : "", ">").concat(esc(s.title), "</option>")).join(""), '</select></label>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.showModal();
+    d.querySelector("#gxf").onsubmit = (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (v === "cancel") return;
+      S.garden = S.garden || [];
+      if (v === "del") {
+        S.garden = S.garden.filter((x) => x.id !== g.id);
+        save();
+        rerender();
+        return;
+      }
+      const fd = new FormData(e.target), o = Object.fromEntries(["type", "date", "title", "text", "link", "song"].map((k) => [k, String(fd.get(k) || "").trim()]));
+      if (o.link && !gxSafe(o.link)) o.link = "";
+      if (isNew) S.garden.push(__spreadValues({ id: "g" + Date.now(), at: Date.now() }, o));
+      else Object.assign(S.garden.find((x) => x.id === g.id) || {}, o);
+      S.view.gx = "";
+      save();
+      rerender();
+    };
   }, sxDirty2 = function() {
     try {
       if (!SX.db || SX.ro) return;
@@ -1386,7 +1412,7 @@ var _a, _b;
       vxReveal2();
     });
   };
-  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  var avatar = avatar2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, sxDirty = sxDirty2, sxPush = sxPush2, sxQ = sxQ2, sxApply = sxApply2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2958,9 +2984,88 @@ var _a, _b;
       else a.replaceWith(Object.assign(document.createElement("p"), { className: "small mut", textContent: "El audio est\xE1 solo en el dispositivo de quien lo subi\xF3." }));
     }));
   };
-  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {} }, q: Promise.resolve(), t: null, note: "" };
-  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [] };
-  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v };
+  const GX_T = {
+    ahora: ["Tocando ahora", "\u{1F3B9}", "#30a46c"],
+    comp: ["Composiciones", "\u{1F3BC}", "#bf5af2"],
+    idea: ["Ideas", "\u{1F4A1}", "#d4a017"],
+    video: ["V\xEDdeos", "\u{1F3AC}", "#ff375f"],
+    concierto: ["Conciertos", "\u{1F3A4}", "#0a84ff"],
+    enlace: ["Enlaces", "\u{1F517}", "#8e8e93"]
+  };
+  const GX_SEED = [
+    { id: "g-highway-star", type: "ahora", title: "Highway Star \xB7 Deep Purple", date: "2026-05-01", song: "highway-star", text: "Uno de los dos temas que eligi\xF3 Carlitos para el setlist nuevo de mayo de 2026." },
+    { id: "g-the-chain", type: "ahora", title: "The Chain \xB7 Fleetwood Mac", date: "2026-05-01", song: "the-chain", text: "El otro tema que eligi\xF3 Carlitos para el setlist nuevo." },
+    { id: "g-aniversario", type: "concierto", title: "10\xBA aniversario \xB7 presentaci\xF3n como nuevo primate", date: "2026-04-19", text: "Sonic Boom, Madrid. Coge las baquetas en Rock and Roll y despu\xE9s pasa al piano: While My Guitar Gently Weeps, Come Together, Don\u2019t Look Back in Anger, Proud Mary y Sympathy for the Devil. Cuerdas y coros en La Matar\xE9 y Another Brick in the Wall." },
+    { id: "g-debut", type: "concierto", title: "Debut con The Primates \xB7 concierto de verano", date: "2024-07-13", text: "La primera vez que toca con sus t\xEDos, para toda la familia. Sin apenas ensayo y con la amenaza de los vecinos, pero \xE9l estaba en su salsa." },
+    { id: "g-garageband", type: "idea", title: "Montar la maqueta de la banda en GarageBand", date: "2024-06-26", text: "La idea de Pablo: cuando queramos grabar la maqueta, que nos la monte Carlitos." },
+    { id: "g-obsesion", type: "video", title: "La canci\xF3n que se empe\xF1\xF3 en aprender", date: "2021-02-27", link: "https://www.youtube.com/watch?v=cf8Jnk1w1dk", text: "Febrero de 2021: estaba obsesionado con aprenderla y la iba sacando poco a poco." }
+  ];
+  const gxSafe = (u) => {
+    try {
+      const x = new URL(u);
+      return /^https?:$/.test(x.protocol) ? x.href : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const gxYT = (u) => {
+    try {
+      const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./, "");
+      let id = "";
+      if (h === "youtu.be") id = x.pathname.slice(1);
+      else if (/youtube\.com$/.test(h)) id = x.searchParams.get("v") || (x.pathname.match(/^\/(shorts|embed|live)\/([^/?]+)/) || [])[2] || "";
+      return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const gxDate = (d) => {
+    if (!d) return "";
+    try {
+      return (/* @__PURE__ */ new Date(d + (d.length === 10 ? "T12:00" : ""))).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {
+      return d;
+    }
+  };
+  const gxAll = () => GX_SEED.map((x) => __spreadProps(__spreadValues({}, x), { seed: 1 })).concat((S.garden || []).filter((x) => x && x.id));
+  V.garden = () => {
+    const f = S.view.gx || "";
+    const all = gxAll().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const L = f ? all.filter((g) => g.type === f) : all;
+    const cnt = (t) => all.filter((g) => g.type === t).length;
+    const ahora = all.filter((g) => g.type === "ahora");
+    return '<section class="gx-hero"><div class="wrap gx-hero-in">\n<img class="gx-logo" src="img/merch/carlos.webp" alt="Logo de Carlitos: primate con gafas de sol y baquetas cruzadas" width="760" height="760" decoding="async" fetchpriority="high">\n<div><p class="gx-kicker">El rinc\xF3n de Carlitos</p><h2 class="gx-title">Charlie\u2019s Garden</h2>\n<p class="lead" style="margin:6px 0 0">Aqu\xED crece lo suyo: ideas, v\xEDdeos, conciertos, composiciones y los temas nuevos que est\xE1 tocando. Piano, teclados y bater\xEDa.</p>\n<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" id="gxAdd">\uFF0B Plantar algo nuevo</button>'.concat(mnm("carlitos"), '</div></div></div></section>\n<section class="band"><div class="wrap">\n').concat(ahora.length ? '<div class="card gx-now"><b>\u{1F3B9} Ahora mismo est\xE1 tocando</b><div class="gx-now-l">'.concat(ahora.map((g) => g.song && song(g.song) ? '<a href="#chords-'.concat(esc(g.song), '">').concat(esc(g.title), "</a>") : "<span>".concat(esc(g.title), "</span>")).join(""), "</div></div>") : "", '\n<div class="gx-chips" role="group" aria-label="Filtrar por tipo"><button class="gx-chip ').concat(f ? "" : "on", '" data-gxf="" aria-pressed="').concat(!f, '">Todo <em>').concat(all.length, "</em></button>").concat(Object.entries(GX_T).map(([k, [l, i]]) => '<button class="gx-chip '.concat(f === k ? "on" : "", '" data-gxf="').concat(k, '" aria-pressed="').concat(f === k, '">').concat(i, " ").concat(l, " <em>").concat(cnt(k), "</em></button>")).join(""), '</div>\n<div class="gx-grid">').concat(L.length ? L.map(gxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F331}</p><b>A\xFAn no hay nada plantado aqu\xED.</b><p class="small mut">Pulsa \xABPlantar algo nuevo\xBB y cuelga un enlace, una idea o un tema.</p></div>', '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo se usa este jard\xEDn</summary>\n<p class="small">Cualquiera puede plantar algo: un enlace a un v\xEDdeo (YouTube se ve aqu\xED mismo), un concierto con su fecha, una composici\xF3n o un tema que est\xE9 aprendiendo. Si va con acordes, se enlaza a su ficha. Para notas de voz y maquetas est\xE1 la pesta\xF1a <a href="#composicion">Composici\xF3n</a>.</p>\n<p class="small sx-local">En esta web lo que plantas se guarda en tu navegador. Pulsa \xABEnviar a Jimmy\xBB en la tarjeta y lo deja fijo para toda la banda.</p></details>\n</div></section>');
+  };
+  B.garden = () => {
+    S.garden = S.garden || [];
+    $("#gxAdd").onclick = () => gxDialog2();
+    app.querySelectorAll("[data-gxf]").forEach((b) => b.onclick = () => {
+      S.view.gx = b.dataset.gxf;
+      save();
+      rerender();
+    });
+    app.querySelectorAll("[data-gxe]").forEach((b) => b.onclick = () => gxDialog2(S.garden.find((x) => x.id === b.dataset.gxe)));
+    app.querySelectorAll("[data-gxw]").forEach((b) => b.onclick = () => {
+      const g = S.garden.find((x) => x.id === b.dataset.gxw);
+      if (!g) return;
+      const T = GX_T[g.type] || GX_T.enlace;
+      const t = "\u{1F331} Para Charlie's Garden\n".concat(T[1], " ").concat(T[0], ": ").concat(g.title).concat(g.date ? " (" + gxDate(g.date) + ")" : "").concat(g.text ? "\n" + g.text : "").concat(g.link ? "\n" + g.link : "");
+      open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+    });
+    app.querySelectorAll("[data-gxyt]").forEach((b) => b.onclick = () => {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.gxyt + "?autoplay=1&rel=0";
+      f.title = "V\xEDdeo de YouTube";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.className = "gx-yt-f";
+      b.replaceWith(f);
+    });
+    if (typeof SX !== "undefined" && SX.db) app.querySelectorAll(".sx-local").forEach((p) => p.remove());
+  };
+  const SX = { db: null, state: "local", ro: false, ready: {}, last: { comp: {}, lab: {}, ens: {}, gdn: {} }, q: Promise.resolve(), t: null, note: "" };
+  const SX_COLS = { comp: () => S.comp = S.comp || [], lab: () => S.lab, ens: () => S.ensayos = S.ensayos || [], gdn: () => S.garden = S.garden || [] };
+  const SX_SET = { comp: (v) => S.comp = v, lab: (v) => S.lab = v, ens: (v) => S.ensayos = v, gdn: (v) => S.garden = v };
   const sxClean = (o) => JSON.parse(JSON.stringify(o));
   const SX_P = /* @__PURE__ */ new Map();
   const sxBusy = () => {
@@ -2968,7 +3073,7 @@ var _a, _b;
     const a = document.activeElement;
     return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox";
   };
-  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"] };
+  const SX_VIEW = { comp: ["composicion", "lab"], lab: ["lab", "composicion"], ens: ["ensayos"], gdn: ["garden"] };
   let sxPend = /* @__PURE__ */ new Set();
   document.addEventListener("focusout", () => setTimeout(() => {
     if (sxPend.size && !sxBusy()) {
@@ -3024,11 +3129,11 @@ var _a, _b;
       );
     }
   }
-  for (const v of ["composicion", "lab", "ensayos"]) {
+  for (const v of ["composicion", "lab", "ensayos", "garden"]) {
     const _b2 = B[v];
     B[v] = (id) => {
       _b2 && _b2(id);
-      const w = app.querySelector(".wrap");
+      const w = app.querySelector("section.band .wrap") || app.querySelector(".wrap");
       if (w && !w.querySelector(".sx-st")) w.insertAdjacentHTML("afterbegin", '<p class="sx-st small" aria-live="polite"></p>');
       sxBadge2();
     };
