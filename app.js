@@ -1381,6 +1381,16 @@ var _a, _b;
       for (const [id, v] of Object.entries(S[k] || {})) if (v !== void 0 && SX_ID.test(id)) m.set(id, { v });
     } else for (const id of SX_ONE) if (S[id] !== void 0) m.set(id, { v: S[id] });
     return m;
+  }, sxSeedIds2 = function(c) {
+    const [k] = SX_DEF[c];
+    if (!k) return null;
+    let v;
+    try {
+      v = k === "ensayos" ? typeof ENS_SEED === "function" ? ENS_SEED() : [] : k === "conciertos" ? typeof KX_SEED === "function" ? KX_SEED() : [] : blank()[k];
+    } catch (e) {
+      return null;
+    }
+    return new Set(Array.isArray(v) ? v.map((x) => x && x.id) : Object.keys(v || {}));
   }, sxSet2 = function(c, m) {
     const [k, sh] = SX_DEF[c];
     if (sh === "list") {
@@ -1460,7 +1470,10 @@ var _a, _b;
   }, sxRefresh2 = function(c) {
     const v = sxView();
     if (v === "aula" && (c !== "aula" || typeof MET !== "undefined" && MET.on || typeof TUN !== "undefined" && TUN.on)) return;
-    if (v === "datos") return;
+    if (v === "datos") {
+      const t = $("#js");
+      if (!t || t.value !== t.defaultValue) return;
+    }
     if (sxBusy()) sxPend = true;
     else rerender();
   }, sxApply2 = function(c, snap) {
@@ -1480,9 +1493,11 @@ var _a, _b;
         const lj = JSON.stringify(l);
         M.set(id, lj !== rj && bh && bh === sxH(rj) && sxH(lj) !== bh ? sxClean(l) : r);
       }
+      const seeds = !base && R.size ? sxSeedIds2(c) : null;
       for (const [id, l] of L) if (!R.has(id)) {
         const bh = base && base[id];
         if (bh && bh === sxH(JSON.stringify(l))) continue;
+        if (seeds && seeds.has(id)) continue;
         M.set(id, sxClean(l));
       }
       if (c === "ens" && !M.size && typeof ENS_SEED === "function") ENS_SEED().forEach((x) => M.set(x.id, x));
@@ -1578,7 +1593,7 @@ var _a, _b;
       vxReveal2();
     });
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2;
   const MEMBERS = [
     {
       id: "papa",
@@ -1735,7 +1750,13 @@ var _a, _b;
   } catch (e) {
     S = null;
   }
-  if (!S || !S.songs) S = blank();
+  if (!S || !S.songs) {
+    S = blank();
+    try {
+      localStorage.removeItem("primates.sxh");
+    } catch (e) {
+    }
+  }
   S = Object.assign(blank(), S);
   if (!((_a = S.prefs) == null ? void 0 : _a.lab2)) {
     S.lab = JSON.parse(JSON.stringify(LAB_SEED));
@@ -1935,7 +1956,7 @@ var _a, _b;
     const it = S.lab.filter((l) => l.status === stt);
     return '<div class="col"><h3 style="margin:2px 4px">'.concat(stt, ' <span class="mut small">').concat(it.length, "</span></h3>\n").concat(it.map((l) => '<div class="idea"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>'.concat(esc(l.title), '</b><span class="pill">').concat(esc(l.type), "</span></div>\n").concat(l.songs ? '<div class="small" style="margin-top:6px">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "").concat(l.notes ? '<div class="small mut" style="margin-top:4px">'.concat(esc(l.notes), "</div>") : "", '\n<div class="row" style="margin-top:10px;gap:6px"><button class="btn" data-le="').concat(esc(l.id), '" style="min-height:32px;font-size:13px">Editar</button>').concat(["Idea", "Probando", "Listo", "Descartado"].filter((x) => x !== stt).map((x) => '<button class="btn" data-lm="'.concat(esc(l.id), '" data-to="').concat(x, '" style="min-height:32px;font-size:13px">\u2192 ').concat(x, "</button>")).join("")).concat(stt === "Listo" ? '<button class="btn" data-lp="'.concat(esc(l.id), '" style="min-height:32px;font-size:13px">Al repertorio</button>') : "", "</div></div>")).join("") || '<p class="mut small" style="margin:4px">Nada por aqu\xED.</p>', "\n</div>");
   }).join(""), "</div></div></section>");
-  V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Lo que sub\xEDs se guarda para toda la banda y el servidor guarda un historial de cambios. Esta copia es un extra: guarda en texto todo lo que hay en este navegador, por si quer\xE9is tenerlo aparte.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst">Volver a los datos iniciales</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
+  V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Lo que sub\xEDs se guarda para toda la banda y el servidor guarda un historial de cambios. Esta copia es un extra: guarda en texto todo lo que hay en este navegador, por si quer\xE9is tenerlo aparte.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst" title="Solo en este navegador: vuelve a cargar lo que hay compartido con la banda">Reiniciar este navegador</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
   const rerender = () => {
     const y = scrollY;
     route2.last = null;
@@ -2376,8 +2397,9 @@ var _a, _b;
         if (!o.songs || !o.setlist) throw 0;
         delete o.schemaVersion;
         S = Object.assign(blank(), o);
+        if (typeof SX !== "undefined") SX.last = {};
         save();
-        msg("Importado.");
+        msg("Importado. Se ha sumado a lo de la banda sin borrar nada.");
       } catch (e) {
         msg("El texto no es una copia v\xE1lida.");
       }
@@ -2397,9 +2419,12 @@ var _a, _b;
         b.textContent = "\xBFSeguro? Pulsa otra vez";
         return;
       }
-      S = blank();
-      save();
-      rerender();
+      try {
+        localStorage.removeItem(KEY);
+        localStorage.removeItem("primates.sxh");
+      } catch (x) {
+      }
+      location.reload();
     };
   };
   window.__p = { textToChordPro, pdfToChordPro };
