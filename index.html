@@ -495,6 +495,60 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 .kx-c .kx-set{margin-top:14px}
 .kx-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:14px}
 .kx-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}
+/* ===== Estantería de vinilos (Setlist, vista «Vinilos») ===== */
+.vn{--s:min(64vw,300px,56vh);--p:calc(var(--s)*.42);margin:0 -22px 26px;position:relative}
+.vn-rail{list-style:none;margin:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:26px calc(50% - var(--p)/2) 40px;height:calc(var(--s) + 66px)}
+.vn-rail::-webkit-scrollbar{display:none}
+.vn-rail>li{flex:none;width:var(--p);height:var(--s);position:relative;scroll-snap-align:center}
+.vn-d{position:absolute;top:0;left:50%;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);padding:0;border:0;background:none;border-radius:4px;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+.vn-d:focus-visible{outline:none}
+.vn-d:focus-visible .vn-f{outline:3px solid var(--acc);outline-offset:3px}
+.vn-t{position:absolute;inset:0;display:block;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .45s var(--ease)}
+.vn-f{position:absolute;inset:0;display:block;overflow:hidden;border-radius:3px;background:var(--a);color:var(--b);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.25),0 9px 16px rgba(0,0,0,.22);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.vn-f svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vn-f::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 3px 0 5px -3px rgba(0,0,0,.45);background:linear-gradient(105deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%,rgba(0,0,0,.12))}
+.vn-cov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.vn-cov.in{opacity:1}
+.vn-top,.vn-tt{position:absolute;left:7%;right:7%;display:block;letter-spacing:-.02em}
+.vn-top{top:6%;display:flex;justify-content:space-between;font-size:max(10px,calc(var(--s)*.042));font-weight:700;letter-spacing:.02em}
+.vn-tt{bottom:6.5%;font-weight:800;line-height:1.02;overflow-wrap:break-word}
+.vn-tt small{display:block;font-size:max(11px,calc(var(--s)*.05));font-weight:500;line-height:1.2;letter-spacing:-.01em;margin-top:.45em}
+.vn-sp{position:absolute;top:0;bottom:0;left:0;width:9px;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),var(--a)}
+.vn-disc{position:absolute;inset:2.5%;display:block;border-radius:50%;transform:translateZ(-5px);transition:transform .5s var(--ease);background:
+ radial-gradient(circle,#0b0b0c 0 1.6%,var(--c) 2% 17%,#0b0b0c 17.6% 19%,transparent 19.4%),
+ conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.2) 13%,transparent 19% 58%,rgba(255,255,255,.16) 63%,transparent 69%),
+ repeating-radial-gradient(circle,#161617 0 1.5px,#232325 2px 3px)}
+.vn-d.open .vn-t{transform:translateX(-20%) rotateY(24deg)}
+.vn-d.open .vn-disc{transform:translateZ(-5px) translateX(50%) rotate(80deg)}
+.vn.has-open .vn-rail>li:not(.cur) .vn-f::after{background:color-mix(in srgb,var(--bg) 64%,transparent)}
+.vn-info{text-align:center;padding:0 22px}
+.vn-info h3{font-size:clamp(21px,5.6vw,27px);margin:0 0 2px}
+.vn-more{display:grid;gap:14px;justify-items:center;padding-top:14px;animation:vnIn .35s var(--ease) both}
+.vn-more .row,.vn-nav{justify-content:center}
+.vn-more .ax-sp,.vn-more .fx-sp,.vn-play{width:min(100%,460px)}
+.vn-play iframe{display:block;width:100%;height:152px;border:0;border-radius:14px}
+.vn-more .btn{min-height:44px}
+.vn-nav{display:flex;align-items:center;gap:10px;margin-top:16px;padding:0 22px}
+.vn-nav .btn{width:44px;height:44px;padding:0;font-size:20px;flex:none}
+.vn-nav input{flex:0 1 300px;accent-color:var(--ink);height:44px}
+.vn-seg .btn{min-height:44px}
+@keyframes vnIn{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:600px){.vn{margin-left:-16px;margin-right:-16px}}
+@media(min-width:601px){.vn-rail{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+.vn-box{display:flex;justify-content:center;margin:0 0 4px}
+.vn-box .btn{min-height:44px;padding:4px 13px}
+.vn-box .mut{font-size:13px;font-weight:500}
+.vn.swap .vn-rail{animation:vnIn .3s var(--ease) both}
+.vn-mini{--s:92px;float:left;position:relative;width:var(--s);height:var(--s);margin:2px 16px 12px 0;border-radius:3px}
+.vn-mini .vn-sp,.vn-mini .vn-top,.vn-mini .vn-tt{display:none}
+.vn-mini~.meta{clear:left}
+.vn-morph .vn-rail>li.cur .vn-f,.vn-morph .vn-mini .vn-f{view-transition-name:vnfunda}
+::view-transition-group(vnfunda){animation-duration:.45s;animation-timing-function:cubic-bezier(.22,1,.36,1);z-index:2}
+.vn-th{position:absolute;left:11px;top:8px;width:40px;height:40px;border-radius:4px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.vn-th img{display:block;width:100%;height:100%;object-fit:cover}
+.songlist a{position:relative;padding-left:62px;min-height:56px}
+.sl-jump{display:flex;margin-bottom:10px}
+.sl-jump .btn{flex:1 1 auto;min-height:44px;font-size:13px;padding:4px 8px}
 </style>
 <script>addEventListener("error", function(e) {
   if (window.__jungleOk) return;
@@ -534,7 +588,7 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <blockquote class="rv">Diez años después hemos conseguido no solo mantenerlo, sino incorporar a los enanos a nuestro plan. Y lo mejor de todo: tener una excusa para vernos muy a menudo.<cite>Jimmy, la noche del 19/04/2026</cite></blockquote>
 <p class="rv">El 19 de abril de 2026 la banda celebró su décimo aniversario en Sonic Boom, con Carlos presentado como nuevo miembro y los niños a los coros de Another Brick in the Wall. Al día siguiente ya había lista de temas nuevos: dos propuestas por cabeza, y en septiembre llegó por fin With a Little Help From My Friends en versión de Joe Cocker, la que Pablo llevaba nueve años pidiendo.</p>
 <h3 class="rv">Cronología</h3>
-<ol class="tl rv"><li><time>04/2015</time><div><b>El concierto sorpresa</b><span class="mut">Despedida de soltero de Jimmy en Sonic Boom: cae la venda, suena la banda de los amigos y empieza todo.</span></div></li><li><time>26/05/2015</time><div><b>Nace el grupo</b><span class="mut">Álex crea el chat con un plan sencillo: «tocar instrumentos con cervezas de por medio» y seguir con pizzas y gin-tonics.</span></div></li><li><time>13/06/2015</time><div><b>Primer ensayo en Sonic Boom</b><span class="mut">Pablo reserva sala en Sonic Boom, que acabará siendo la casa de la banda.</span></div></li><li><time>20/06/2015</time><div><b>Sgt. Primate’s Lonely Hearts Club Band</b><span class="mut">El grupo cambia de nombre y Pablo comparte «el repertorio del Sgt. Primates».</span></div></li><li><time>24/04/2016</time><div><b>El cumple-concierto</b><span class="mut">Los treinta de Jimmy, en Sonic Boom. Hey Joe, In-A-Gadda-Da-Vida de 17 minutos y la sensación de querer quedarse a vivir allí.</span></div></li><li><time>25/03/2017</time><div><b>Primer concierto al completo</b><span class="mut">Sonic Boom, con setlist votado y ensayo doble ese mismo día. «Comienza una nueva etapa».</span></div></li><li><time>29/03/2019</time><div><b>Sala Caravan</b><span class="mut">Tercer concierto y debut de Manu como vocalista, con su madre entre el público.</span></div></li><li><time>13/07/2024</time><div><b>Concierto de verano</b><span class="mut">Sin ensayar, con mal sonido y los vecinos al acecho, pero inolvidable: la primera vez de Carlitos con sus tíos.</span></div></li><li><time>19/04/2026</time><div><b>10º aniversario en Sonic Boom</b><span class="mut">C. de Albasanz 79, Madrid. Carlos presentado como nuevo miembro, los niños a los coros de Another Brick. «Hemos estado on fire».</span></div></li><li><time>02/05/2026</time><div><b>Setlist nuevo</b><span class="mut">Dos propuestas por cabeza: de Our House a Living Loving Maid.</span></div></li><li><time>18/12/2026</time><div><b>Próximo ensayo</b><span class="mut">20:00. Tres horas. Torreznos y copa después. Old Time Rock and Roll, With a Little Help From My Friends, Go Your Own Way, Roadhouse Blues.</span></div></li></ol>
+<ol class="tl rv"><li><time>04/2015</time><div><b>El concierto sorpresa</b><span class="mut">Despedida de soltero de Jimmy en Sonic Boom: cae la venda, suena la banda de los amigos y empieza todo.</span></div></li><li><time>26/05/2015</time><div><b>Nace el grupo</b><span class="mut">Álex crea el chat con un plan sencillo: «tocar instrumentos con cervezas de por medio» y seguir con pizzas y gin-tonics.</span></div></li><li><time>13/06/2015</time><div><b>Primer ensayo en Sonic Boom</b><span class="mut">Pablo reserva sala en Sonic Boom, que acabará siendo la casa de la banda.</span></div></li><li><time>20/06/2015</time><div><b>Sgt. Primate’s Lonely Hearts Club Band</b><span class="mut">El grupo cambia de nombre y Pablo comparte «el repertorio del Sgt. Primates».</span></div></li><li><time>24/04/2016</time><div><b>El cumple-concierto</b><span class="mut">Los treinta de Jimmy, en Sonic Boom. Hey Joe, In-A-Gadda-Da-Vida de 17 minutos y la sensación de querer quedarse a vivir allí.</span></div></li><li><time>25/03/2017</time><div><b>Primer concierto al completo</b><span class="mut">Sonic Boom, con setlist votado y ensayo doble ese mismo día. «Comienza una nueva etapa».</span></div></li><li><time>29/03/2019</time><div><b>Sala Caravan</b><span class="mut">Tercer concierto y debut de Manu como vocalista, con su madre entre el público.</span></div></li><li><time>13/07/2024</time><div><b>Concierto de verano</b><span class="mut">Sin ensayar, con mal sonido y los vecinos al acecho, pero inolvidable: la primera vez de Carlitos con sus tíos.</span></div></li><li><time>19/04/2026</time><div><b>10º aniversario en Sonic Boom</b><span class="mut">C. de Albasanz 79, Madrid. Carlos presentado como nuevo miembro, los niños a los coros de Another Brick. «Hemos estado on fire».</span></div></li><li><time>02/05/2026</time><div><b>Setlist nuevo</b><span class="mut">Dos propuestas por cabeza: de Our House a Living Loving Maid.</span></div></li></ol>
 <p class="small mut rv">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al día del mensaje; corregidme si no cuadran.</p>
 </div></section>
 <section class="band"><div class="wrap">
@@ -563,6 +617,6 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <div id="lb" role="dialog" aria-label="Foto ampliada"><img loading="lazy" decoding="async" alt=""></div>
 <dialog id="dlg"></dialog>
 
-<script src="app.js?v=d643d3885f"></script>
+<script src="app.js?v=bf8ac9f60b"></script>
 </body>
 </html>
