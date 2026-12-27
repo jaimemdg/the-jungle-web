@@ -1806,8 +1806,14 @@ var _a, _b;
         paint();
       }).observe(rail);
     }
+  }, ptData2 = function() {
+    const c = conLast(), L = c ? conSongs(c) : [];
+    return L.length ? { c, L } : { c: null, L: S.setlist.map(song).filter(Boolean) };
+  }, ptHero2 = function() {
+    const { c, L } = ptData2(), i = ptAt(L), k = L[i] ? ptCol(L[i]) : ptCol({ id: "" });
+    return '<section class="pt" id="pt" style="--pb:'.concat(k[0], ";--pa:").concat(k[1], '"><div class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="480" height="480"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1></div>\n<img class="pt-esc" id="ptEsc" src="img/banda-1000.webp" srcset="img/banda-1000.webp 1000w,img/banda-2000.webp 2000w" sizes="(max-width:1100px) 100vw,1100px" width="2000" height="1360" decoding="async" alt="Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy, Pablito y Carlitos, siete primates apoyados en una pared de ladrillo">\n').concat(L.length ? '<div class="wrap"><div class="pt-lin"><h2>'.concat(c ? "\xDAltimo concierto" : "Setlist actual", "</h2>").concat(c ? '<a href="#conciertos">'.concat(esc(kxLabel(c)), " \u203A</a>") : '<a href="#setlist">Ver setlist \u203A</a>', '</div></div>\n<div class="pt-cin" aria-hidden="true"><div class="pt-tir" id="ptTir">').concat(L.map((s, j) => '<span data-i="'.concat(j, '">').concat(esc(s.title), "</span>")).join(""), '</div></div>\n<div class="pt-dis" role="group" aria-label="').concat(c ? "Portadas del \xFAltimo concierto" : "Portadas del setlist", '"><ul class="pt-rail" id="ptRail">').concat(L.map((s, j) => '<li><button class="pt-d" type="button" data-i="'.concat(j, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(j + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul></div>\n<div class="wrap"><div class="pt-now" id="ptNow" aria-live="polite"></div>\n<div class="pt-ac"><button class="btn fl" type="button" id="ptPrev" aria-label="Portada anterior">\u2039</button><a class="btn pri" id="ptAc" href="#chords">Ver acordes</a><a class="btn" id="ptSp" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Spotify \u2197</a><button class="btn fl" type="button" id="ptNext" aria-label="Portada siguiente">\u203A</button></div></div>') : "", "</section>");
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2108,7 +2114,7 @@ var _a, _b;
     ["19/04/2026", "10\xBA aniversario en Sonic Boom", "C. de Albasanz 79, Madrid. Carlos presentado como nuevo miembro, los ni\xF1os a los coros de Another Brick. \xABHemos estado on fire\xBB."],
     ["02/05/2026", "Setlist nuevo", "Dos propuestas por cabeza: de Our House a Living Loving Maid."]
   ];
-  V.historia = () => '\n<section class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="640" height="640"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1><div style="height:70px"></div></section>\n<section class="band"><div class="wrap duo">\n<figure class="photo rv" style="margin:0;aspect-ratio:3/4"><img src="img/banda.webp" alt="Seis de los Primates con la camiseta de la banda frente al cartel de Sonic Boom" loading="lazy"><figcaption>Sonic Boom, locales de ensayo. De izquierda a derecha: Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy y Pablo.</figcaption></figure>\n<div class="rv" style="display:flex;flex-direction:column;justify-content:center">\n<h2>Diez a\xF1os de ensayos, torreznos y alg\xFAn concierto.</h2>\n<p class="lead">Una banda amateur que funciona m\xE1s por el feeling que por las partituras, y la mejor excusa para verse a menudo.</p>\n<div class="stats"><div><b>2015</b><span>primer ensayo</span></div><div><b>7</b><span>primates, uno junior</span></div><div><b>5</b><span>conciertos</span></div><div><b>17.000+</b><span>mensajes en el chat</span></div></div></div>\n</div></section>\n<section class="band alt"><div class="wrap story">\n<h2 class="rv">Historia</h2>\n<p class="rv">Todo empez\xF3 con una venda en los ojos. En abril de 2015, en su despedida de soltero, a Jimmy lo llevaron a ciegas hasta Sonic Boom y, al caer la venda, se encontr\xF3 a sus amigos subidos al escenario, con Pap\xE1 Primate entre ellos, para darle un concierto sorpresa. Aquella noche se pregunt\xF3 c\xF3mo hab\xEDa podido vivir sin eso, y ya no hubo marcha atr\xE1s: fue la semilla de la banda.</p>\n<blockquote class="rv">\xBFC\xF3mo es posible que yo viviera sin esto si no hay nada que me guste m\xE1s?<cite>Jimmy, del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">Un mes despu\xE9s, el 26 de mayo, \xC1lex abri\xF3 el chat de la banda: bajaba a Madrid y propon\xEDa \xABuna breve jornada de tocar instrumentos con cervezas de por medio\xBB. Pablo acababa de comprarse un bajo y se estaba aprendiendo el repertorio de los Beatles; Jimmy hab\xEDa afinado una Stratocaster de Wallapop y tocaba \xABalgo parecido a Smoke on the Water\xBB. En junio ya ten\xEDan sala en Sonic Boom y nombre de disco: la <b>Sgt. Primate\u2019s Lonely Hearts Club Band</b>.</p>\n<blockquote class="rv">Montar una banda de m\xFAsica deber\xEDa ser obligatorio en todo manual de adolescente que roza, o supera, la treintena.<cite>Del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">La din\xE1mica de una banda se parece a la de un vestuario. Pap\xE1 Primate pone la autoridad sutil y el groove; Pablo cose los temas desde el bajo; \xC1lex sostiene el escaparate con la voz y la Fender; Joako aporta oficio, s\xEDncopa y producci\xF3n; Jimmy organiza, reserva la sala y saca los teclados; Manu lleg\xF3 \xABpara un fin de semana\xBB y se qued\xF3 con colch\xF3n y taza.</p>\n<p class="rv">En abril de 2016 la banda le regal\xF3 a Jimmy un cumple-concierto por sus treinta. Fue tan brutal que, diez a\xF1os despu\xE9s, \xE9l mismo lo recordaba como el momento en que se quiso \xABquedar a vivir all\xED\xBB. Llegaron el primer concierto al completo en Sonic Boom en 2017, la noche de la Sala Caravan en 2019, con el debut de Manu a la voz, y un concierto de verano en 2024 en el que Carlitos se subi\xF3 por primera vez a tocar con sus t\xEDos.</p>\n<blockquote class="rv">Diez a\xF1os despu\xE9s hemos conseguido no solo mantenerlo, sino incorporar a los enanos a nuestro plan. Y lo mejor de todo: tener una excusa para vernos muy a menudo.<cite>Jimmy, la noche del 19/04/2026</cite></blockquote>\n<p class="rv">El 19 de abril de 2026 la banda celebr\xF3 su d\xE9cimo aniversario en Sonic Boom, con Carlos presentado como nuevo miembro y los ni\xF1os a los coros de Another Brick in the Wall. Al d\xEDa siguiente ya hab\xEDa lista de temas nuevos: dos propuestas por cabeza, y en septiembre lleg\xF3 por fin With a Little Help From My Friends en versi\xF3n de Joe Cocker, la que Pablo llevaba nueve a\xF1os pidiendo.</p>\n<h3 class="rv">Cronolog\xEDa</h3>\n<ol class="tl rv">'.concat(timeline.concat((() => {
+  V.historia = () => "\n".concat(ptHero2(), '\n<section class="band"><div class="wrap duo">\n<figure class="photo rv" style="margin:0;aspect-ratio:3/4"><img src="img/banda.webp" alt="Seis de los Primates con la camiseta de la banda frente al cartel de Sonic Boom" loading="lazy"><figcaption>Sonic Boom, locales de ensayo. De izquierda a derecha: Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy y Pablo.</figcaption></figure>\n<div class="rv" style="display:flex;flex-direction:column;justify-content:center">\n<h2>Diez a\xF1os de ensayos, torreznos y alg\xFAn concierto.</h2>\n<p class="lead">Una banda amateur que funciona m\xE1s por el feeling que por las partituras, y la mejor excusa para verse a menudo.</p>\n<div class="stats"><div><b>2015</b><span>primer ensayo</span></div><div><b>7</b><span>primates, uno junior</span></div><div><b>5</b><span>conciertos</span></div><div><b>17.000+</b><span>mensajes en el chat</span></div></div></div>\n</div></section>\n<section class="band alt"><div class="wrap story">\n<h2 class="rv">Historia</h2>\n<p class="rv">Todo empez\xF3 con una venda en los ojos. En abril de 2015, en su despedida de soltero, a Jimmy lo llevaron a ciegas hasta Sonic Boom y, al caer la venda, se encontr\xF3 a sus amigos subidos al escenario, con Pap\xE1 Primate entre ellos, para darle un concierto sorpresa. Aquella noche se pregunt\xF3 c\xF3mo hab\xEDa podido vivir sin eso, y ya no hubo marcha atr\xE1s: fue la semilla de la banda.</p>\n<blockquote class="rv">\xBFC\xF3mo es posible que yo viviera sin esto si no hay nada que me guste m\xE1s?<cite>Jimmy, del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">Un mes despu\xE9s, el 26 de mayo, \xC1lex abri\xF3 el chat de la banda: bajaba a Madrid y propon\xEDa \xABuna breve jornada de tocar instrumentos con cervezas de por medio\xBB. Pablo acababa de comprarse un bajo y se estaba aprendiendo el repertorio de los Beatles; Jimmy hab\xEDa afinado una Stratocaster de Wallapop y tocaba \xABalgo parecido a Smoke on the Water\xBB. En junio ya ten\xEDan sala en Sonic Boom y nombre de disco: la <b>Sgt. Primate\u2019s Lonely Hearts Club Band</b>.</p>\n<blockquote class="rv">Montar una banda de m\xFAsica deber\xEDa ser obligatorio en todo manual de adolescente que roza, o supera, la treintena.<cite>Del cap\xEDtulo \xABSGT\xBB</cite></blockquote>\n<p class="rv">La din\xE1mica de una banda se parece a la de un vestuario. Pap\xE1 Primate pone la autoridad sutil y el groove; Pablo cose los temas desde el bajo; \xC1lex sostiene el escaparate con la voz y la Fender; Joako aporta oficio, s\xEDncopa y producci\xF3n; Jimmy organiza, reserva la sala y saca los teclados; Manu lleg\xF3 \xABpara un fin de semana\xBB y se qued\xF3 con colch\xF3n y taza.</p>\n<p class="rv">En abril de 2016 la banda le regal\xF3 a Jimmy un cumple-concierto por sus treinta. Fue tan brutal que, diez a\xF1os despu\xE9s, \xE9l mismo lo recordaba como el momento en que se quiso \xABquedar a vivir all\xED\xBB. Llegaron el primer concierto al completo en Sonic Boom en 2017, la noche de la Sala Caravan en 2019, con el debut de Manu a la voz, y un concierto de verano en 2024 en el que Carlitos se subi\xF3 por primera vez a tocar con sus t\xEDos.</p>\n<blockquote class="rv">Diez a\xF1os despu\xE9s hemos conseguido no solo mantenerlo, sino incorporar a los enanos a nuestro plan. Y lo mejor de todo: tener una excusa para vernos muy a menudo.<cite>Jimmy, la noche del 19/04/2026</cite></blockquote>\n<p class="rv">El 19 de abril de 2026 la banda celebr\xF3 su d\xE9cimo aniversario en Sonic Boom, con Carlos presentado como nuevo miembro y los ni\xF1os a los coros de Another Brick in the Wall. Al d\xEDa siguiente ya hab\xEDa lista de temas nuevos: dos propuestas por cabeza, y en septiembre lleg\xF3 por fin With a Little Help From My Friends en versi\xF3n de Joe Cocker, la que Pablo llevaba nueve a\xF1os pidiendo.</p>\n<h3 class="rv">Cronolog\xEDa</h3>\n<ol class="tl rv">').concat(timeline.concat((() => {
     const e = nextEns2();
     if (!e) return [];
     const d = ensDate(e);
@@ -4384,6 +4390,146 @@ var _a, _b;
     }).join("")
   ];
   const vnMini = (sg) => vnOn() ? '<a class="vn-mini" href="#setlist" aria-label="Volver a la estanter\xEDa de vinilos">'.concat(vnSleeve2(sg), "</a>") : "";
+  const PT_COL = { "another-brick": ["#7c1d23", "#ea989d"], "are-you-gonna-be-my-girl": ["#514b43", "#d5b990"], "back-to-black": ["#2c4f6b", "#dbb5a1"], "birthday": ["#514b43", "#ffffff"], "bobby-jean": ["#7c1d2a", "#ea95a0"], "born-to-be-wild": ["#5c3f3d", "#dca7a3"], "burning-love": ["#584b28", "#d0bb82"], "come-together": ["#19516b", "#e5d4ba"], "crazy-train": ["#732b26", "#de9f9a"], "cry-baby-cry": ["#514b43", "#ffffff"], "dont-look-back": ["#514b43", "#f0e6d7"], "dont-stop-believin": ["#2d4f69", "#deb5a9"], "enter-sandman": ["#514b43", "#d5b990"], "get-back": ["#6e352b", "#e0a88b"], "gimme-some-lovin": ["#2f2d6c", "#9f96df"], "go-your-own-way": ["#514b43", "#f9f5ee"], "have-you-ever-seen-the-rain": ["#72401b", "#e5b590"], "helter-skelter": ["#514b43", "#ffffff"], "heroes": ["#514b43", "#d5b990"], "hey-joe": ["#7c1d26", "#daa186"], "highway-star": ["#35505f", "#dcb6a3"], "house-of-the-rising-sun": ["#65441f", "#dbb58a"], "knockin": ["#514b43", "#ebdfcc"], "la-matare": ["#7c251d", "#e79e97"], "living-loving-maid": ["#664233", "#dcb3a2"], "oh-pretty-woman": ["#175363", "#e2b4b1"], "old-time-rock-and-roll": ["#6d412c", "#dbb4a1"], "our-house": ["#514b43", "#e7d7c0"], "proud-mary": ["#514b2e", "#72c8ca"], "roadhouse-blues": ["#742528", "#df9b9d"], "rock-and-roll": ["#514b43", "#d5b98f"], "seven-nation-army": ["#7c251d", "#f6968e"], "simple-man": ["#66442e", "#9bc1d9"], "simply-irresistible": ["#6d3e2c", "#dcb2a2"], "summer-of-69": ["#514b43", "#d5b990"], "sunday-bloody-sunday": ["#7c241d", "#ec9d96"], "sunshine-of-your-love": ["#7c281d", "#dec727"], "sympathy": ["#634729", "#d8b990"], "the-chain": ["#514b43", "#f9f5ee"], "town-called-malice": ["#7c1d3b", "#5cc192"], "while-my-guitar": ["#514b43", "#ffffff"], "whole-lotta-love": ["#664233", "#dcb3a2"], "with-a-little-help": ["#772f22", "#e2a69b"] };
+  const PT = { id: null }, PT_NEAR = 5;
+  const ptCol = (sg) => vnAlb(sg) && PT_COL[sg.id] || ["#4a463d", "#d9bd8c"];
+  const ptAt = (L) => {
+    const i = L.findIndex((s) => s.id === PT.id);
+    return i < 0 ? Math.ceil(L.length / 2) % L.length || 0 : i;
+  };
+  B.historia = () => {
+    const box = $("#pt");
+    if (!box) return;
+    const { c, L } = ptData2(), rail = $("#ptRail");
+    if (!rail) return;
+    const li = [...rail.children], D = li.map((x) => x.firstElementChild), tir = $("#ptTir"), T = [...tir.children], drawn = /* @__PURE__ */ new Set();
+    let cur = -1, pitch = 1, mid = [], tick = 0;
+    const cara = (sg, i) => {
+      const al = vnAlb(sg), tr = sg.tr || 0, k = vnKey(sg);
+      return '<span class="pt-car">'.concat(vnSleeve2(sg), '<span class="pt-tras"><span><b>').concat(esc(sg.title), "</b>").concat(esc(sg.artist), "</span><dl>").concat(c ? "<dt>Son\xF3</dt><dd>".concat(i + 1, "\xBA de ").concat(L.length, "</dd>") : "", "<dt>Tono</dt><dd>").concat(sg.key ? esc(sg.key) + (tr && k ? " \u2192 " + esc(nm2(k.r + tr, flatKey((k.r + tr + 12) % 12, false))) : "") : "Por confirmar", "</dd>").concat(S.studio[sg.id] && S.studio[sg.id].voz ? "<dt>Voz</dt><dd>".concat(esc(S.studio[sg.id].voz), "</dd>") : "").concat(al ? "<dt>Disco</dt><dd>".concat(esc(al[2]), ", ").concat(al[3], "</dd>") : "", "</dl></span></span>");
+    };
+    const gira = (on) => {
+      D[cur].classList.toggle("vuelta", on);
+      D[cur].setAttribute("aria-expanded", on);
+      const sg = L[cur], al = vnAlb(sg);
+      $("#ptNow").innerHTML = "<div>".concat(esc(sg.title), " \xB7 ").concat(esc(sg.artist), "</div><div>").concat(on ? "".concat(sg.key ? "Tono " + esc(sg.key) : "Tono por confirmar").concat(al ? " \xB7 \xAB" + esc(al[2]) + "\xBB, " + al[3] : "") : "".concat(cur + 1, " de ").concat(L.length, " \xB7 toca la portada para girarla"), "</div>");
+    };
+    const select = (i) => {
+      if (i === cur) return;
+      if (cur >= 0) {
+        D[cur].classList.remove("vuelta");
+        D[cur].removeAttribute("aria-expanded");
+        D[cur].removeAttribute("aria-current");
+        D[cur].tabIndex = -1;
+        li[cur].classList.remove("cur");
+        T[cur].classList.remove("on");
+      }
+      cur = i;
+      const sg = L[i], k = ptCol(sg);
+      PT.id = sg.id;
+      li[i].classList.add("cur");
+      T[i].classList.add("on");
+      D[i].tabIndex = 0;
+      D[i].setAttribute("aria-current", "true");
+      box.style.setProperty("--pb", k[0]);
+      box.style.setProperty("--pa", k[1]);
+      gira(false);
+      $("#ptAc").href = "#chords-" + sg.id;
+      $("#ptSp").href = spLink(sg);
+      $("#ptPrev").disabled = i === 0;
+      $("#ptNext").disabled = i === L.length - 1;
+      medir();
+    };
+    const medir = () => {
+      mid = T.map((t) => t.offsetLeft + t.offsetWidth / 2);
+    };
+    const paint = () => {
+      tick = 0;
+      if (!rail.isConnected) return;
+      const x = Math.max(0, Math.min(L.length - 1, rail.scrollLeft / pitch)), m = Math.round(x), calm = vnCalm();
+      drawn.forEach((i) => {
+        if (Math.abs(i - m) > PT_NEAR && D[i] !== document.activeElement) {
+          D[i].textContent = "";
+          drawn.delete(i);
+        }
+      });
+      for (let i = Math.max(0, m - PT_NEAR); i <= Math.min(L.length - 1, m + PT_NEAR); i++) {
+        if (!drawn.has(i)) {
+          D[i].innerHTML = cara(L[i], i);
+          drawn.add(i);
+        }
+        const d = i - x, e = Math.max(-1, Math.min(1, d)), a = Math.abs(e);
+        li[i].style.zIndex = 50 - Math.round(Math.abs(d) * 4);
+        D[i].style.transform = "perspective(900px) translateX(".concat((e * 14).toFixed(1), "%) scale(").concat((1 - a * 0.2).toFixed(3), ")").concat(calm ? "" : " rotateY(".concat((-e * 34).toFixed(1), "deg)"));
+      }
+      select(m);
+      const f = Math.floor(x), g = Math.min(L.length - 1, f + 1);
+      tir.style.transform = "translateX(".concat(-(mid[f] + (mid[g] - mid[f]) * (x - f)).toFixed(1), "px)");
+    };
+    const go = (i, now) => {
+      i = Math.max(0, Math.min(L.length - 1, i));
+      rail.scrollTo({ left: i * pitch, behavior: now || vnCalm() ? "auto" : "smooth" });
+    };
+    const measure = () => {
+      const n = li.length - 1;
+      pitch = n ? (li[n].getBoundingClientRect().left - li[0].getBoundingClientRect().left) / n : 1;
+      medir();
+    };
+    measure();
+    rail.scrollLeft = ptAt(L) * pitch;
+    paint();
+    rail.addEventListener("scroll", () => {
+      if (!tick) tick = requestAnimationFrame(paint);
+    }, { passive: true });
+    rail.onclick = (e) => {
+      const b = e.target.closest(".pt-d");
+      if (!b) return;
+      const i = +b.dataset.i;
+      i === cur ? gira(!b.classList.contains("vuelta")) : go(i);
+    };
+    rail.onkeydown = (e) => {
+      const to = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: L.length - 1 }[e.key];
+      if (to === void 0) return;
+      e.preventDefault();
+      go(to, true);
+      paint();
+      D[cur].focus({ preventScroll: true });
+    };
+    tir.onclick = (e) => {
+      const t = e.target.closest("span");
+      t && go(+t.dataset.i);
+    };
+    $("#ptPrev").onclick = () => go(cur - 1);
+    $("#ptNext").onclick = () => go(cur + 1);
+    const again = () => {
+      if (!rail.isConnected) return;
+      const i = cur;
+      measure();
+      rail.scrollLeft = i * pitch;
+      paint();
+    };
+    document.fonts && document.fonts.ready.then(() => {
+      if (rail.isConnected) {
+        medir();
+        paint();
+      }
+    });
+    if ("ResizeObserver" in window) {
+      let w = rail.clientWidth;
+      new ResizeObserver(() => {
+        if (rail.clientWidth !== w) {
+          w = rail.clientWidth;
+          again();
+        }
+      }).observe(rail);
+      new ResizeObserver(() => {
+        if (tir.isConnected) {
+          medir();
+          paint();
+        }
+      }).observe(tir);
+    }
+  };
   route2();
   window.__jungleOk = 1;
   if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {
