@@ -1605,7 +1605,7 @@ var _a, _b;
     });
   }, vnSeg2 = function() {
     const v = vnOn();
-    return '<div class="seg2 vn-seg" role="group" aria-label="Ver el repertorio como"><button class="btn '.concat(v ? "on" : "", '" data-vista="vinilos" aria-pressed="').concat(v, '">Vinilos</button><button class="btn ').concat(v ? "" : "on", '" data-vista="lista" aria-pressed="').concat(!v, '">Lista</button></div>');
+    return '<div class="seg2 vn-seg" role="group" aria-label="Ver el repertorio como"><button class="btn '.concat(v ? "on" : "", '" data-vista="vinilos" aria-pressed="').concat(v, '">Portadas</button><button class="btn ').concat(v ? "" : "on", '" data-vista="lista" aria-pressed="').concat(!v, '">Lista</button></div>');
   }, vnSleeve2 = function(sg) {
     const al = vnAlb(sg), p = vnPal(sg), t = sg.title, w = Math.max(...t.split(/\s+/).map((x) => x.length), 1), f = Math.min(t.length <= 11 ? 0.15 : t.length <= 20 ? 0.115 : t.length <= 30 ? 0.092 : 0.074, 0.86 / (w * 0.62));
     return '<span class="vn-t" style="--a:'.concat(p[0], ";--b:").concat(p[1], ";--c:").concat(p[2], '"><span class="vn-sp"></span><span class="vn-f"><svg viewBox="0 0 100 100" aria-hidden="true">').concat(VN_ART[vnHash(sg.id) % VN_ART.length](p[2]), '</svg><span class="vn-top"><span>THE PRIMATES</span><span>').concat(esc(sg.key || ""), '</span></span><span class="vn-tt" style="font-size:calc(var(--s)*').concat(f.toFixed(3), ')">').concat(esc(t), "<small>").concat(esc(sg.artist), "</small></span>").concat(al ? '<img class="vn-cov'.concat((window.vnSeen || {})[al[0]] ? " in" : "", '" src="').concat(vnArt(al), '" data-k="').concat(al[0], '" alt="" width="400" height="400" decoding="sync" referrerpolicy="no-referrer" onload="this.classList.add(\'in\');(window.vnSeen=window.vnSeen||{})[this.dataset.k]=1" onerror="this.remove()">') : "", "</span></span>");
@@ -1629,9 +1629,9 @@ var _a, _b;
   }, vnShelf2 = function() {
     const L = vnList(), sw = VN.swap;
     VN.swap = false;
-    const tabs = '<div class="vn-box"><div class="seg2" role="group" aria-label="Caj\xF3n de discos">'.concat(Object.keys(VN_BOX).map((k) => '<button class="btn '.concat(k === VN.box ? "on" : "", '" type="button" data-box="').concat(k, '" aria-pressed="').concat(k === VN.box, '">').concat(VN_BOX[k][0], ' <span class="mut">').concat(VN_BOX[k][1]().length, "</span></button>")).join(""), "</div></div>");
+    const tabs = '<div class="vn-box"><div class="seg2" role="group" aria-label="Caj\xF3n de temas">'.concat(Object.keys(VN_BOX).map((k) => '<button class="btn '.concat(k === VN.box ? "on" : "", '" type="button" data-box="').concat(k, '" aria-pressed="').concat(k === VN.box, '">').concat(VN_BOX[k][0], ' <span class="mut">').concat(VN_BOX[k][1]().length, "</span></button>")).join(""), "</div></div>");
     if (!L.length) return tabs + '<p class="mut" style="text-align:center;margin:28px 0 40px">Este caj\xF3n est\xE1 vac\xEDo.'.concat(VN.box === "lab" ? ' <a href="#lab">A\xF1ade una idea en Lab</a>.' : "", "</p>");
-    return tabs + '<div class="vn'.concat(sw ? " swap" : "", '" id="vn" role="group" aria-label="Colecci\xF3n de vinilos: ').concat(VN_BOX[VN.box][0], '"><ul class="vn-rail" id="vnRail">').concat(L.map((s, i) => '<li><button class="vn-d" type="button" data-i="'.concat(i, '" tabindex="-1" aria-label="').concat(esc("Disco ".concat(i + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul>\n<div class="vn-info"><div id="vnNow" aria-live="polite"></div><div id="vnMore"></div></div>\n<div class="vn-nav"><button class="btn" id="vnPrev" type="button" aria-label="Disco anterior">\u2039</button><input type="range" id="vnBar" min="1" max="').concat(L.length, '" value="1" aria-label="Recorrer la colecci\xF3n"><button class="btn" id="vnNext" type="button" aria-label="Disco siguiente">\u203A</button></div></div>');
+    return tabs + '<div class="vn'.concat(sw ? " swap" : "", '" id="vn" role="group" aria-label="Colecci\xF3n de portadas: ').concat(VN_BOX[VN.box][0], '"><ul class="vn-rail" id="vnRail">').concat(L.map((s, i) => '<li><button class="vn-d" type="button" data-i="'.concat(i, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(i + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul>\n<div class="vn-info"><div id="vnNow" aria-live="polite"></div><div id="vnMore"></div></div>\n<div class="vn-nav"><button class="btn" id="vnPrev" type="button" aria-label="Portada anterior">\u2039</button><input type="range" id="vnBar" min="1" max="').concat(L.length, '" value="1" aria-label="Recorrer la colecci\xF3n"><button class="btn" id="vnNext" type="button" aria-label="Portada siguiente">\u203A</button></div></div>');
   }, vnBind2 = function() {
     app.querySelectorAll("[data-vista]").forEach((b) => b.onclick = () => {
       S.prefs.vista = b.dataset.vista;
@@ -1654,7 +1654,7 @@ var _a, _b;
     const box = $("#vn");
     if (!box) return;
     const L = vnList(), rail = $("#vnRail"), li = [...rail.children], D = li.map((x) => x.firstElementChild), bar = $("#vnBar"), drawn = /* @__PURE__ */ new Set();
-    let cur = -1, pitch = 1, tick = 0, closing = 0;
+    let cur = -1, pitch = 1, tick = 0;
     const infoMore = () => {
       const sg = L[cur], m = $("#vnMore");
       if (!VN.open) {
@@ -1664,7 +1664,7 @@ var _a, _b;
       const al = vnAlb(sg), by = al ? '<p class="small mut" style="margin:0">Portada: \xAB'.concat(esc(al[2]), "\xBB (").concat(al[3], ') \xB7 <a href="https://music.apple.com/es/album/').concat(al[1], '" target="_blank" rel="noopener noreferrer">Apple Music \u2197</a></p>') : "";
       if (sg.lab) {
         const l = sg.lab, vt = Object.values(l.votes || {}).filter(Boolean).length;
-        m.innerHTML = '<div class="vn-more"><div class="row"><span class="pill">'.concat(esc(l.type || "Idea"), '</span><span class="pill">').concat(esc(l.status || "Idea"), '</span><span class="pill">').concat(vt, " ").concat(vt === 1 ? "voto" : "votos", "</span></div>").concat(l.songs ? '<div class="small">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "", '<div class="row"><a class="btn pri" href="#lab">Ver en Lab</a><button class="btn" type="button" id="vnShut">Guardar disco</button></div>').concat(by, "</div>");
+        m.innerHTML = '<div class="vn-more"><div class="row"><span class="pill">'.concat(esc(l.type || "Idea"), '</span><span class="pill">').concat(esc(l.status || "Idea"), '</span><span class="pill">').concat(vt, " ").concat(vt === 1 ? "voto" : "votos", "</span></div>").concat(l.songs ? '<div class="small">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "", '<div class="row"><a class="btn pri" href="#lab">Ver en Lab</a><button class="btn" type="button" id="vnShut">Cerrar</button></div>').concat(by, "</div>");
         $("#vnShut").onclick = () => {
           open2(false);
           D[cur].focus({ preventScroll: true });
@@ -1672,7 +1672,7 @@ var _a, _b;
         return;
       }
       const n = S.setlist.indexOf(sg.id), sp = spOf(sg), k = vnKey(sg), tr = sg.tr || 0;
-      m.innerHTML = '<div class="vn-more"><div class="row">'.concat(sg.key ? '<span class="pill">Tono '.concat(esc(sg.key)).concat(tr && k ? " \u2192 " + esc(nm2(k.r + tr, flatKey((k.r + tr + 12) % 12, false))) : "", "</span>") : '<span class="pill warn">Tono por confirmar</span>', '<span class="pill">').concat(n >= 0 ? "Setlist \xB7 n\xBA " + (n + 1) : "Repertorio anterior", "</span>").concat(S.local[sg.id] ? '<span class="pill">Letra y acordes</span>' : sg.chart ? '<span class="pill">Acordes</span>' : '<span class="pill warn">Sin cifrado</span>', '</div>\n<div class="row"><a class="btn pri" href="#chords-').concat(esc(sg.id), '">Ver acordes</a>').concat(sp && CAN_EMBED ? '<button class="btn" type="button" id="vnPlay" aria-expanded="'.concat(VN.play, '">').concat(VN.play ? "Cerrar reproductor" : "Escuchar aqu\xED", "</button>") : "", '<a class="btn" href="').concat(esc(spLink(sg)), '" target="_blank" rel="noopener noreferrer">').concat(sp ? "Spotify" : "Buscar en Spotify", ' \u2197</a><button class="btn" type="button" id="vnShut">Guardar disco</button></div>\n').concat(VN.play && sp && CAN_EMBED ? '<div class="vn-play"><iframe src="https://open.spotify.com/embed/'.concat(esc(sp.type), "/").concat(esc(sp.id), '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>') : "").concat(by, "</div>");
+      m.innerHTML = '<div class="vn-more"><div class="row">'.concat(sg.key ? '<span class="pill">Tono '.concat(esc(sg.key)).concat(tr && k ? " \u2192 " + esc(nm2(k.r + tr, flatKey((k.r + tr + 12) % 12, false))) : "", "</span>") : '<span class="pill warn">Tono por confirmar</span>', '<span class="pill">').concat(n >= 0 ? "Setlist \xB7 n\xBA " + (n + 1) : "Repertorio anterior", "</span>").concat(S.local[sg.id] ? '<span class="pill">Letra y acordes</span>' : sg.chart ? '<span class="pill">Acordes</span>' : '<span class="pill warn">Sin cifrado</span>', '</div>\n<div class="row"><a class="btn pri" href="#chords-').concat(esc(sg.id), '">Ver acordes</a>').concat(sp && CAN_EMBED ? '<button class="btn" type="button" id="vnPlay" aria-expanded="'.concat(VN.play, '">').concat(VN.play ? "Cerrar reproductor" : "Escuchar aqu\xED", "</button>") : "", '<a class="btn" href="').concat(esc(spLink(sg)), '" target="_blank" rel="noopener noreferrer">').concat(sp ? "Spotify" : "Buscar en Spotify", ' \u2197</a><button class="btn" type="button" id="vnShut">Cerrar</button></div>\n').concat(VN.play && sp && CAN_EMBED ? '<div class="vn-play"><iframe src="https://open.spotify.com/embed/'.concat(esc(sp.type), "/").concat(esc(sp.id), '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>') : "").concat(by, "</div>");
       $("#vnShut").onclick = () => {
         open2(false);
         D[cur].focus({ preventScroll: true });
@@ -1685,23 +1685,13 @@ var _a, _b;
       };
     };
     const open2 = (on) => {
-      const d = D[cur], t = d.firstElementChild;
-      if (!t) return;
-      clearTimeout(closing);
+      const d = D[cur];
+      if (!d.firstElementChild) return;
       VN.open = on;
       if (!on) VN.play = false;
-      let disc = t.querySelector(".vn-disc");
-      if (on && !disc) {
-        t.insertAdjacentHTML("afterbegin", '<span class="vn-disc"></span>');
-        disc = t.firstElementChild;
-        void disc.offsetWidth;
-      }
       d.classList.toggle("open", on);
       d.setAttribute("aria-expanded", on);
       box.classList.toggle("has-open", on);
-      if (!on && disc) closing = setTimeout(() => {
-        if (!d.classList.contains("open")) disc.remove();
-      }, vnCalm() ? 0 : 520);
       infoMore();
     };
     const select = (i) => {
@@ -4389,7 +4379,7 @@ var _a, _b;
       return '<rect x="'.concat(7 + i * 6.25, '" y="').concat(36 - h / 2, '" width="3.6" height="').concat(h, '" rx="1.8" fill="').concat(i % 5 === 2 ? "var(--b)" : c, '"/>');
     }).join("")
   ];
-  const vnMini = (sg) => vnOn() ? '<a class="vn-mini" href="#setlist" aria-label="Volver a la estanter\xEDa de vinilos">'.concat(vnSleeve2(sg), "</a>") : "";
+  const vnMini = (sg) => vnOn() ? '<a class="vn-mini" href="#setlist" aria-label="Volver a la estanter\xEDa de portadas">'.concat(vnSleeve2(sg), "</a>") : "";
   const PT_COL = { "another-brick": ["#7c1d23", "#ea989d"], "are-you-gonna-be-my-girl": ["#514b43", "#d5b990"], "back-to-black": ["#2c4f6b", "#dbb5a1"], "birthday": ["#514b43", "#ffffff"], "bobby-jean": ["#7c1d2a", "#ea95a0"], "born-to-be-wild": ["#5c3f3d", "#dca7a3"], "burning-love": ["#584b28", "#d0bb82"], "come-together": ["#19516b", "#e5d4ba"], "crazy-train": ["#732b26", "#de9f9a"], "cry-baby-cry": ["#514b43", "#ffffff"], "dont-look-back": ["#514b43", "#f0e6d7"], "dont-stop-believin": ["#2d4f69", "#deb5a9"], "enter-sandman": ["#514b43", "#d5b990"], "get-back": ["#6e352b", "#e0a88b"], "gimme-some-lovin": ["#2f2d6c", "#9f96df"], "go-your-own-way": ["#514b43", "#f9f5ee"], "have-you-ever-seen-the-rain": ["#72401b", "#e5b590"], "helter-skelter": ["#514b43", "#ffffff"], "heroes": ["#514b43", "#d5b990"], "hey-joe": ["#7c1d26", "#daa186"], "highway-star": ["#35505f", "#dcb6a3"], "house-of-the-rising-sun": ["#65441f", "#dbb58a"], "knockin": ["#514b43", "#ebdfcc"], "la-matare": ["#7c251d", "#e79e97"], "living-loving-maid": ["#664233", "#dcb3a2"], "oh-pretty-woman": ["#175363", "#e2b4b1"], "old-time-rock-and-roll": ["#6d412c", "#dbb4a1"], "our-house": ["#514b43", "#e7d7c0"], "proud-mary": ["#514b2e", "#72c8ca"], "roadhouse-blues": ["#742528", "#df9b9d"], "rock-and-roll": ["#514b43", "#d5b98f"], "seven-nation-army": ["#7c251d", "#f6968e"], "simple-man": ["#66442e", "#9bc1d9"], "simply-irresistible": ["#6d3e2c", "#dcb2a2"], "summer-of-69": ["#514b43", "#d5b990"], "sunday-bloody-sunday": ["#7c241d", "#ec9d96"], "sunshine-of-your-love": ["#7c281d", "#dec727"], "sympathy": ["#634729", "#d8b990"], "the-chain": ["#514b43", "#f9f5ee"], "town-called-malice": ["#7c1d3b", "#5cc192"], "while-my-guitar": ["#514b43", "#ffffff"], "whole-lotta-love": ["#664233", "#dcb3a2"], "with-a-little-help": ["#772f22", "#e2a69b"] };
   const PT = { id: null }, PT_NEAR = 5;
   const ptCol = (sg) => vnAlb(sg) && PT_COL[sg.id] || ["#4a463d", "#d9bd8c"];

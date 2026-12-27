@@ -495,7 +495,7 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 .kx-c .kx-set{margin-top:14px}
 .kx-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:14px}
 .kx-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}
-/* ===== Estantería de vinilos (Setlist, vista «Vinilos») ===== */
+/* ===== Estantería de portadas (Setlist, vista «Portadas») ===== */
 .vn{--s:min(64vw,300px,56vh);--p:calc(var(--s)*.42);margin:0 -22px 26px;position:relative}
 .vn-rail{list-style:none;margin:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:26px calc(50% - var(--p)/2) 40px;height:calc(var(--s) + 66px)}
 .vn-rail::-webkit-scrollbar{display:none}
@@ -514,12 +514,7 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 .vn-tt{bottom:6.5%;font-weight:800;line-height:1.02;overflow-wrap:break-word}
 .vn-tt small{display:block;font-size:max(11px,calc(var(--s)*.05));font-weight:500;line-height:1.2;letter-spacing:-.01em;margin-top:.45em}
 .vn-sp{position:absolute;top:0;bottom:0;left:0;width:9px;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),var(--a)}
-.vn-disc{position:absolute;inset:2.5%;display:block;border-radius:50%;transform:translateZ(-5px);transition:transform .5s var(--ease);background:
- radial-gradient(circle,#0b0b0c 0 1.6%,var(--c) 2% 17%,#0b0b0c 17.6% 19%,transparent 19.4%),
- conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.2) 13%,transparent 19% 58%,rgba(255,255,255,.16) 63%,transparent 69%),
- repeating-radial-gradient(circle,#161617 0 1.5px,#232325 2px 3px)}
-.vn-d.open .vn-t{transform:translateX(-20%) rotateY(24deg)}
-.vn-d.open .vn-disc{transform:translateZ(-5px) translateX(50%) rotate(80deg)}
+.vn-d.open .vn-t{transform:scale(1.04)}
 .vn.has-open .vn-rail>li:not(.cur) .vn-f::after{background:color-mix(in srgb,var(--bg) 64%,transparent)}
 .vn-info{text-align:center;padding:0 22px}
 .vn-info h3{font-size:clamp(21px,5.6vw,27px);margin:0 0 2px}
@@ -665,6 +660,6 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <div id="lb" role="dialog" aria-label="Foto ampliada"><img loading="lazy" decoding="async" alt=""></div>
 <dialog id="dlg"></dialog>
 
-<script src="app.js?v=733ebf9d5c"></script>
+<script src="app.js?v=3b89f45d07"></script>
 </body>
 </html>
