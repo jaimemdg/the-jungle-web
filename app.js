@@ -471,6 +471,13 @@ var _a, _b;
   }, drawStage2 = function() {
     const sg = song(stId), l = stageList2(), i = l.indexOf(stId), c = ctx2(sg), r = renderChart2(sg, c, { stage: 1 });
     $("#stTtl").innerHTML = "".concat(esc(sg.title), " <small>").concat(esc(sg.artist), " \xB7 ").concat(i + 1, "/").concat(l.length).concat(sg.key ? " \xB7 suena en " + esc(c.soundKey) : "").concat(c.capo ? " \xB7 capo " + c.capo : "", "</small>");
+    $("#stLy").textContent = S.prefs.stLy ? "Acordes" : "Letra";
+    $("#stage").classList.toggle("lyr", !!S.prefs.stLy);
+    if (S.prefs.stLy) {
+      $("#stBody").scrollTop = 0;
+      lyDraw(sg);
+      return;
+    }
     $("#stBody").innerHTML = r ? '<div class="sheet'.concat(S.view.only ? " chords-only" : "", '" style="--fs:').concat(S.prefs.fs + 8, 'px">').concat(r.html, "</div>") : '<p style="font-size:22px">Sin cifrado todav\xEDa.</p>';
     $("#stBody").scrollTop = 0;
   }, openStage2 = function(id) {
@@ -630,7 +637,7 @@ var _a, _b;
       ["Spotify", spLink(sg), spOf(sg) ? "ok" : "search", "Escuchar la grabaci\xF3n"],
       ...u.page ? [["Chordify", u.page, (cf == null ? void 0 : cf.st) || "unv", (cf == null ? void 0 : cf.lyr) ? "Acordes y letra sincronizados" : "Acordes sincronizados \xB7 letra no comprobada"]] : []
     ];
-    return '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Letra y referencias</h3>\n  <p class="small mut" style="margin:0">La letra no se guarda en la p\xE1gina: se abre en sitios con licencia. Si ten\xE9is la cifra en PDF o texto, \xABImportar letra\xBB la coloca aqu\xED, solo en este navegador.</p>\n  <div class="fx-src">'.concat(items.map(([p, url, st, d]) => {
+    return '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Letra y referencias</h3>\n  <p class="small mut" style="margin:0 0 12px">\xABLeer la letra\xBB la busca en LRCLIB, una base abierta que escriben sus usuarios, y la guarda solo en este dispositivo.</p>\n  <button class="btn pri" id="lyBtn">Leer la letra en modo escenario</button>\n  <p class="small mut" style="margin:14px 0 0">Tambi\xE9n pod\xE9is abrirla en estos sitios:</p>\n  <div class="fx-src">'.concat(items.map(([p, url, st, d]) => {
       var _a2, _b2;
       return '<a href="'.concat(esc(url), '" target="_blank" rel="noopener noreferrer"><b>').concat(esc(p), ' \u2197</b><span class="small mut">').concat(esc(d), '</span><span><span class="fx-badge ').concat(((_a2 = FX_LST[st]) == null ? void 0 : _a2[1]) || "", '">').concat(esc(((_b2 = FX_LST[st]) == null ? void 0 : _b2[0]) || st), "</span></span></a>");
     }).join(""), '</div>\n  <p class="small mut" style="margin:0">\xABComprobado\xBB = el enlace lleva al artista, el t\xEDtulo y la versi\xF3n correctos. Las b\xFAsquedas abren la lista de resultados para elegir la versi\xF3n buena.</p></div>');
@@ -644,13 +651,18 @@ var _a, _b;
     }).join(""), "</tr>")).join(""), '</tbody></table></div>\n  <p class="small mut" style="margin-bottom:0">Lo que escribas aqu\xED aparece tambi\xE9n en las tarjetas del mapa. Vac\xEDo significa sin decidir.</p></div>\n  <div class="grid g2" style="margin-top:16px"><label class="f">Sonidos de Jimmy (CK61: Live Set, capas, split, efectos)<textarea data-k="ck61" placeholder="Ej.: Live Set y capa por confirmar en ensayo">').concat(esc(st.ck61 || ""), '</textarea></label>\n  <label class="f">Notas de ensayo<textarea data-k="notas" placeholder="Cortes, finales, entradas, cosas a repasar\u2026">').concat(esc(st.notas || ""), "</textarea></label></div>");
   }, fxStageDraw2 = function() {
     const sg = song(fxStId), m = fxMap2(fxStId), c = fxCtx2(sg, m), voc = fxVocab2(fxStId), d = $("#fxStage");
-    d.innerHTML = '<div class="bar"><div class="ttl">'.concat(esc(sg.title), "<small>").concat(esc(sg.artist), " \xB7 suena en ").concat(esc(c.sound)).concat(c.capo ? " \xB7 capo " + c.capo : "", '</small></div>\n  <button data-fxg="-1" aria-label="Secci\xF3n anterior">\u2039</button><button data-fxg="1" aria-label="Secci\xF3n siguiente">\u203A</button>\n  <button data-fxst="-1" aria-label="Bajar medio tono">\u2212\xBD</button><button data-fxst="1" aria-label="Subir medio tono">+\xBD</button>\n  <button id="fxStClose" style="margin-left:auto">Cerrar</button></div>\n  <div class="fx-map" id="fxStMap">').concat(m.secs.map((s, i) => fxCard2(sg, s, c, voc, true).replace('class="fx-sec"', 'class="fx-sec'.concat(i === fxCur ? " cur" : "", '"'))).join(""), "</div>");
+    d.innerHTML = '<div class="bar"><div class="ttl">'.concat(esc(sg.title), "<small>").concat(esc(sg.artist), " \xB7 suena en ").concat(esc(c.sound)).concat(c.capo ? " \xB7 capo " + c.capo : "", '</small></div>\n  <button data-fxg="-1" aria-label="Secci\xF3n anterior">\u2039</button><button data-fxg="1" aria-label="Secci\xF3n siguiente">\u203A</button>\n  <button data-fxst="-1" aria-label="Bajar medio tono">\u2212\xBD</button><button data-fxst="1" aria-label="Subir medio tono">+\xBD</button>\n  <button id="fxStLy">Letra</button><button id="fxStClose" style="margin-left:auto">Cerrar</button></div>\n  <div class="fx-map" id="fxStMap">').concat(m.secs.map((s, i) => fxCard2(sg, s, c, voc, true).replace('class="fx-sec"', 'class="fx-sec'.concat(i === fxCur ? " cur" : "", '"'))).join(""), "</div>");
     const el = d.querySelectorAll("#fxStMap .fx-sec")[fxCur];
     el && el.scrollIntoView({ inline: "center", block: "nearest" });
     d.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.id === "fxStClose") return fxStageClose2();
+      if (b.id === "fxStLy") {
+        const id = fxStId;
+        fxStageClose2();
+        return lyOpen2(id);
+      }
       if (b.dataset.fxg) {
         fxCur = Math.max(0, Math.min(m.secs.length - 1, fxCur + +b.dataset.fxg));
         fxStageDraw2();
@@ -808,6 +820,8 @@ var _a, _b;
       save();
       rerender();
     };
+    const ly = $("#lyBtn");
+    if (ly) ly.onclick = () => lyOpen2(sg.id);
     const sb = $("#fxStageBtn");
     if (sb) sb.onclick = () => fxStageOpen2(sg.id);
     col.querySelectorAll("[data-fxe]").forEach((el) => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
@@ -1941,8 +1955,31 @@ var _a, _b;
   }, ptHero2 = function() {
     const { c, L } = ptData2(), i = ptAt(L), k = L[i] ? ptCol(L[i]) : ptCol({ id: "" });
     return '<section class="pt" id="pt" style="--pb:'.concat(k[0], ";--pa:").concat(k[1], '"><div class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="480" height="480"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1></div>\n<img class="pt-esc" id="ptEsc" src="img/banda-1000.webp" srcset="img/banda-1000.webp 1000w,img/banda-2000.webp 2000w" sizes="(max-width:1100px) 100vw,1100px" width="2000" height="1360" decoding="async" alt="Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy, Pablito y Carlitos, siete primates apoyados en una pared de ladrillo">\n').concat(L.length ? '<div class="wrap"><div class="pt-lin"><h2>'.concat(c ? "\xDAltimo concierto" : "Setlist actual", "</h2>").concat(c ? '<a href="#conciertos">'.concat(esc(kxLabel(c)), " \u203A</a>") : '<a href="#setlist">Ver setlist \u203A</a>', '</div></div>\n<div class="pt-cin" aria-hidden="true"><div class="pt-tir" id="ptTir">').concat(L.map((s, j) => '<span data-i="'.concat(j, '">').concat(esc(s.title), "</span>")).join(""), '</div></div>\n<div class="pt-dis" role="group" aria-label="').concat(c ? "Portadas del \xFAltimo concierto" : "Portadas del setlist", '"><ul class="pt-rail" id="ptRail">').concat(L.map((s, j) => '<li><button class="pt-d" type="button" data-i="'.concat(j, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(j + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul></div>\n<div class="wrap"><div class="pt-now" id="ptNow" aria-live="polite"></div>\n<div class="pt-ac"><button class="btn fl" type="button" id="ptPrev" aria-label="Portada anterior">\u2039</button><a class="btn pri" id="ptAc" href="#chords">Ver acordes</a><a class="btn" id="ptSp" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Spotify \u2197</a><button class="btn fl" type="button" id="ptNext" aria-label="Portada siguiente">\u203A</button></div></div>') : "", "</section>");
+  }, lyLocal2 = function(sg) {
+    const t = S.local[sg.id];
+    if (!t) return "";
+    const out = t.split("\n").filter((l) => !/^\s*[#{|]/.test(l) && !/-{4,}/.test(l)).map((l) => {
+      const x = l.replace(/\[[^\]]*\]/g, "").trimEnd();
+      return l.trim() && !x.trim() ? null : x;
+    }).filter((l) => l != null).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    return out.length > 40 ? out : "";
+  }, lyPick2 = function(list, title, artist) {
+    const t = lyN(title), a = lyN(artist), seen = /* @__PURE__ */ new Set();
+    return list.map((r) => {
+      const rt = lyN(r.trackName || r.name), ra = lyN(r.artistName), ok = r.plainLyrics && ra && rt && (ra === a || ra.includes(a) || a.includes(ra)) && (rt === t || rt.startsWith(t + " ") || t.startsWith(rt + " "));
+      return ok ? { r, p: (rt === t ? 4 : 0) + (ra === a ? 2 : 0) - (/\blive\b|en vivo|directo|karaoke|remix|demo/i.test((r.trackName || "") + " " + (r.albumName || "")) ? 3 : 0) } : null;
+    }).filter(Boolean).sort((x, y) => y.p - x.p).map((x) => x.r).filter((r) => {
+      const k = lyN(r.plainLyrics).slice(0, 400);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, lyOpen2 = function(id) {
+    S.prefs.stLy = true;
+    save();
+    openStage2(id);
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2, lyLocal = lyLocal2, lyPick = lyPick2, lyOpen = lyOpen2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2282,7 +2319,7 @@ var _a, _b;
   };
   const MERCH = [["rostro", "El rostro primate"], ["logo-circulo", "Logo \xB7 sello"], ["logo-chaqueta", "Logo \xB7 chaqueta Sgt."], ["logo-crema", "Logo \xB7 sello crema"], ["logo-arco", "Logo \xB7 arco"], ["voz", "Primate a la voz"], ["guitarra", "Primate a la guitarra"], ["bajo", "Primate al bajo"], ["teclas", "Primate a las teclas"], ["bateria", "Primate a la bater\xEDa"], ["bateria-gafas", "Bater\xEDa con gafas"], ["carlos", "Logo de Carlitos"], ["carlos-sin-fondo", "Logo de Carlitos \xB7 sin fondo"], ["bowie", "The Primates \xB7 Bowie"], ["bowie-teclas", "Bowie primate \xB7 teclas"], ["carlos-bowie", "Carlitos \xB7 Bowie a la bater\xEDa"], ["psicodelico", "Logo psicod\xE9lico"], ["pati-40", "The Primates 40 \xB7 Pati"], ["primatillos", "The Primatillos"], ["primatillos-color", "The Primatillos \xB7 color"], ["cartel-10", "Cartel del 10\xBA aniversario"]];
   V.fotos = () => '<section class="band"><div class="wrap"><h2>Fotos y logos</h2><p class="lead">Fotos de la banda y, debajo, logos, merchan y carteles.</p>\n<h3>La banda</h3><div class="ph" style="margin-bottom:28px">\n<figure><img loading="lazy" decoding="async" src="img/banda.webp" data-full="img/banda.webp" alt="Los Primates en Sonic Boom"><figcaption><span>Sonic Boom</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/ilustracion.webp" data-full="img/ilustracion.webp" alt="Ilustraci\xF3n de la banda como chimpanc\xE9s"><figcaption><span>Versi\xF3n primate</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/logo.webp" data-full="img/logo.webp" alt="Logo de The Primates" style="object-fit:contain;background:#000"><figcaption><span>Logo</span></figcaption></figure></div>\n<div class="drop" id="drop"><p style="margin:0 0 12px"><b>Arrastra aqu\xED m\xE1s fotos</b> o</p><label class="btn pri">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>\n<div class="row" style="justify-content:center;margin-top:12px"><label class="f" style="display:flex;align-items:center;gap:8px">\xC1lbum <select id="alb"><option>Conciertos</option><option>Ensayos</option><option>Carteles y dise\xF1os</option><option>Merchan</option><option>Otros</option></select></label></div>\n<p class="small mut" style="margin:12px 0 0" id="phNote">Las fotos que subas las ver\xE1 toda la banda.</p></div>\n<div id="phs" style="margin-top:24px"></div>\n<h3 style="margin-top:36px">Logos y dise\xF1os</h3><div class="ph merch">'.concat(MERCH.map(([f, t]) => '<figure><img src="img/merch/'.concat(f, '.webp" data-full="img/merch/').concat(f, '.webp" alt="').concat(esc(t), '" loading="lazy"><figcaption><span>').concat(esc(t), "</span></figcaption></figure>")).join(""), "</div></div></section>");
-  V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Lo que sub\xEDs se guarda para toda la banda y el servidor guarda un historial de cambios. Esta copia es un extra: guarda en texto todo lo que hay en este navegador, por si quer\xE9is tenerlo aparte.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst" title="Solo en este navegador: vuelve a cargar lo que hay compartido con la banda">Reiniciar este navegador</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
+  V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Lo que sub\xEDs se guarda para toda la banda y el servidor guarda un historial de cambios. Esta copia es un extra: guarda en texto todo lo que hay en este navegador, por si quer\xE9is tenerlo aparte.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst" title="Solo en este navegador: vuelve a cargar lo que hay compartido con la banda y borra las letras importadas aqu\xED">Reiniciar este navegador</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
   const NX_SUB = [[["historia", "Historia"], ["fotos", "Fotos y logos"], ["garden", "Charlie\u2019s Garden"]], [["setlist", "Setlist"], ["chords", "Acordes"]]];
   const NX_IN = {};
   NX_SUB.forEach((g) => g.forEach(([k]) => NX_IN[k] = g[0][0]));
@@ -2737,6 +2774,7 @@ var _a, _b;
       try {
         localStorage.removeItem(KEY);
         localStorage.removeItem("primates.sxh");
+        localStorage.removeItem("primates.lyr");
       } catch (x) {
       }
       location.reload();
@@ -4062,8 +4100,6 @@ var _a, _b;
     con: ["conciertos", "list"],
     songs: ["songs", "list"],
     studio: ["studio", "map"],
-    local: ["local", "map"],
-    lcapo: ["localCapo", "map"],
     maps: ["maps", "map"],
     spot: ["spotify", "map"],
     chfy: ["chordify", "map"],
@@ -4460,6 +4496,118 @@ var _a, _b;
         }
       }).observe(tir);
     }
+  };
+  const LY_API = "https://lrclib.net/api/search", LY_KEY = "primates.lyr";
+  let LY = {};
+  try {
+    LY = JSON.parse(localStorage.getItem(LY_KEY)) || {};
+  } catch (e) {
+    LY = {};
+  }
+  const lySave = () => {
+    try {
+      localStorage.setItem(LY_KEY, JSON.stringify(LY));
+    } catch (e) {
+    }
+  };
+  const lyN = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/['’‘`"“”]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/^ ?the /, "").trim();
+  const lyClean = (s) => String(s || "").replace(/\([^)]*\)/g, " ").replace(/["“”]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+  const lySig = (sg) => lyN(sg.title) + "|" + lyN(sg.artist);
+  const lyWait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function lyAsk(params, left = 2) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), 12e3);
+    try {
+      const r = await fetch(LY_API + "?" + new URLSearchParams(params), { referrerPolicy: "no-referrer", credentials: "omit", signal: ac ? ac.signal : void 0 });
+      if ((r.status === 429 || r.status === 503) && left > 0) {
+        clearTimeout(tm);
+        await lyWait(Math.min(10, Math.max(2, +r.headers.get("retry-after") || 0)) * 1e3);
+        return lyAsk(params, left - 1);
+      }
+      if (!r.ok) throw new Error("http " + r.status);
+      const j = await r.json();
+      return Array.isArray(j) ? j : [];
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+  async function lyFind(title, artist, n) {
+    const t = lyClean(title), a = lyClean(artist);
+    let c = lyPick2(await lyAsk({ track_name: t, artist_name: a }), t, a);
+    if (!c.length) c = lyPick2(await lyAsk({ q: t + " " + a.split(/ & | y /)[0] }), t, a);
+    if (!c.length) return null;
+    const r = c[n % c.length];
+    return { t: r.plainLyrics.trim(), v: [r.trackName, r.artistName, r.albumName].filter(Boolean).join(" \xB7 "), of: c.length };
+  }
+  async function lyGet(sg, n) {
+    n = n || 0;
+    const parts = sg.title.split(" / "), got = [];
+    for (const p of parts) {
+      const g = await lyFind(p, sg.artist, n);
+      if (g) got.push(parts.length > 1 ? __spreadProps(__spreadValues({}, g), { t: p.toUpperCase() + "\n\n" + g.t }) : g);
+    }
+    if (!got.length) return null;
+    return LY[sg.id] = { s: lySig(sg), n, t: got.map((g) => g.t).join("\n\n\n"), v: got.map((g) => g.v).join(" + "), of: Math.max(...got.map((g) => g.of)), miss: got.length < parts.length ? 1 : 0 }, lySave(), LY[sg.id];
+  }
+  const lyHave = (sg) => {
+    const c = LY[sg.id];
+    return c && c.s === lySig(sg) ? c : null;
+  };
+  let lyPre = false;
+  async function lyPrefetch() {
+    if (lyPre) return;
+    lyPre = true;
+    for (const id of stageList2()) {
+      const sg = song(id);
+      if (!sg || lyLocal2(sg) || lyHave(sg)) continue;
+      await lyWait(1200);
+      try {
+        await lyGet(sg);
+      } catch (e) {
+        lyPre = false;
+        return;
+      }
+    }
+  }
+  const lyBody = (t, foot) => '<div class="ly" style="--fs:'.concat(S.prefs.fs + 10, 'px">').concat(t.split("\n").map((l) => l.trim() ? "<p>".concat(esc(l), "</p>") : '<p class="gap"></p>').join(""), '</div><div class="ly-ft">').concat(foot, "</div>");
+  const lyMsg = (h, again) => {
+    const sg = song(stId);
+    $("#stBody").innerHTML = '<div class="ly-ft" style="font-size:20px"><p>'.concat(h, '</p><div class="row">').concat(again ? '<button class="btn" id="lyRe">Reintentar</button>' : "", '<a class="btn" href="https://www.musixmatch.com/search?query=').concat(encodeURIComponent(sg.artist + " " + sg.title), '" target="_blank" rel="noopener noreferrer">Buscar en Musixmatch \u2197</a></div></div>');
+    const b = $("#lyRe");
+    if (b) b.onclick = () => lyDraw(sg);
+  };
+  async function lyDraw(sg, n) {
+    const mine = n == null && lyLocal2(sg);
+    if (mine) {
+      $("#stBody").innerHTML = lyBody(mine, "<p>Letra importada por la banda.</p>");
+      return;
+    }
+    let c = n == null ? lyHave(sg) : null;
+    if (!c) {
+      $("#stBody").innerHTML = '<div class="ly-ft" style="font-size:20px" role="status"><p>Buscando la letra\u2026</p></div>';
+      const here = () => stId === sg.id && S.prefs.stLy && $("#stage").classList.contains("on");
+      try {
+        c = await lyGet(sg, n);
+      } catch (e) {
+        if (here()) lyMsg(navigator.onLine === false ? "Sin conexi\xF3n, y esta letra a\xFAn no est\xE1 guardada en este dispositivo." : "No se ha podido conectar con LRCLIB.", true);
+        return;
+      }
+      if (!here()) return;
+      if (!c) return lyMsg("LRCLIB no tiene la letra de este tema. Puedes importarla desde su ficha, en la pesta\xF1a Letra.");
+    }
+    $("#stBody").innerHTML = lyBody(c.t, "<p>Letra de LRCLIB, escrita por usuarios: puede tener errores. Versi\xF3n: ".concat(esc(c.v), ".").concat(c.miss ? " Falta una parte del popurr\xED." : "", "</p>").concat(c.of > 1 ? '<button class="btn" id="lyAlt">Probar otra versi\xF3n</button>' : ""));
+    $("#stBody").scrollTop = 0;
+    const b = $("#lyAlt");
+    if (b) b.onclick = () => {
+      stopScroll2();
+      lyDraw(sg, (c.n + 1) % c.of);
+    };
+    lyPrefetch();
+  }
+  $("#stLy").onclick = () => {
+    S.prefs.stLy = !S.prefs.stLy;
+    save();
+    stopScroll2();
+    drawStage2();
   };
   route2();
   window.__jungleOk = 1;
