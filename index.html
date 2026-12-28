@@ -201,9 +201,6 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);max-w
 dialog[open]{animation:pop .35s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
 dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(8px)}
-.lab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:980px){.lab{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.lab{grid-template-columns:1fr}}
-.lab .col{background:var(--alt);border-radius:20px;padding:14px;display:grid;gap:10px;align-content:start}
 .idea{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px;background:var(--alt)}
 /* movimiento */
@@ -310,7 +307,7 @@ img.mav{display:inline-block;width:1.3em!important;height:1.3em!important;min-wi
 .fx-spn{margin-top:6px}
 .lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;cursor:pointer;text-decoration:underline}
 @media (max-width:600px){.fx-spart{flex-basis:64px;height:64px;font-size:30px}.fx-spmeta b{font-size:16px}}
-/* ===== Aula · Ensayos · Votaciones ===== */
+/* ===== Practicar · Ensayos ===== */
 .ax-sp{border-radius:16px;overflow:hidden;background:var(--alt);height:152px}.ax-sp iframe{width:100%;height:152px;border:0;display:block}
 .ax-met{display:flex;flex-direction:column;gap:12px}
 .ax-bpm{display:flex;align-items:center;justify-content:center;gap:6px}
@@ -352,19 +349,8 @@ img.mav{display:inline-block;width:1.3em!important;height:1.3em!important;min-wi
 .ax-a.ok{background:color-mix(in srgb,#34c759 18%,transparent)}.ax-a.ok span{color:light-dark(#1f7a37,#30d158)}
 .ax-a.no{background:color-mix(in srgb,var(--warn) 14%,transparent)}.ax-a.no span{color:var(--warn)}
 .ax-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;max-height:220px;overflow:auto;color:var(--ink);font-size:15px;padding:6px 0}
-.ax-rank{list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:12px;counter-reset:r}
-.ax-rank>li{display:grid;grid-template-columns:28px minmax(0,1fr) 120px 44px;gap:4px 10px;align-items:center;counter-increment:r}
-.ax-rank>li::before{content:counter(r);font-weight:800;color:var(--mut);font-size:18px}
-.ax-rk{display:flex;flex-direction:column;min-width:0}
-.ax-bar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.ax-bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .4s var(--ease)}
-.ax-n{font-variant-numeric:tabular-nums;text-align:right}
-.ax-voters{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}
-.ax-voters button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--alt);color:var(--mut);min-height:28px}
-.ax-voters button.on{background:var(--acc);color:#fff}
-@media (max-width:600px){.ax-rank>li{grid-template-columns:24px minmax(0,1fr) 40px}.ax-bar{grid-column:2/-1;grid-row:2}.ax-n{grid-row:1;grid-column:3}.ax-voters{grid-column:1/-1}}
 input[type=url],input[type=date],input[type=time]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px;min-height:42px;font-family:inherit}
 
-.ax-voters button{display:inline-flex;align-items:center;gap:5px;padding-left:4px}
 .fx-mus span{display:inline-flex;align-items:center;gap:4px}
 
 .cx-me{margin-bottom:14px}
@@ -589,6 +575,18 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
  .pt-ac .btn{flex:0 1 auto}
 }
 @media(max-width:360px){.pt-ac{gap:6px}.pt-ac .btn:not(.fl){padding:9px 10px;font-size:13.5px}}
+/* ===== Menú de 5 bloques y subsecciones ===== */
+.nx-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 24px;padding:6px 16px}
+.nx-sub a{color:var(--mut);font-size:15px;font-weight:500;line-height:44px;white-space:nowrap}
+.nx-sub a[aria-current=page]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
+.nx-sub.dark{background:#000}.nx-sub.dark a{color:#a1a1a6}.nx-sub.dark a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 #fff}
+@media(max-width:760px){nav.tabs{justify-content:space-between;gap:0}nav.tabs a{padding:9px 12px}}
+@media(max-width:430px){nav.tabs a{padding:9px 6px}}
+@media(max-width:360px){nav.tabs a{padding:9px 4px;font-size:12.5px;letter-spacing:-.01em}.nx-sub{column-gap:14px}.nx-sub a{font-size:14px}}
+@media(max-width:480px){.fx-tabs{width:100%;justify-content:space-between}.fx-tabs button{padding:8px 9px;font-size:14px}}
+@media(max-width:360px){.fx-tabs{gap:0}.fx-tabs button{padding:8px 6px;font-size:13px}}
+.nx-fil{justify-content:space-between;gap:10px 16px;margin-bottom:8px}
+.nx-more{margin:0 0 18px}.nx-more summary{cursor:pointer;color:var(--acc);line-height:36px}
 </style>
 <script>addEventListener("error", function(e) {
   if (window.__jungleOk) return;
@@ -604,10 +602,10 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <header class="top"><div class="wrap">
   <a class="brand" href="#historia"><img src="img/logo.webp" alt="" width="30" height="30"><span>The Jungle <small class="brand-sub">The Primates</small></span></a>
   <nav class="tabs" id="tabs" aria-label="Secciones">
-    <a href="#historia">Historia</a><a href="#setlist">Setlist</a><a href="#conciertos">Conciertos</a><a href="#chords">Acordes</a><a href="#fotos">Fotos y logos</a><a href="#estudio">Estudio</a><a href="#aula">Aula</a><a href="#ensayos">Ensayos</a><a href="#composicion">Composición</a><a href="#garden">Charlie’s Garden</a><a href="#lab">Lab</a>
+    <a href="#historia">La banda</a><a href="#setlist">Temas</a><a href="#ensayos">Ensayos</a><a href="#conciertos">Conciertos</a><a href="#ideas">Ideas</a>
   </nav>
 </div></header>
-<main id="app">
+<main id="app"><nav class="nx-sub dark" aria-label="Dentro de este bloque"><a href="#historia" aria-current="page">Historia</a><a href="#fotos">Fotos y logos</a><a href="#garden">Charlie’s Garden</a></nav>
 <section class="pt" id="pt" style="--pb:#19516b;--pa:#e5d4ba"><div class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="480" height="480"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>
 <h1>7 primates, una banda.</h1></div>
 <img class="pt-esc" id="ptEsc" src="img/banda-1000.webp" srcset="img/banda-1000.webp 1000w,img/banda-2000.webp 2000w" sizes="(max-width:1100px) 100vw,1100px" width="2000" height="1360" decoding="async" alt="Papá Primate, Manu, Álex, Joako, Jimmy, Pablito y Carlitos, siete primates apoyados en una pared de ladrillo">
@@ -638,8 +636,8 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <p class="small mut">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al día del mensaje; corregidme si no cuadran.</p></details>
 </div></section>
 <section class="band"><div class="wrap">
-<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del capítulo «SGT» y del chat. Roles generales: quién canta o hace el solo en cada tema va en Estudio.</p>
-<div class="members"><article class="card mem rv"><img src="img/papa.webp" alt="Avatar de Papá Primate" width="76" height="76" loading="lazy"><div><h3>Papá Primate</h3><div class="role">Batería (y multiinstrumentista)</div><p>La presencia tutelar. Llega tarde a los ensayos, pero cuando se sienta convierte «el puré sonoro en groove». Escucha el tema con cascos, decodifica la batería y la clava. Ya descargaba amplis en los noventa.</p></div></article><article class="card mem rv"><img src="img/manu.webp" alt="Avatar de Manu" width="76" height="76" loading="lazy"><div><h3>Manu</h3><div class="role">Voz</div><p>Nuestro Portu, el último en llegar: vino para un fin de semana y se quedó. Anti-postureo, humor punzante y manos de artificiero con todos los cacharros de la sala. Debutó como vocalista en la Sala Caravan; de su repertorio, «La Mataré» y la empinadísima «Creep».</p></div></article><article class="card mem rv"><img src="img/alex.webp" alt="Avatar de Álex" width="76" height="76" loading="lazy"><div><h3>Álex</h3><div class="role">Voz y guitarra rítmica y solista</div><p>El frontman. Creó el grupo en 2015, lo toca todo y lo canta con descaro punky. Su Fender va anclada en el 10. Para el bis: Proud Mary, Bobby Jean, Sympathy for the Devil y Knockin’ on Heaven’s Door.</p></div></article><article class="card mem rv"><img src="img/joako.webp" alt="Avatar de Joako" width="76" height="76" loading="lazy"><div><h3>Joako</h3><div class="role">Guitarra melódica, arreglos y producción</div><p>El verso suelto en el exilio neerlandés. Analista del sonido, cautivo de la síncopa, compositor y productor. Culpable de la primera púa y del primer Sol mayor de Jimmy.</p></div></article><article class="card mem rv"><img src="img/jimmy.webp" alt="Avatar de Jimmy" width="76" height="76" loading="lazy"><div><h3>Jimmy</h3><div class="role">Teclados y sintes (CK61), guitarra y organización</div><p>Jaime. Se compró una Strato en Wallapop en 2015, aprendió Smoke on the Water y ya no paró. Reserva la sala, monta el setlist y escribe la crónica. «Jimmy, tú haces que esto pase», según Pablo.</p></div></article><article class="card mem rv"><img src="img/pablito.webp" alt="Avatar de Pablito" width="76" height="76" loading="lazy"><div><h3>Pablito</h3><div class="role">Bajo</div><p>Oído irritantemente fino y versatilidad garajera. Si baja la mirada y empieza el baile pendular, «está sonando». Su kriptonita: tocar Hotel California por tercera vez. Asignatura pendiente: cantar Don’t Let Me Down.</p></div></article><article class="card mem rv"><img src="img/carlitos.webp" alt="Avatar de Carlitos" width="76" height="76" loading="lazy"><div><h3>Carlitos</h3><div class="role">Piano, teclados y batería · el primate junior</div><p>Carlos, hijo de Pablo. Se estrenó con la banda en el verano de 2024 y fue presentado como nuevo miembro en el 10º aniversario: batería en Rock and Roll y piano en el resto.</p></div></article></div>
+<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del capítulo «SGT» y del chat. Roles generales: quién canta o hace el solo en cada tema va en su ficha, en la pestaña Arreglo.</p>
+<div class="members"><article class="card mem rv"><img src="img/papa.webp" alt="Avatar de Papá Primate" width="76" height="76" loading="lazy"><div><h3>Papá Primate</h3><div class="role">Batería (y multiinstrumentista)</div><p>La presencia tutelar. Llega tarde a los ensayos, pero cuando se sienta convierte «el puré sonoro en groove». Escucha el tema con cascos, decodifica la batería y la clava. Ya descargaba amplis en los noventa.</p></div></article><article class="card mem rv"><img src="img/manu.webp" alt="Avatar de Manu" width="76" height="76" loading="lazy"><div><h3>Manu</h3><div class="role">Voz</div><p>Nuestro Portu, el último en llegar: vino para un fin de semana y se quedó. Anti-postureo, humor punzante y manos de artificiero con todos los cacharros de la sala. Debutó como vocalista en la Sala Caravan; de su repertorio, «La Mataré» y la empinadísima «Creep».</p></div></article><article class="card mem rv"><img src="img/alex.webp" alt="Avatar de Álex" width="76" height="76" loading="lazy"><div><h3>Álex</h3><div class="role">Voz y guitarra rítmica y solista</div><p>El frontman. Creó el grupo en 2015, lo toca todo y lo canta con descaro punky. Su Fender va anclada en el 10. Para el bis: Proud Mary, Bobby Jean, Sympathy for the Devil y Knockin’ on Heaven’s Door.</p></div></article><article class="card mem rv"><img src="img/joako.webp" alt="Avatar de Joako" width="76" height="76" loading="lazy"><div><h3>Joako</h3><div class="role">Guitarra melódica, arreglos y producción</div><p>El verso suelto en el exilio neerlandés. Analista del sonido, cautivo de la síncopa, compositor y productor. Culpable de la primera púa y del primer Sol mayor de Jimmy.</p></div></article><article class="card mem rv"><img src="img/jimmy.webp" alt="Avatar de Jimmy" width="76" height="76" loading="lazy"><div><h3>Jimmy</h3><div class="role">Teclados y sintes (CK61), guitarra y organización</div><p>Jaime. Se compró una Strato en Wallapop en 2015, aprendió Smoke on the Water y ya no paró. Reserva la sala, monta el setlist y escribe la crónica. «Jimmy, tú haces que esto pase», según Pablo.</p></div></article><article class="card mem rv"><img src="img/pablito.webp" alt="Avatar de Pablito" width="76" height="76" loading="lazy"><div><h3>Pablito</h3><div class="role">Bajo</div><p>Oído irritantemente fino y versatilidad garajera. Si baja la mirada y empieza el baile pendular, «está sonando». Su kriptonita: tocar Hotel California por tercera vez. Asignatura pendiente: cantar Don’t Let Me Down.</p></div></article><article class="card mem rv"><img src="img/carlitos.webp" alt="Avatar de Carlitos" width="76" height="76" loading="lazy"><div><h3>Carlitos</h3><div class="role">Piano, teclados y batería · el primate junior</div><p>Carlos, hijo de Pablo. Se estrenó con la banda en el verano de 2024 y fue presentado como nuevo miembro en el 10º aniversario: batería en Rock and Roll y piano en el resto.</p><a class="btn" href="#garden" style="margin-top:12px">Entrar en Charlie’s Garden</a></div></article></div>
 </div></section></main>
 <footer><div class="wrap row" style="justify-content:space-between">The Jungle · la web de The Primates · Sgt. Primate's Lonely Hearts Club Band · desde 2015 <a href="#datos">Copia de seguridad de los datos</a></div></footer>
 
@@ -658,6 +656,6 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <div id="lb" role="dialog" aria-label="Foto ampliada"><img loading="lazy" decoding="async" alt=""></div>
 <dialog id="dlg"></dialog>
 
-<script src="app.js?v=433a0ccc46"></script>
+<script src="app.js?v=24005fa910"></script>
 </body>
 </html>
