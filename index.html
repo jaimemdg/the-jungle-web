@@ -587,6 +587,11 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 @media(max-width:360px){.fx-tabs{gap:0}.fx-tabs button{padding:8px 6px;font-size:13px}}
 .nx-fil{justify-content:space-between;gap:10px 16px;margin-bottom:8px}
 .nx-more{margin:0 0 18px}.nx-more summary{cursor:pointer;color:var(--acc);line-height:36px}
+.ly{font-size:var(--fs,28px);line-height:1.4;font-weight:600;max-width:34em;margin:0 auto}
+.ly p{margin:0;padding-left:.6em;text-indent:-.6em;overflow-wrap:anywhere}
+.ly .gap{height:.9em}
+.ly-ft{max-width:44em;margin:32px auto 0;color:#98989d;font-size:14px}
+#stage.lyr #stUp,#stage.lyr #stDn{display:none}
 </style>
 <script>addEventListener("error", function(e) {
   if (window.__jungleOk) return;
@@ -647,6 +652,7 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
     <div class="ttl" id="stTtl"></div>
     <button id="stDn" aria-label="Transponer abajo">−½</button><button id="stUp" aria-label="Transponer arriba">+½</button>
     <button id="stFs" aria-label="Letra más pequeña">A−</button><button id="stFl" aria-label="Letra más grande">A+</button>
+    <button id="stLy">Letra</button>
     <button id="stScroll">▶ Scroll</button>
     <button id="stNext" aria-label="Canción siguiente">›</button>
     <button id="stX" aria-label="Salir del modo escenario">✕</button>
@@ -656,6 +662,6 @@ ol.sl>li{contain-intrinsic-size:auto 120px}
 <div id="lb" role="dialog" aria-label="Foto ampliada"><img loading="lazy" decoding="async" alt=""></div>
 <dialog id="dlg"></dialog>
 
-<script src="app.js?v=24005fa910"></script>
+<script src="app.js?v=ff5074f2dd"></script>
 </body>
 </html>
