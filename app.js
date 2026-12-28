@@ -260,35 +260,30 @@ var _a, _b;
       const p = parseCh(s.replace(/7M/, "maj7"));
       return p ? diagram2(p, s, inst) : '<figure><div class="small" style="width:92px;padding:30px 0">Sin diagrama</div><figcaption>'.concat(esc(s), "</figcaption></figure>");
     }).join(""), "</div>") : '<p class="small mut">La cifra es sobre todo riffs y tablatura: no hay lista de acordes fiable.</p>', "\n  ").concat(x.n ? '<p class="small" style="margin:10px 0 6px">'.concat(esc(x.n), "</p>") : "", '\n  <div class="row small" style="gap:6px">').concat(x.s.map((s) => '<a class="pill '.concat(s.st === "ok" ? "acc" : "", '" href="').concat(esc(s.u), '" target="_blank" rel="noopener noreferrer" title="').concat(esc(STL[s.st]), '">').concat(esc(s.p)).concat(/simplificada/.test(s.u) ? " (simplificada)" : "", " \u2197 \xB7 ").concat(esc(STL[s.st]), "</a>")).join(""), "</div></div>")).join(""), '\n  <p class="small mut" style="margin:12px 0 0">Datos de referencia de la cifra publicada. No cambian el tono ni el arreglo de la banda.</p></details>');
-  }, labSync2 = function() {
-    const sl = S.setlist.map(song).filter(Boolean).map((s) => "-" + slug(s.title) + "-");
-    let ch = 0;
-    (S.lab || []).forEach((l) => {
-      if (!l || l.auto || l.status !== "Idea" && l.status !== "Probando") return;
-      const k = slug(l.title || "");
-      if (k.length > 2 && sl.some((t) => t.includes("-" + k + "-"))) {
-        l.status = "Listo";
-        l.auto = 1;
-        ch = 1;
-      }
-    });
-    if (ch) save();
+  }, nxSub2 = function(v) {
+    const g = NX_SUB.find((g2) => g2.some(([k]) => k === v));
+    if (!g) return;
+    app.insertAdjacentHTML("afterbegin", '<nav class="nx-sub'.concat(v === "historia" ? " dark" : "", '" aria-label="Dentro de este bloque">').concat(g.map(([k, l]) => '<a href="#'.concat(k, '"').concat(k === v ? ' aria-current="page"' : "", ">").concat(l, "</a>")).join(""), "</nav>"));
   }, route2 = function() {
     const h = (location.hash || "#historia").slice(1);
     let [v, ...rest] = h.split("-");
     let id = rest.join("-");
+    if (NX_OLD[v]) {
+      [v, id] = NX_OLD[v](id);
+      rest = id ? id.split("-") : [];
+      history.replaceState(null, "", "#" + v + (id ? "-" + id : ""));
+    }
     if (!V[v]) {
       v = "historia";
       id = "";
     }
     if (v === "chords" && !id) id = S.view.last || "";
-    if (v === "estudio" && !id) id = S.view.stu || "";
-    if (v === "aula" && !id) id = S.view.aula || "";
     const go = () => {
       try {
         app.innerHTML = V[v](id);
         typeof viewHead2 === "function" && viewHead2(v);
-        document.querySelectorAll("#tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+        nxSub2(v);
+        document.querySelectorAll("#tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (NX_IN[v] || v) ? "page" : "false"));
         stopScroll2();
         B[v] && B[v](id);
         reveal2();
@@ -511,8 +506,8 @@ var _a, _b;
     rerender();
   }, labDialog2 = function(l) {
     const d = $("#dlg"), isNew = !l;
-    l = l || { title: "", type: "Tema nuevo", status: "Idea", songs: "", notes: "" };
-    d.innerHTML = '<form method="dialog" id="lf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Nueva idea" : "Editar idea", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(l.title), '"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(["Tema nuevo", "Medley", "Arreglo", "Intro / transici\xF3n"].map((o) => "<option ".concat(l.type === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label>\n<label class="f">Estado <select name="status">').concat(["Idea", "Probando", "Listo", "Descartado"].map((o) => "<option ".concat(l.status === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label></div>\n<label class="f">Propone <select name="by"><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(l.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Canciones (separadas por ; en orden)<input type="text" name="songs" value="').concat(esc(l.songs), '" placeholder="Ej.: Get Back; Come Together"></label>\n<label class="f">Notas (tono, enlaces, qui\xE9n lo propone\u2026)<textarea name="notes" style="font-family:inherit;font-size:16px">').concat(esc(l.notes), '</textarea></label>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    l = l || { title: "", type: "Tema nuevo", status: "Idea", songs: "", notes: "", by: cxMe() };
+    d.innerHTML = '<form method="dialog" id="lf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Tema para tocar" : "Editar tema para tocar", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(l.title), '"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(["Tema nuevo", "Medley", "Arreglo", "Intro / transici\xF3n"].map((o) => "<option ".concat(l.type === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label>\n<label class="f">Estado <select name="status">').concat(Object.entries(NX_ST).map(([k, o]) => '<option value="'.concat(k, '" ').concat(nxSt(l) === k ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label></div>\n<label class="f">Propone <select name="by"><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(l.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Canciones (separadas por ; en orden)<input type="text" name="songs" value="').concat(esc(l.songs), '" placeholder="Ej.: Get Back; Come Together"></label>\n<label class="f">Notas (tono, enlaces, qui\xE9n lo propone\u2026)<textarea name="notes" style="font-family:inherit;font-size:16px">').concat(esc(l.notes), '</textarea></label>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
     d.showModal();
     d.querySelector("#lf").onsubmit = (e) => {
       const v = e.submitter && e.submitter.value;
@@ -613,7 +608,7 @@ var _a, _b;
         used.set(n, { r: ((p.r + c.shift) % 12 + 12) % 12, q: p.q, b: p.b == null ? null : ((p.b + c.shift) % 12 + 12) % 12 });
       }
     }));
-    return '<div class="fx-keys">\n   <div><b>Tonalidad original</b><span>'.concat(esc(c.orig), "</span><small>Grabaci\xF3n de referencia</small></div>\n   <div><b>Tonalidad de ensayo</b><span>").concat(st.tono ? esc(st.tono) : c.t ? esc(c.sound) : "\u2014", "</span><small>").concat(st.tono ? "Fijada en Estudio" : c.t ? "Por la transposici\xF3n guardada" : '<em style="color:var(--warn);font-style:normal">Pendiente de confirmar</em>', "</small></div>\n   <div><b>Capo de la banda</b><span>").concat(c.capo || "Sin capo", "</span><small>").concat(c.capo ? "Formas en " + esc(c.shapes) : "Pendiente si la guitarra lo usa", '</small></div>\n   <div><b>Afinaci\xF3n</b><span style="font-size:16px">').concat(R.tun && R.tun !== "standard" ? esc(R.tun) : "Est\xE1ndar", "</span><small>").concat(R.tun ? "Seg\xFAn la cifra publicada" : "Pendiente de confirmar").concat(R.sh ? " \xB7 formas " + esc(R.sh) + (R.capo ? " con capo " + R.capo : "") : "", '</small></div>\n  </div>\n  <div class="tools" role="toolbar" aria-label="Herramientas del mapa">\n   <div class="grp"><span class="lbl">Tono</span><button class="btn" data-fxt="-1" aria-label="Bajar medio tono">\u2212\xBD</button><span class="val">').concat(c.t > 0 ? "+" : "").concat(c.t, '</span><button class="btn" data-fxt="1" aria-label="Subir medio tono">+\xBD</button><button class="btn" data-fxt="0" title="Volver al tono guardado">\u21BA</button></div>\n   <div class="grp"><span class="lbl">Capo</span><button class="btn" data-fxc="-1" aria-label="Capo abajo">\u2212</button><span class="val">').concat(c.capo, '</span><button class="btn" data-fxc="1" aria-label="Capo arriba">+</button></div>\n   <div class="seg2"><button class="btn ').concat(S.prefs.notation === "en" ? "on" : "", '" data-fxn="en">C D E</button><button class="btn ').concat(S.prefs.notation === "lat" ? "on" : "", '" data-fxn="lat">Do Re Mi</button></div>\n   <div class="seg2"><button class="btn ').concat(inst === "guitar" ? "on" : "", '" data-fxi="guitar">Guitarra</button><button class="btn ').concat(inst === "piano" ? "on" : "", '" data-fxi="piano">Teclado</button></div>\n   <div class="grp"><button class="btn ').concat(ed ? "on" : "", '" id="fxEdit">').concat(ed ? "\u2713 Terminar edici\xF3n" : "\u270E Editar mapa", '</button><button class="btn pri" id="fxStageBtn">Escenario</button></div>\n  </div>\n  ').concat(ed ? '<p class="small" style="margin:12px 0 0">Escribe los acordes en el tono original: la transposici\xF3n se aplica sola. Rellena compases, repeticiones y din\xE1mica solo cuando la banda los haya decidido. Se guarda al escribir.</p>' : "", '\n  <div class="fx-map" id="fxMap">').concat(ed ? m.secs.map((s, i) => fxEditCard2(s, i, m.secs.length)).join("") + '<article class="fx-sec" style="--c:#8e8e93;justify-content:center;align-items:center"><button class="btn pri" id="fxAdd">\uFF0B A\xF1adir secci\xF3n</button>'.concat(((_a2 = S.maps) == null ? void 0 : _a2[sg.id]) ? '<button class="btn" id="fxReset" style="margin-top:8px">Volver al mapa inicial</button>' : "", "</article>") : m.secs.map((s) => fxCard2(sg, s, c, voc)).join(""), '</div>\n  <div class="fx-legend">').concat(Object.values(FX_TYPES).map(([l, col]) => '<span style="--c:'.concat(col, '">').concat(l, "</span>")).join(""), '</div>\n  <div class="diag">').concat([...used].map(([n, p]) => diagram2(p, n, inst)).join(""), '</div>\n  <p class="small mut" style="margin-top:12px">An\xE1lisis arm\xF3nico resumido y propio, sin letra ni tablatura. Los acordes se contrastan con ').concat(voc.src.length ? esc(voc.src.join(" y ")) : "las fuentes", ": los subrayados en naranja no aparecen all\xED y conviene revisarlos. Compases, repeticiones, din\xE1mica y entradas quedan \xABpendiente\xBB hasta que la banda los fije en el modo edici\xF3n. Los n\xFAmeros romanos indican la funci\xF3n de cada acorde en la tonalidad.</p>");
+    return '<div class="fx-keys">\n   <div><b>Tonalidad original</b><span>'.concat(esc(c.orig), "</span><small>Grabaci\xF3n de referencia</small></div>\n   <div><b>Tonalidad de ensayo</b><span>").concat(st.tono ? esc(st.tono) : c.t ? esc(c.sound) : "\u2014", "</span><small>").concat(st.tono ? "Fijada en Arreglo" : c.t ? "Por la transposici\xF3n guardada" : '<em style="color:var(--warn);font-style:normal">Pendiente de confirmar</em>', "</small></div>\n   <div><b>Capo de la banda</b><span>").concat(c.capo || "Sin capo", "</span><small>").concat(c.capo ? "Formas en " + esc(c.shapes) : "Pendiente si la guitarra lo usa", '</small></div>\n   <div><b>Afinaci\xF3n</b><span style="font-size:16px">').concat(R.tun && R.tun !== "standard" ? esc(R.tun) : "Est\xE1ndar", "</span><small>").concat(R.tun ? "Seg\xFAn la cifra publicada" : "Pendiente de confirmar").concat(R.sh ? " \xB7 formas " + esc(R.sh) + (R.capo ? " con capo " + R.capo : "") : "", '</small></div>\n  </div>\n  <div class="tools" role="toolbar" aria-label="Herramientas del mapa">\n   <div class="grp"><span class="lbl">Tono</span><button class="btn" data-fxt="-1" aria-label="Bajar medio tono">\u2212\xBD</button><span class="val">').concat(c.t > 0 ? "+" : "").concat(c.t, '</span><button class="btn" data-fxt="1" aria-label="Subir medio tono">+\xBD</button><button class="btn" data-fxt="0" title="Volver al tono guardado">\u21BA</button></div>\n   <div class="grp"><span class="lbl">Capo</span><button class="btn" data-fxc="-1" aria-label="Capo abajo">\u2212</button><span class="val">').concat(c.capo, '</span><button class="btn" data-fxc="1" aria-label="Capo arriba">+</button></div>\n   <div class="seg2"><button class="btn ').concat(S.prefs.notation === "en" ? "on" : "", '" data-fxn="en">C D E</button><button class="btn ').concat(S.prefs.notation === "lat" ? "on" : "", '" data-fxn="lat">Do Re Mi</button></div>\n   <div class="seg2"><button class="btn ').concat(inst === "guitar" ? "on" : "", '" data-fxi="guitar">Guitarra</button><button class="btn ').concat(inst === "piano" ? "on" : "", '" data-fxi="piano">Teclado</button></div>\n   <div class="grp"><button class="btn ').concat(ed ? "on" : "", '" id="fxEdit">').concat(ed ? "\u2713 Terminar edici\xF3n" : "\u270E Editar mapa", '</button><button class="btn pri" id="fxStageBtn">Escenario</button></div>\n  </div>\n  ').concat(ed ? '<p class="small" style="margin:12px 0 0">Escribe los acordes en el tono original: la transposici\xF3n se aplica sola. Rellena compases, repeticiones y din\xE1mica solo cuando la banda los haya decidido. Se guarda al escribir.</p>' : "", '\n  <div class="fx-map" id="fxMap">').concat(ed ? m.secs.map((s, i) => fxEditCard2(s, i, m.secs.length)).join("") + '<article class="fx-sec" style="--c:#8e8e93;justify-content:center;align-items:center"><button class="btn pri" id="fxAdd">\uFF0B A\xF1adir secci\xF3n</button>'.concat(((_a2 = S.maps) == null ? void 0 : _a2[sg.id]) ? '<button class="btn" id="fxReset" style="margin-top:8px">Volver al mapa inicial</button>' : "", "</article>") : m.secs.map((s) => fxCard2(sg, s, c, voc)).join(""), '</div>\n  <div class="fx-legend">').concat(Object.values(FX_TYPES).map(([l, col]) => '<span style="--c:'.concat(col, '">').concat(l, "</span>")).join(""), '</div>\n  <div class="diag">').concat([...used].map(([n, p]) => diagram2(p, n, inst)).join(""), '</div>\n  <p class="small mut" style="margin-top:12px">An\xE1lisis arm\xF3nico resumido y propio, sin letra ni tablatura. Los acordes se contrastan con ').concat(voc.src.length ? esc(voc.src.join(" y ")) : "las fuentes", ": los subrayados en naranja no aparecen all\xED y conviene revisarlos. Compases, repeticiones, din\xE1mica y entradas quedan \xABpendiente\xBB hasta que la banda los fije en el modo edici\xF3n. Los n\xFAmeros romanos indican la funci\xF3n de cada acorde en la tonalidad.</p>");
   }, fxCfUrl2 = function(id) {
     var _a2;
     const o = (_a2 = S.chordify) == null ? void 0 : _a2[id];
@@ -642,10 +637,11 @@ var _a, _b;
   }, fxArrPanel2 = function(sg) {
     const m = fxMap2(sg.id), st = S.studio[sg.id] || {}, mx = st.mx || {};
     const rows = [.../* @__PURE__ */ new Set([...m.secs.map((s) => s.label), ...Object.keys(mx)])];
-    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px">'.concat([["voz", "Voz principal"], ["coros", "Coros"], ["solo", "Solo(s)"], ["inicio", "Qui\xE9n cuenta / arranca"], ["bpm", "BPM de ensayo"], ["tono", "Tono de la banda"]].map(([k, l]) => '<div class="card" style="padding:14px 16px"><div class="small mut">'.concat(l, "</div><b>").concat(st[k] ? esc(st[k]) : '<span style="color:var(--warn);font-weight:500">Pendiente</span>', "</b></div>")).join(""), '</div>\n  <div class="card"><h3 style="margin-top:0">Qui\xE9n toca qu\xE9 en cada secci\xF3n</h3>\n  <div class="scroll"><table class="mx fx-mx"><thead><tr><th>Secci\xF3n</th>').concat(MEMBERS.map((mb) => '<th title="'.concat(esc(mb.role), '">').concat(mnm(mb), "</th>")).join(""), "</tr></thead>\n  <tbody>").concat(rows.map((sec) => "<tr><th>".concat(esc(sec), "</th>").concat(MEMBERS.map((mb) => {
+    const ph = { tono: sg.key ? sg.tr ? nm2(parseCh(sg.key).r + sg.tr, false) : sg.key : "" };
+    return '<p class="small mut" style="margin:0 0 14px">Lo que decid\xEDs para este tema. Se guarda al escribir y lo ve toda la banda.</p>\n  <div class="grid g3" style="margin-bottom:16px"><label class="f">Estado <select data-k="estado">'.concat(["Por empezar", "Sac\xE1ndolo", "Casi", "Listo para directo"].map((o) => "<option ".concat(st.estado === o ? "selected" : "", ">").concat(o, "</option>")).join(""), "</select></label>\n  ").concat([["voz", "Voz principal"], ["coros", "Coros"], ["solo", "Solo(s)"], ["inicio", "Qui\xE9n cuenta / arranca"], ["bpm", "BPM de ensayo"], ["tono", "Tono de la banda"]].map(([k, l]) => '<label class="f">'.concat(l, '<input type="text" data-k="').concat(k, '" value="').concat(esc(st[k] || ""), '" placeholder="').concat(esc(ph[k] || "Por confirmar"), '"></label>')).join(""), '</div>\n  <div class="card"><h3 style="margin-top:0">Qui\xE9n toca qu\xE9 en cada secci\xF3n</h3>\n  <div class="scroll"><table class="mx fx-mx"><thead><tr><th>Secci\xF3n</th>').concat(MEMBERS.map((mb) => '<th title="'.concat(esc(mb.role), '">').concat(mnm(mb), "</th>")).join(""), "</tr></thead>\n  <tbody>").concat(rows.map((sec) => "<tr><th>".concat(esc(sec), "</th>").concat(MEMBERS.map((mb) => {
       var _a2;
       return '<td><input type="text" data-fxsec="'.concat(esc(sec), '" data-fxm="').concat(mb.id, '" value="').concat(esc(((_a2 = mx[sec]) == null ? void 0 : _a2[mb.id]) || ""), '" aria-label="').concat(esc(sec), " \xB7 ").concat(esc(mb.name), '" placeholder="\u2014"></td>');
-    }).join(""), "</tr>")).join(""), '</tbody></table></div>\n  <p class="small mut" style="margin-bottom:0">Es la misma tabla de la pesta\xF1a Estudio: lo que escribas aqu\xED aparece all\xED y en las tarjetas del mapa. Nada est\xE1 asignado de antemano; vac\xEDo significa sin decidir.</p></div>\n  <div class="grid g2" style="margin-top:16px">').concat(MEMBERS.map((mb) => '<div class="card" style="padding:14px 16px;display:flex;gap:12px;align-items:center"><span class="fx-av">'.concat(avatar2(mb), "</span><div><b>").concat(esc(mb.name), '</b><div class="small mut">').concat(esc(mb.role), "</div></div></div>")).join(""), '</div>\n  <div class="row" style="margin-top:14px"><a class="btn" href="#estudio-').concat(esc(sg.id), '">Abrir la ficha completa en Estudio</a></div>');
+    }).join(""), "</tr>")).join(""), '</tbody></table></div>\n  <p class="small mut" style="margin-bottom:0">Lo que escribas aqu\xED aparece tambi\xE9n en las tarjetas del mapa. Vac\xEDo significa sin decidir.</p></div>\n  <div class="grid g2" style="margin-top:16px"><label class="f">Sonidos de Jimmy (CK61: Live Set, capas, split, efectos)<textarea data-k="ck61" placeholder="Ej.: Live Set y capa por confirmar en ensayo">').concat(esc(st.ck61 || ""), '</textarea></label>\n  <label class="f">Notas de ensayo<textarea data-k="notas" placeholder="Cortes, finales, entradas, cosas a repasar\u2026">').concat(esc(st.notas || ""), "</textarea></label></div>");
   }, fxStageDraw2 = function() {
     const sg = song(fxStId), m = fxMap2(fxStId), c = fxCtx2(sg, m), voc = fxVocab2(fxStId), d = $("#fxStage");
     d.innerHTML = '<div class="bar"><div class="ttl">'.concat(esc(sg.title), "<small>").concat(esc(sg.artist), " \xB7 suena en ").concat(esc(c.sound)).concat(c.capo ? " \xB7 capo " + c.capo : "", '</small></div>\n  <button data-fxg="-1" aria-label="Secci\xF3n anterior">\u2039</button><button data-fxg="1" aria-label="Secci\xF3n siguiente">\u203A</button>\n  <button data-fxst="-1" aria-label="Bajar medio tono">\u2212\xBD</button><button data-fxst="1" aria-label="Subir medio tono">+\xBD</button>\n  <button id="fxStClose" style="margin-left:auto">Cerrar</button></div>\n  <div class="fx-map" id="fxStMap">').concat(m.secs.map((s, i) => fxCard2(sg, s, c, voc, true).replace('class="fx-sec"', 'class="fx-sec'.concat(i === fxCur ? " cur" : "", '"'))).join(""), "</div>");
@@ -735,7 +731,7 @@ var _a, _b;
     if (srcs && !srcs.querySelector("button")) srcs.remove();
     else if (srcs) (_a2 = srcs.querySelector(".mut")) == null ? void 0 : _a2.remove();
     letra.insertAdjacentHTML("afterbegin", fxLetraCard2(sg));
-    const tabs = [["mapa", "Mapa musical"], ["tocar", "Tocar"], ["letra", "Letra"], ["arreglo", "Arreglo"]];
+    const tabs = [["mapa", "Mapa"], ["tocar", "Tocar"], ["letra", "Letra"], ["arreglo", "Arreglo"], ["practicar", "Practicar"]];
     S.view.ftab = S.view.ftab || {};
     const cur = S.view.ftab[sg.id] || "mapa";
     col.insertAdjacentHTML("beforeend", fxSpCard2(sg));
@@ -744,11 +740,13 @@ var _a, _b;
     letra.setAttribute("aria-labelledby", "fxt-letra");
     if (cur !== "letra") letra.hidden = true;
     col.append(letra);
-    col.insertAdjacentHTML("beforeend", '<div class="fx-panel" id="fxp-arreglo" role="tabpanel" aria-labelledby="fxt-arreglo" '.concat(cur === "arreglo" ? "" : "hidden", ">").concat(cur === "arreglo" ? fxArrPanel2(sg) : "", "</div>"));
+    col.insertAdjacentHTML("beforeend", '<div class="fx-panel" id="fxp-arreglo" role="tabpanel" aria-labelledby="fxt-arreglo" '.concat(cur === "arreglo" ? "" : "hidden", ">").concat(cur === "arreglo" ? fxArrPanel2(sg) : "", '</div>\n   <div class="fx-panel" id="fxp-practicar" role="tabpanel" aria-labelledby="fxt-practicar" ').concat(cur === "practicar" ? "" : "hidden", ">").concat(cur === "practicar" ? axPanel2(sg) : "", "</div>"));
+    if (cur === "practicar") axBind2(sg);
     col.querySelector(".fx-tabs").onclick = (e) => {
       const b = e.target.closest("[data-fxtab]");
       if (!b) return;
       S.view.ftab[sg.id] = b.dataset.fxtab;
+      axStop2();
       save();
       stopScroll2();
       rerender();
@@ -759,8 +757,9 @@ var _a, _b;
     };
     col.querySelector(".fx-tabs").onkeydown = (e) => {
       if (!/Arrow(Left|Right)/.test(e.key)) return;
-      const i = tabs.findIndex((t) => t[0] === cur), n = tabs[(i + (e.key === "ArrowRight" ? 1 : 3)) % 4][0];
+      const i = tabs.findIndex((t) => t[0] === cur), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length][0];
       S.view.ftab[sg.id] = n;
+      axStop2();
       save();
       rerender();
       setTimeout(() => {
@@ -878,6 +877,11 @@ var _a, _b;
       save();
       rerender();
     };
+    col.querySelectorAll("[data-k]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+      const st = S.studio[sg.id] = S.studio[sg.id] || {};
+      st[el.dataset.k] = el.value;
+      save();
+    }));
     col.querySelectorAll("[data-fxsec]").forEach((el) => el.addEventListener("input", () => {
       const st = S.studio[sg.id] = S.studio[sg.id] || {};
       st.mx = st.mx || {};
@@ -1085,6 +1089,131 @@ var _a, _b;
       l.classList.toggle("on", ytAB.on);
       l.textContent = ytAB.on ? "Bucle activado" : "Activar bucle";
     }
+  }, axPanel2 = function(sg) {
+    var _a2, _b2, _c, _d, _e, _f;
+    const vids = ((_a2 = S.aula) == null ? void 0 : _a2[sg.id]) || [], st = S.studio[sg.id] || {};
+    const bpm = +st.bpm || ((_b2 = spOf(sg)) == null ? void 0 : _b2.bpm) || ((_c = FX_CF == null ? void 0 : FX_CF[sg.id]) == null ? void 0 : _c.bpm) || MET.bpm;
+    MET.bpm = MET.on ? MET.bpm : bpm;
+    AXT.cur = ((_d = S.view.tun) == null ? void 0 : _d[sg.id]) || tunOfSong(sg);
+    const T = TUNINGS.find((t) => t.id === AXT.cur);
+    const ytQ = [["tutorial", "Tutorial"], ["guitar lesson", "Guitarra"], ["bass lesson", "Bajo"], ["drum lesson", "Bater\xEDa"], ["piano tutorial", "Teclado"], ["live", "En directo"]];
+    return '<div class="card"><h3 style="margin-top:0">Metr\xF3nomo</h3>\n<div class="ax-met"><div class="ax-bpm"><button class="btn" data-mb="-5" aria-label="Menos 5">\u22125</button><button class="btn" data-mb="-1" aria-label="Menos 1">\u22121</button><output id="metBpm" aria-live="polite">'.concat(MET.bpm, '</output><button class="btn" data-mb="1" aria-label="M\xE1s 1">+1</button><button class="btn" data-mb="5" aria-label="M\xE1s 5">+5</button></div>\n<input type="range" id="metR" min="30" max="250" value="').concat(MET.bpm, '" aria-label="Tempo" style="width:100%;accent-color:var(--acc)">\n<div id="metDots" class="ax-dots">').concat(Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join(""), '</div>\n<div class="row" style="gap:6px;justify-content:center"><button class="btn pri ').concat(MET.on ? "on" : "", '" id="metGo">').concat(MET.on ? "\u25A0 Parar" : "\u25B6 Empezar", '</button><button class="btn" id="metTap">Tap</button>\n<label class="f" style="display:flex;align-items:center;gap:6px">Comp\xE1s <select id="metBeats">').concat([2, 3, 4, 5, 6, 7].map((n) => "<option ".concat(n === MET.beats ? "selected" : "", ">").concat(n, "</option>")).join(""), '</select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="metAcc" ').concat(MET.acc ? "checked" : "", '> Acentuar el 1</label></div>\n<p class="small mut" style="margin:10px 0 0">').concat(st.bpm ? "BPM de ensayo fijado en Arreglo: ".concat(esc(st.bpm), ".") : ((_e = spOf(sg)) == null ? void 0 : _e.bpm) ? "Tempo de la grabaci\xF3n seg\xFAn Spotify: ".concat(spOf(sg).bpm, ". El de la banda est\xE1 pendiente.") : (FX_CF == null ? void 0 : FX_CF[sg.id]) ? "Tempo de la grabaci\xF3n seg\xFAn Chordify: ".concat(FX_CF[sg.id].bpm, ". El de la banda est\xE1 pendiente.") : "Tempo de la banda pendiente: fijadlo en Arreglo.", ' <button class="btn" id="metSave" style="min-height:30px;font-size:13px;margin-left:4px">Guardar como BPM de ensayo</button></p></div></div>\n\n<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tutoriales y v\xEDdeos</h3>\n<div class="row" style="gap:6px">').concat(ytQ.map(([q, l]) => '<a class="pill acc" href="'.concat(esc(AX_URL.ytSearch(sg, q)), '" target="_blank" rel="noopener noreferrer">').concat(l, " \u2197</a>")).join(""), '</div></div>\n<p class="small mut">Busca en YouTube con los botones, copia el enlace del v\xEDdeo que os sirva y a\xF1\xE1delo. Para cada v\xEDdeo pod\xE9is marcar desde d\xF3nde empieza y un bucle A-B, y bajar la velocidad.</p>\n<form id="ytF" class="ax-ytf"><input type="url" name="u" required placeholder="Enlace de YouTube"><input type="text" name="t" placeholder="T\xEDtulo (ej.: Solo de guitarra)"><select name="inst"><option value="">Para todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '">').concat(esc(m.name), "</option>")).join(""), '</select><input type="text" name="s" placeholder="Desde (m:ss)" inputmode="numeric" style="max-width:110px"><button class="btn pri">A\xF1adir</button></form>\n<div class="ax-vids">').concat(vids.length ? vids.map((v, i) => '<div class="ax-vid"><button class="ax-th" data-yp="'.concat(i, '" aria-label="Reproducir ').concat(esc(v.t || "v\xEDdeo"), '"><img src="https://i.ytimg.com/vi/').concat(encodeURIComponent(v.v), '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span>\u25B6</span></button><div><b>').concat(esc(v.t || "V\xEDdeo de YouTube"), '</b><div class="small mut">').concat(v.inst ? mnm(v.inst) : "Para todos").concat(v.start ? " \xB7 desde " + fmtT(v.start) : "").concat(v.end ? " \xB7 bucle hasta " + fmtT(v.end) : "", '</div><button class="btn" data-yd="').concat(i, '" style="min-height:28px;font-size:12px;margin-top:4px">Quitar</button></div></div>')).join("") : '<p class="mut small">A\xFAn no hay v\xEDdeos para este tema.</p>', '</div>\n<div id="ytTitle" style="margin-top:12px"></div><div id="ytHost"></div>\n<div class="row" id="ytCtl" hidden style="gap:6px;margin-top:10px"><span class="small mut">Velocidad</span><div class="seg2">').concat([0.5, 0.75, 1].map((r) => '<button class="btn '.concat(r === 1 ? "on" : "", '" data-yr="').concat(r, '">').concat(String(r).replace(".", ","), "\xD7</button>")).join(""), '</div>\n<button class="btn" id="ytA">Marcar A</button><button class="btn" id="ytB">Marcar B</button><span class="small" id="ytAB">A \u2014 \xB7 B \u2014</span><button class="btn" id="ytLoopBtn">Activar bucle</button><button class="btn" id="ytSaveAB">Guardar bucle en el v\xEDdeo</button></div>\n</div>\n\n<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Afinador</h3>\n<div class="row" style="gap:10px;align-items:flex-end"><label class="f">Afinaci\xF3n <select id="tunSel">').concat(TUNINGS.map((t) => '<option value="'.concat(t.id, '" ').concat(t.id === AXT.cur ? "selected" : "", ">").concat(esc(t.n), "</option>")).join(""), '</select></label>\n<button class="btn pri ').concat(TUN.on ? "on" : "", '" id="tunGo">').concat(TUN.on ? "\u25A0 Parar afinador" : "\u{1F3A4} Activar afinador", "</button></div>\n").concat(((_f = (REF[sg.id] || [])[0]) == null ? void 0 : _f.tun) && REF[sg.id][0].tun !== "standard" ? '<p class="small" style="margin:8px 0 0">Seg\xFAn la cifra publicada, este tema va en <b>'.concat(esc(REF[sg.id][0].tun), "</b>. Confirmad en el ensayo si lo toc\xE1is as\xED.</p>") : "", '\n<div class="ax-tun"><div class="ax-gauge"><i id="tunNeedle"></i><span>\u221250</span><span>0</span><span>+50</span></div><div id="tunNote"><b>\u2014</b><span>Toca una cuerda</span></div></div>\n<div class="row" style="gap:6px;justify-content:center">').concat(T.s.map((m) => '<button class="btn ax-str" data-str="'.concat(m, '" title="Escuchar ').concat(esc(mName(m)), '">').concat(esc(mName(m)), "</button>")).join(""), '</div>\n<p class="small mut" style="margin:10px 0 0">Pulsa una cuerda para o\xEDr su nota de referencia. El afinador usa el micr\xF3fono del dispositivo y no graba nada.</p></div>');
+  }, axBind2 = function(sg) {
+    const setB = (v) => {
+      MET.bpm = Math.max(30, Math.min(250, Math.round(v)));
+      $("#metBpm").textContent = MET.bpm;
+      $("#metR").value = MET.bpm;
+    };
+    app.querySelectorAll("[data-mb]").forEach((b) => b.onclick = () => setB(MET.bpm + +b.dataset.mb));
+    $("#metR").oninput = (e) => setB(+e.target.value);
+    $("#metGo").onclick = () => MET.on ? metStop2() : metStart2();
+    $("#metTap").onclick = () => {
+      const n = performance.now();
+      taps = taps.filter((t) => n - t < 2500);
+      taps.push(n);
+      if (taps.length > 1) {
+        const d = (taps.at(-1) - taps[0]) / (taps.length - 1);
+        setB(6e4 / d);
+      }
+    };
+    $("#metBeats").onchange = (e) => {
+      MET.beats = +e.target.value;
+      MET.beat = 0;
+      $("#metDots").innerHTML = Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join("");
+    };
+    $("#metAcc").onchange = (e) => {
+      MET.acc = e.target.checked;
+    };
+    $("#metSave").onclick = () => {
+      const st = S.studio[sg.id] = S.studio[sg.id] || {};
+      if (st.bpm && st.bpm != String(MET.bpm) && !confirmSoft()) return;
+      st.bpm = String(MET.bpm);
+      save();
+      toast2("BPM de ensayo guardado: " + MET.bpm);
+      rerender();
+    };
+    $("#ytF").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target, v = ytParse2(f.u.value);
+      if (!v) return toast2("Ese enlace no es de un v\xEDdeo de YouTube");
+      S.aula = S.aula || {};
+      (S.aula[sg.id] = S.aula[sg.id] || []).push({ v, t: f.t.value.trim(), inst: f.inst.value, start: parseT(f.s.value) });
+      save();
+      rerender();
+    };
+    app.querySelectorAll("[data-yd]").forEach((b) => b.onclick = () => {
+      S.aula[sg.id].splice(+b.dataset.yd, 1);
+      save();
+      rerender();
+    });
+    let curV = null;
+    app.querySelectorAll("[data-yp]").forEach((b) => b.onclick = () => {
+      curV = S.aula[sg.id][+b.dataset.yp];
+      ytOpen2(curV);
+      $("#ytHost").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    app.querySelectorAll("[data-yr]").forEach((b) => b.onclick = () => {
+      try {
+        ytPlayer.setPlaybackRate(+b.dataset.yr);
+      } catch (e) {
+      }
+      app.querySelectorAll("[data-yr]").forEach((x) => x.classList.toggle("on", x === b));
+    });
+    $("#ytA").onclick = () => {
+      try {
+        ytAB.a = ytPlayer.getCurrentTime();
+      } catch (e) {
+      }
+      axAB2();
+    };
+    $("#ytB").onclick = () => {
+      try {
+        ytAB.b = ytPlayer.getCurrentTime();
+      } catch (e) {
+      }
+      axAB2();
+    };
+    $("#ytLoopBtn").onclick = () => {
+      if (ytAB.a == null || ytAB.b == null || ytAB.b <= ytAB.a) return toast2("Marca primero A y despu\xE9s B");
+      ytAB.on = !ytAB.on;
+      axAB2();
+      clearInterval(ytLoop);
+      if (ytAB.on) {
+        try {
+          ytPlayer.seekTo(ytAB.a, true);
+          ytPlayer.playVideo();
+        } catch (e) {
+        }
+        ytLoop = setInterval(() => {
+          try {
+            if (ytPlayer.getCurrentTime() >= ytAB.b) ytPlayer.seekTo(ytAB.a, true);
+          } catch (e) {
+          }
+        }, 200);
+      }
+    };
+    $("#ytSaveAB").onclick = () => {
+      if (!curV) return;
+      curV.start = ytAB.a == null ? null : Math.floor(ytAB.a);
+      curV.end = ytAB.b == null ? null : Math.ceil(ytAB.b);
+      save();
+      toast2("Bucle guardado en el v\xEDdeo");
+    };
+    $("#tunSel").onchange = (e) => {
+      AXT.cur = e.target.value;
+      S.view.tun = S.view.tun || {};
+      S.view.tun[sg.id] = AXT.cur;
+      save();
+      const on = TUN.on;
+      rerender();
+      if (on) tunStart();
+    };
+    $("#tunGo").onclick = () => TUN.on ? tunStop2() : tunStart();
+    app.querySelectorAll("[data-str]").forEach((b) => b.onclick = () => refTone2(+b.dataset.str));
+  }, axStop2 = function() {
+    metStop2();
+    tunStop2();
+    ytStop2();
   }, gcalUrl2 = function(e) {
     const d = ensDate(e), end = new Date(d.getTime() + (+e.dur || 3) * 36e5), f = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const songs = (e.songs || []).map((id) => {
@@ -1127,20 +1256,20 @@ var _a, _b;
     const sp = spOf(sg);
     if (!sp) return '<div class="fx-sp card"><div class="row" style="gap:10px;align-items:center">'.concat(SP_GLYPH, '<b>Escuchar en Spotify</b></div>\n   <p class="small mut" style="margin:6px 0 10px">A\xFAn no est\xE1 fijada la grabaci\xF3n de este tema. B\xFAscala, copia su enlace (\xABCompartir\xBB \u2192 \xABCopiar enlace\xBB) y p\xE9galo: desde entonces suena aqu\xED.</p>\n   <div class="row" style="gap:6px"><a class="btn" href="').concat(esc(AX_URL.spSearch(sg)), '" target="_blank" rel="noopener noreferrer">Buscar en Spotify \u2197</a><input type="url" id="fxSpIn" placeholder="https://open.spotify.com/track/\u2026" style="flex:1;min-width:180px"><button class="btn pri" id="fxSpOk">Guardar</button></div></div>');
     return '<div class="fx-sp">'.concat(CAN_EMBED ? '<iframe class="fx-spi" src="https://open.spotify.com/embed/'.concat(sp.type, "/").concat(sp.id, '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>') : fxSpFake2(sg, sp), '\n   <div class="small mut fx-spn">').concat(CAN_EMBED ? "" : "En esta vista previa el reproductor se abre en Spotify; en la web alojada suena aqu\xED mismo. ", '<button class="lnk" id="fxSpChg">Cambiar grabaci\xF3n</button></div></div>');
+  }, labCard2 = function(l) {
+    const sg = nxSong(l), inS = sg && S.setlist.includes(sg.id);
+    return '<article class="card cx-card" style="--c:#0a84ff" id="cx-'.concat(esc(l.id), '">').concat(nxHead(l, l.type || "Tema nuevo"), "\n<h3>").concat(esc(l.title), '</h3>\n<div class="small mut cx-by">').concat(mnm(l.by) ? "Propone " + mnm(l.by) : "Sin firmar", "</div>\n").concat(inS ? '<div><span class="pill acc">Ya est\xE1 en el setlist</span></div>' : "", "\n").concat(l.songs ? '<div class="small">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "", "\n").concat(l.notes ? '<p class="cx-notes">'.concat(esc(l.notes).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(nxVote(l, 1), "\n").concat(nxCom(l), '\n<div class="row" style="gap:6px;margin-top:auto">').concat(sg ? '<a class="btn pri" href="#chords-'.concat(esc(sg.id), '">Ver acordes</a>') : nxSt(l) === "Listo" ? '<button class="btn pri" data-lp="'.concat(esc(l.id), '">Pasar al repertorio</button>') : "", '<button class="btn" data-le="').concat(esc(l.id), '">Editar</button></div>\n</article>');
   }, cxCard2 = function(c) {
-    var _a2, _b2, _c;
-    const T = CX_T[c.type] || CX_T.riff, likes = Object.keys(c.likes || {}), me = cxMe(), link = cxSafeUrl(c.link || "");
-    return '<article class="card cx-card" style="--c:'.concat(T[1], '" id="cx-').concat(esc(c.id), '">\n<div class="row" style="justify-content:space-between;gap:6px"><span class="cx-type">').concat(T[0], '</span><select class="cx-st" data-cxst="').concat(esc(c.id), '" aria-label="Estado">').concat(CX_ST.map((s) => "<option ".concat(c.status === s ? "selected" : "", ">").concat(s, "</option>")).join(""), "</select></div>\n<h3>").concat(esc(c.title), '</h3>\n<div class="small mut cx-by">').concat(mnm(c.by) || "Sin firmar", " \xB7 ").concat(cxDate(c.at)).concat(c.song ? ' \xB7 para <a href="#chords-'.concat(esc(c.song), '">').concat(esc(((_a2 = song(c.song)) == null ? void 0 : _a2.title) || ""), "</a>") : "", "</div>\n").concat(c.key || c.bpm || c.sig ? '<div class="cx-tags">'.concat(c.key ? "<span>Tono ".concat(esc(c.key), "</span>") : "").concat(c.bpm ? "<span>".concat(esc(c.bpm), " BPM</span>") : "").concat(c.sig ? "<span>".concat(esc(c.sig), "</span>") : "", "</div>") : "", "\n").concat(c.chords ? '<div class="cx-chords">'.concat(cxChords(c.chords).replace(/\n/g, "<br>"), "</div>") : "", "\n").concat(c.notes ? '<p class="cx-notes">'.concat(esc(c.notes).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(c.audioUrl && cxBlobUrl(c.audioUrl) ? c.vid ? '<video controls playsinline preload="metadata" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%;border-radius:12px;max-height:60vh;background:#000"></video>') : '<audio controls preload="none" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%"></audio>') : c.audio ? '<audio controls preload="none" data-cxa="'.concat(esc(c.id), '" style="width:100%"></audio>') : "", "\n").concat((c.files || []).length ? '<div class="cx-files">'.concat(c.files.map((f, i) => {
+    var _a2;
+    const T = CX_T[c.type] || CX_T.riff, link = cxSafeUrl(c.link || "");
+    return '<article class="card cx-card" style="--c:'.concat(T[1], '" id="cx-').concat(esc(c.id), '">\n').concat(nxHead(c, T[0]), "\n<h3>").concat(esc(c.title), '</h3>\n<div class="small mut cx-by">').concat(mnm(c.by) || "Sin firmar", " \xB7 ").concat(cxDate(c.at)).concat(c.song ? ' \xB7 para <a href="#chords-'.concat(esc(c.song), '">').concat(esc(((_a2 = song(c.song)) == null ? void 0 : _a2.title) || ""), "</a>") : "", "</div>\n").concat(c.key || c.bpm || c.sig ? '<div class="cx-tags">'.concat(c.key ? "<span>Tono ".concat(esc(c.key), "</span>") : "").concat(c.bpm ? "<span>".concat(esc(c.bpm), " BPM</span>") : "").concat(c.sig ? "<span>".concat(esc(c.sig), "</span>") : "", "</div>") : "", "\n").concat(c.chords ? '<div class="cx-chords">'.concat(cxChords(c.chords).replace(/\n/g, "<br>"), "</div>") : "", "\n").concat(c.notes ? '<p class="cx-notes">'.concat(esc(c.notes).replace(/\n/g, "<br>"), "</p>") : "", "\n").concat(c.audioUrl && cxBlobUrl(c.audioUrl) ? c.vid ? '<video controls playsinline preload="metadata" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%;border-radius:12px;max-height:60vh;background:#000"></video>') : '<audio controls preload="none" src="'.concat(esc(cxBlobUrl(c.audioUrl)), '" style="width:100%"></audio>') : c.audio ? '<audio controls preload="none" data-cxa="'.concat(esc(c.id), '" style="width:100%"></audio>') : "", "\n").concat((c.files || []).length ? '<div class="cx-files">'.concat(c.files.map((f, i) => {
       const u = f.url ? cxBlobUrl(f.url) : "";
       return u && /^image\//.test(f.type) ? '<a href="'.concat(esc(u), '" target="_blank" rel="noopener"><img src="').concat(esc(u), '" alt="').concat(esc(f.name), '" loading="lazy"></a>') : u ? '<a class="cx-f" href="'.concat(esc(u), '" target="_blank" rel="noopener">').concat(cxIcon(f.type), " ").concat(esc(f.name), "</a>") : '<button class="cx-f" type="button" data-cxlf="'.concat(esc(c.id), '" data-i="').concat(i, '">').concat(cxIcon(f.type), " ").concat(esc(f.name), "</button>");
-    }).join(""), "</div>") : "", "\n").concat(link ? '<a class="btn" href="'.concat(esc(link), '" target="_blank" rel="noopener noreferrer" style="align-self:flex-start">Abrir enlace \u2197</a>') : "", '\n<div class="cx-likes"><button class="btn ').concat(me && ((_b2 = c.likes) == null ? void 0 : _b2[me]) ? "on" : "", '" data-cxl="').concat(esc(c.id), '" aria-pressed="').concat(!!(me && ((_c = c.likes) == null ? void 0 : _c[me])), '">').concat(CX_LIKE, " ").concat(likes.length || "", '</button><span class="cx-avs">').concat(likes.map((id) => mav(id)).join(""), '</span></div>\n<details class="cx-com"><summary class="small">').concat((c.com || []).length ? "".concat(c.com.length, " comentario").concat(c.com.length > 1 ? "s" : "") : "Comentar", "</summary>\n").concat((c.com || []).map((k, i) => {
-      var _a3;
-      return '<div class="cx-k">'.concat(mav(k.by), '<div><b class="small">').concat(esc(((_a3 = MEMBERS.find((m) => m.id === k.by)) == null ? void 0 : _a3.name) || "\u2014"), '</b> <span class="small mut">').concat(cxDate(k.at), "</span><div>").concat(esc(k.t), "</div></div>").concat(k.by === me ? '<button class="lnk small" data-cxkd="'.concat(esc(c.id), '" data-i="').concat(i, '">Borrar</button>') : "", "</div>");
-    }).join(""), '\n<form class="row cx-kf" data-cxk="').concat(esc(c.id), '" style="gap:6px"><input type="text" name="t" required placeholder="').concat(me ? "Tu comentario" : "Elige qui\xE9n eres arriba para comentar", '" ').concat(me ? "" : "disabled", ' style="flex:1;min-width:140px"><button class="btn" ').concat(me ? "" : "disabled", '>Enviar</button></form></details>\n<div class="row" style="gap:6px;margin-top:auto">').concat(c.status === "En el Lab" ? '<a class="btn" href="#lab">Ver en el Lab</a>' : '<button class="btn pri" data-cxlab="'.concat(esc(c.id), '">Pasar al Lab</button>'), '<button class="btn" data-cxe="').concat(esc(c.id), '">Editar</button></div>\n</article>');
+    }).join(""), "</div>") : "", "\n").concat(link ? '<a class="btn" href="'.concat(esc(link), '" target="_blank" rel="noopener noreferrer" style="align-self:flex-start">Abrir enlace \u2197</a>') : "", "\n").concat(nxVote(c, 0), "\n").concat(nxCom(c), '\n<div class="row" style="gap:6px;margin-top:auto"><button class="btn" data-cxe="').concat(esc(c.id), '">Editar</button></div>\n</article>');
   }, cxDialog2 = function(c) {
     const d = $("#dlg"), isNew = !c;
     c = c || { title: "", type: "riff", by: cxMe(), key: "", bpm: "", sig: "", chords: "", notes: "", link: "", song: "" };
-    d.innerHTML = '<form method="dialog" id="cxf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Colgar idea" : "Editar idea", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(c.title), '" placeholder="Ej.: Riff en Mi para abrir el concierto"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(Object.entries(CX_T).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(c.type === k ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Qui\xE9n la cuelga <select name="by" required><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(c.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label></div>\n<div class="row"><label class="f">Tono<input type="text" name="key" value="').concat(esc(c.key), '" placeholder="Em" style="max-width:90px"></label><label class="f">BPM<input type="text" name="bpm" inputmode="numeric" value="').concat(esc(c.bpm), '" placeholder="120" style="max-width:90px"></label><label class="f">Comp\xE1s<input type="text" name="sig" value="').concat(esc(c.sig), '" placeholder="4/4" style="max-width:90px"></label>\n<label class="f">Para un tema (opcional) <select name="song"><option value="">Tema nuevo</option>').concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(c.song === s.id ? "selected" : "", ">").concat(esc(s.title), "</option>")).join(""), '</select></label></div>\n<label class="f">Acordes / progresi\xF3n<textarea name="chords" rows="2" style="font-family:ui-monospace,Menlo,monospace;font-size:16px" placeholder="Em G D A | Em G D C">').concat(esc(c.chords), '</textarea></label>\n<label class="f">Notas, letra propia o c\xF3mo se toca<textarea name="notes" rows="3" style="font-family:inherit;font-size:16px">').concat(esc(c.notes), '</textarea></label>\n<label class="f">Enlace (BandLab, Drive, Dropbox, YouTube\u2026)<input type="url" name="link" value="').concat(esc(c.link), '" placeholder="https://\u2026"></label>\n<div class="card" style="padding:12px 14px"><b class="small">Audio</b> <span class="small mut">').concat(c.audio ? "Hay un audio guardado. Uno nuevo lo sustituye." : "Opcional: nota de voz, v\xEDdeo o maqueta (m\xE1x. 32 MB).", '</span>\n<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn pri" id="cxRec">\u25CF Grabar nota de voz</button><label class="btn cx-pick">\u{1F3A5} Grabar v\xEDdeo<input type="file" name="vid" accept="video/*" capture="environment" hidden></label><label class="btn cx-pick">Subir audio<input type="file" name="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label><span class="small" id="cxRecS"></span></div><audio id="cxPrev" controls playsinline preload="none" hidden style="width:100%;margin-top:8px"></audio><p class="small muted" style="margin:6px 0 0">En iPhone, la primera vez Safari pide permiso de micr\xF3fono: pulsa \xABPermitir\xBB. Si lo denegaste: Ajustes \u203A Apps \u203A Safari \u203A Micr\xF3fono \u203A Preguntar.</p>\n').concat(c.audio || c.audioUrl ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" name="noaudio"> Quitar el audio</label>' : "", '</div>\n<div class="card" style="padding:12px 14px"><b class="small">Archivos</b> <span class="small mut">Partitura, foto de la libreta, PDF, v\xEDdeo o texto (m\xE1x. 32 MB cada uno).</span>\n<input type="file" name="att" multiple accept="image/*,application/pdf,video/*,audio/*,text/plain,.txt,.md,.pdf" style="margin-top:8px;width:100%">\n').concat((c.files || []).length ? '<div class="small" style="margin-top:6px">'.concat(c.files.map((f, i) => '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="rmf" value="'.concat(i, '"> Quitar ').concat(esc(f.name), "</label>")).join(""), "</div>") : "", '</div>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
+    d.innerHTML = '<form method="dialog" id="cxf" class="grid" style="gap:12px"><h3>'.concat(isNew ? "Composici\xF3n propia" : "Editar composici\xF3n", '</h3>\n<label class="f">T\xEDtulo<input type="text" name="title" required value="').concat(esc(c.title), '" placeholder="Ej.: Riff en Mi para abrir el concierto"></label>\n<div class="row"><label class="f">Tipo <select name="type">').concat(Object.entries(CX_T).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(c.type === k ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Qui\xE9n la cuelga <select name="by" required><option value="">\u2014</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(c.by === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label></div>\n<div class="row"><label class="f">Tono<input type="text" name="key" value="').concat(esc(c.key), '" placeholder="Em" style="max-width:90px"></label><label class="f">BPM<input type="text" name="bpm" inputmode="numeric" value="').concat(esc(c.bpm), '" placeholder="120" style="max-width:90px"></label><label class="f">Comp\xE1s<input type="text" name="sig" value="').concat(esc(c.sig), '" placeholder="4/4" style="max-width:90px"></label>\n<label class="f">Para un tema (opcional) <select name="song"><option value="">Tema nuevo</option>').concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(c.song === s.id ? "selected" : "", ">").concat(esc(s.title), "</option>")).join(""), '</select></label></div>\n<label class="f">Acordes / progresi\xF3n<textarea name="chords" rows="2" style="font-family:ui-monospace,Menlo,monospace;font-size:16px" placeholder="Em G D A | Em G D C">').concat(esc(c.chords), '</textarea></label>\n<label class="f">Notas, letra propia o c\xF3mo se toca<textarea name="notes" rows="3" style="font-family:inherit;font-size:16px">').concat(esc(c.notes), '</textarea></label>\n<label class="f">Enlace (BandLab, Drive, Dropbox, YouTube\u2026)<input type="url" name="link" value="').concat(esc(c.link), '" placeholder="https://\u2026"></label>\n<div class="card" style="padding:12px 14px"><b class="small">Audio</b> <span class="small mut">').concat(c.audio ? "Hay un audio guardado. Uno nuevo lo sustituye." : "Opcional: nota de voz, v\xEDdeo o maqueta (m\xE1x. 32 MB).", '</span>\n<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn pri" id="cxRec">\u25CF Grabar nota de voz</button><label class="btn cx-pick">\u{1F3A5} Grabar v\xEDdeo<input type="file" name="vid" accept="video/*" capture="environment" hidden></label><label class="btn cx-pick">Subir audio<input type="file" name="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label><span class="small" id="cxRecS"></span></div><audio id="cxPrev" controls playsinline preload="none" hidden style="width:100%;margin-top:8px"></audio><p class="small muted" style="margin:6px 0 0">En iPhone, la primera vez Safari pide permiso de micr\xF3fono: pulsa \xABPermitir\xBB. Si lo denegaste: Ajustes \u203A Apps \u203A Safari \u203A Micr\xF3fono \u203A Preguntar.</p>\n').concat(c.audio || c.audioUrl ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" name="noaudio"> Quitar el audio</label>' : "", '</div>\n<div class="card" style="padding:12px 14px"><b class="small">Archivos</b> <span class="small mut">Partitura, foto de la libreta, PDF, v\xEDdeo o texto (m\xE1x. 32 MB cada uno).</span>\n<input type="file" name="att" multiple accept="image/*,application/pdf,video/*,audio/*,text/plain,.txt,.md,.pdf" style="margin-top:8px;width:100%">\n').concat((c.files || []).length ? '<div class="small" style="margin-top:6px">'.concat(c.files.map((f, i) => '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="rmf" value="'.concat(i, '"> Quitar ').concat(esc(f.name), "</label>")).join(""), "</div>") : "", '</div>\n<div class="row" style="justify-content:space-between">').concat(isNew ? "<span></span>" : '<button class="btn" value="del" formnovalidate>Borrar</button>', '<div class="row"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div></form>');
     d.showModal();
     let rec = null, recBlob = null, chunks = [];
     const cxMime = () => {
@@ -1271,6 +1400,18 @@ var _a, _b;
         }
       }
       if (o.by && !S.prefs.me) S.prefs.me = o.by;
+      save();
+      rerender();
+    };
+  }, nxWho2 = function(then) {
+    const d = $("#dlg"), me = cxMe();
+    d.innerHTML = '<form method="dialog" class="grid" style="gap:14px"><h3>\xBFQui\xE9n eres?</h3><p class="small mut" style="margin:0">Sirve para firmar tus ideas, votos y comentarios. Se recuerda en este dispositivo.</p>\n<div class="cx-who">'.concat(MEMBERS.map((m) => '<button class="cx-mb '.concat(me === m.id ? "on" : "", '" value="').concat(m.id, '">').concat(mav(m), "<span>").concat(esc(m.name), "</span></button>")).join(""), '</div><div class="row" style="justify-content:flex-end"><button class="btn" value="">Cancelar</button></div></form>');
+    d.showModal();
+    d.querySelector("form").onsubmit = (e) => {
+      const v = e.submitter && e.submitter.value;
+      if (!v) return;
+      S.prefs.me = v;
+      then && then(v);
       save();
       rerender();
     };
@@ -1479,7 +1620,6 @@ var _a, _b;
     });
   }, sxRefresh2 = function(c) {
     const v = sxView();
-    if (v === "aula" && (c !== "aula" || typeof MET !== "undefined" && MET.on || typeof TUN !== "undefined" && TUN.on)) return;
     if (v === "datos") {
       const t = $("#js");
       if (!t || t.value !== t.defaultValue) return;
@@ -1629,7 +1769,7 @@ var _a, _b;
     const L = vnList(), sw = VN.swap;
     VN.swap = false;
     const tabs = '<div class="vn-box"><div class="seg2" role="group" aria-label="Caj\xF3n de temas">'.concat(Object.keys(VN_BOX).map((k) => '<button class="btn '.concat(k === VN.box ? "on" : "", '" type="button" data-box="').concat(k, '" aria-pressed="').concat(k === VN.box, '">').concat(VN_BOX[k][0], ' <span class="mut">').concat(VN_BOX[k][1]().length, "</span></button>")).join(""), "</div></div>");
-    if (!L.length) return tabs + '<p class="mut" style="text-align:center;margin:28px 0 40px">Este caj\xF3n est\xE1 vac\xEDo.'.concat(VN.box === "lab" ? ' <a href="#lab">A\xF1ade una idea en Lab</a>.' : "", "</p>");
+    if (!L.length) return tabs + '<p class="mut" style="text-align:center;margin:28px 0 40px">Este caj\xF3n est\xE1 vac\xEDo.'.concat(VN.box === "lab" ? ' <a href="#ideas">Cuelga una en Ideas</a>.' : "", "</p>");
     return tabs + '<div class="vn'.concat(sw ? " swap" : "", '" id="vn" role="group" aria-label="Colecci\xF3n de portadas: ').concat(VN_BOX[VN.box][0], '"><ul class="vn-rail" id="vnRail">').concat(L.map((s, i) => '<li><button class="vn-d" type="button" data-i="'.concat(i, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(i + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul>\n<div class="vn-info"><div id="vnNow" aria-live="polite"></div><div id="vnMore"></div></div>\n<div class="vn-nav"><button class="btn" id="vnPrev" type="button" aria-label="Portada anterior">\u2039</button><input type="range" id="vnBar" min="1" max="').concat(L.length, '" value="1" aria-label="Recorrer la colecci\xF3n"><button class="btn" id="vnNext" type="button" aria-label="Portada siguiente">\u203A</button></div></div>');
   }, vnBind2 = function() {
     app.querySelectorAll("[data-vista]").forEach((b) => b.onclick = () => {
@@ -1663,7 +1803,7 @@ var _a, _b;
       const al = vnAlb(sg), by = al ? '<p class="small mut" style="margin:0">Portada: \xAB'.concat(esc(al[2]), "\xBB (").concat(al[3], ') \xB7 <a href="https://music.apple.com/es/album/').concat(al[1], '" target="_blank" rel="noopener noreferrer">Apple Music \u2197</a></p>') : "";
       if (sg.lab) {
         const l = sg.lab, vt = Object.values(l.votes || {}).filter(Boolean).length;
-        m.innerHTML = '<div class="vn-more"><div class="row"><span class="pill">'.concat(esc(l.type || "Idea"), '</span><span class="pill">').concat(esc(l.status || "Idea"), '</span><span class="pill">').concat(vt, " ").concat(vt === 1 ? "voto" : "votos", "</span></div>").concat(l.songs ? '<div class="small">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "", '<div class="row"><a class="btn pri" href="#lab">Ver en Lab</a><button class="btn" type="button" id="vnShut">Cerrar</button></div>').concat(by, "</div>");
+        m.innerHTML = '<div class="vn-more"><div class="row"><span class="pill">'.concat(esc(l.type || "Idea"), '</span><span class="pill">').concat(esc(NX_ST[nxSt(l)]), '</span><span class="pill">').concat(vt, " ").concat(vt === 1 ? "voto" : "votos", "</span></div>").concat(l.songs ? '<div class="small">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "", '<div class="row"><a class="btn pri" href="#ideas">Ver en Ideas</a><button class="btn" type="button" id="vnShut">Cerrar</button></div>').concat(by, "</div>");
         $("#vnShut").onclick = () => {
           open2(false);
           D[cur].focus({ preventScroll: true });
@@ -1802,7 +1942,7 @@ var _a, _b;
     const { c, L } = ptData2(), i = ptAt(L), k = L[i] ? ptCol(L[i]) : ptCol({ id: "" });
     return '<section class="pt" id="pt" style="--pb:'.concat(k[0], ";--pa:").concat(k[1], '"><div class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="480" height="480"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1></div>\n<img class="pt-esc" id="ptEsc" src="img/banda-1000.webp" srcset="img/banda-1000.webp 1000w,img/banda-2000.webp 2000w" sizes="(max-width:1100px) 100vw,1100px" width="2000" height="1360" decoding="async" alt="Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy, Pablito y Carlitos, siete primates apoyados en una pared de ladrillo">\n').concat(L.length ? '<div class="wrap"><div class="pt-lin"><h2>'.concat(c ? "\xDAltimo concierto" : "Setlist actual", "</h2>").concat(c ? '<a href="#conciertos">'.concat(esc(kxLabel(c)), " \u203A</a>") : '<a href="#setlist">Ver setlist \u203A</a>', '</div></div>\n<div class="pt-cin" aria-hidden="true"><div class="pt-tir" id="ptTir">').concat(L.map((s, j) => '<span data-i="'.concat(j, '">').concat(esc(s.title), "</span>")).join(""), '</div></div>\n<div class="pt-dis" role="group" aria-label="').concat(c ? "Portadas del \xFAltimo concierto" : "Portadas del setlist", '"><ul class="pt-rail" id="ptRail">').concat(L.map((s, j) => '<li><button class="pt-d" type="button" data-i="'.concat(j, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(j + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul></div>\n<div class="wrap"><div class="pt-now" id="ptNow" aria-live="polite"></div>\n<div class="pt-ac"><button class="btn fl" type="button" id="ptPrev" aria-label="Portada anterior">\u2039</button><a class="btn pri" id="ptAc" href="#chords">Ver acordes</a><a class="btn" id="ptSp" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Spotify \u2197</a><button class="btn fl" type="button" id="ptNext" aria-label="Portada siguiente">\u203A</button></div></div>') : "", "</section>");
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, labSync = labSync2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, cxCard = cxCard2, cxDialog = cxDialog2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2112,7 +2252,7 @@ var _a, _b;
       return (_a2 = song(id)) == null ? void 0 : _a2.title;
     }).filter(Boolean);
     return [[ensShort(e) + "/" + d.getFullYear(), "Pr\xF3ximo ensayo", (e.time || "") + (e.notes ? ". " + e.notes.replace(/\.$/, "") : "") + (ts.length ? ". " + ts.join(", ") + "." : ".")]];
-  })()).map(([d, t, x]) => "<li><time>".concat(d, "</time><div><b>").concat(esc(t), '</b><span class="mut">').concat(esc(x), "</span></div></li>")).join(""), '</ol>\n<p class="small mut">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al d\xEDa del mensaje; corregidme si no cuadran.</p></details>\n</div></section>\n<section class="band"><div class="wrap">\n<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del cap\xEDtulo \xABSGT\xBB y del chat. Roles generales: qui\xE9n canta o hace el solo en cada tema va en Estudio.</p>\n<div class="members">').concat(MEMBERS.map((m) => '<article class="card mem rv">'.concat(avatar2(m), "<div><h3>").concat(esc(m.name), '</h3><div class="role">').concat(esc(m.role), "</div><p>").concat(esc(m.bio), "</p></div></article>")).join(""), "</div>\n</div></section>");
+  })()).map(([d, t, x]) => "<li><time>".concat(d, "</time><div><b>").concat(esc(t), '</b><span class="mut">').concat(esc(x), "</span></div></li>")).join(""), '</ol>\n<p class="small mut">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al d\xEDa del mensaje; corregidme si no cuadran.</p></details>\n</div></section>\n<section class="band"><div class="wrap">\n<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del cap\xEDtulo \xABSGT\xBB y del chat. Roles generales: qui\xE9n canta o hace el solo en cada tema va en su ficha, en la pesta\xF1a Arreglo.</p>\n<div class="members">').concat(MEMBERS.map((m) => '<article class="card mem rv">'.concat(avatar2(m), "<div><h3>").concat(esc(m.name), '</h3><div class="role">').concat(esc(m.role), "</div><p>").concat(esc(m.bio), "</p>").concat(m.id === "carlitos" ? '<a class="btn" href="#garden" style="margin-top:12px">Entrar en Charlie\u2019s Garden</a>' : "", "</div></article>")).join(""), "</div>\n</div></section>");
   V.setlist = () => {
     const items = S.setlist.map((id) => song(id)).filter(Boolean), NX = nextEns2();
     return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Setlist actual</h2><p class="lead" style="margin:6px 0 0">'.concat(items.length, ' temas. El setlist nuevo de mayo, lo a\xF1adido en septiembre y lo que toca en el pr\xF3ximo ensayo.</p></div>\n<div class="row">').concat(vnSeg2(), '<button class="btn" id="addSong">A\xF1adir tema</button><button class="btn pri" id="goStage" ').concat(items.length ? "" : "disabled", ">Modo escenario</button></div></div>\n").concat(vnOn() ? vnShelf2() : "", "\n").concat((() => {
@@ -2142,28 +2282,18 @@ var _a, _b;
   };
   const MERCH = [["rostro", "El rostro primate"], ["logo-circulo", "Logo \xB7 sello"], ["logo-chaqueta", "Logo \xB7 chaqueta Sgt."], ["logo-crema", "Logo \xB7 sello crema"], ["logo-arco", "Logo \xB7 arco"], ["voz", "Primate a la voz"], ["guitarra", "Primate a la guitarra"], ["bajo", "Primate al bajo"], ["teclas", "Primate a las teclas"], ["bateria", "Primate a la bater\xEDa"], ["bateria-gafas", "Bater\xEDa con gafas"], ["carlos", "Logo de Carlitos"], ["carlos-sin-fondo", "Logo de Carlitos \xB7 sin fondo"], ["bowie", "The Primates \xB7 Bowie"], ["bowie-teclas", "Bowie primate \xB7 teclas"], ["carlos-bowie", "Carlitos \xB7 Bowie a la bater\xEDa"], ["psicodelico", "Logo psicod\xE9lico"], ["pati-40", "The Primates 40 \xB7 Pati"], ["primatillos", "The Primatillos"], ["primatillos-color", "The Primatillos \xB7 color"], ["cartel-10", "Cartel del 10\xBA aniversario"]];
   V.fotos = () => '<section class="band"><div class="wrap"><h2>Fotos y logos</h2><p class="lead">Fotos de la banda y, debajo, logos, merchan y carteles.</p>\n<h3>La banda</h3><div class="ph" style="margin-bottom:28px">\n<figure><img loading="lazy" decoding="async" src="img/banda.webp" data-full="img/banda.webp" alt="Los Primates en Sonic Boom"><figcaption><span>Sonic Boom</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/ilustracion.webp" data-full="img/ilustracion.webp" alt="Ilustraci\xF3n de la banda como chimpanc\xE9s"><figcaption><span>Versi\xF3n primate</span></figcaption></figure>\n<figure><img loading="lazy" decoding="async" src="img/logo.webp" data-full="img/logo.webp" alt="Logo de The Primates" style="object-fit:contain;background:#000"><figcaption><span>Logo</span></figcaption></figure></div>\n<div class="drop" id="drop"><p style="margin:0 0 12px"><b>Arrastra aqu\xED m\xE1s fotos</b> o</p><label class="btn pri">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>\n<div class="row" style="justify-content:center;margin-top:12px"><label class="f" style="display:flex;align-items:center;gap:8px">\xC1lbum <select id="alb"><option>Conciertos</option><option>Ensayos</option><option>Carteles y dise\xF1os</option><option>Merchan</option><option>Otros</option></select></label></div>\n<p class="small mut" style="margin:12px 0 0" id="phNote">Las fotos que subas las ver\xE1 toda la banda.</p></div>\n<div id="phs" style="margin-top:24px"></div>\n<h3 style="margin-top:36px">Logos y dise\xF1os</h3><div class="ph merch">'.concat(MERCH.map(([f, t]) => '<figure><img src="img/merch/'.concat(f, '.webp" data-full="img/merch/').concat(f, '.webp" alt="').concat(esc(t), '" loading="lazy"><figcaption><span>').concat(esc(t), "</span></figcaption></figure>")).join(""), "</div></div></section>");
-  V.estudio = (id) => {
-    const sg = song(id) || song(S.setlist[0]);
-    if (!sg) return "";
-    const st = S.studio[sg.id] || {};
-    const { txt } = chartText2(sg);
-    const secs = [...new Set(txt.split("\n").map((l) => (l.trim().match(SECRX) || [])[1]).filter(Boolean))];
-    const rows = secs.length ? secs : ["Intro", "Estrofa", "Estribillo", "Solo", "Final"];
-    const cell = (sec, m) => {
-      var _a2, _b2;
-      return esc(((_b2 = (_a2 = st.mx) == null ? void 0 : _a2[sec]) == null ? void 0 : _b2[m]) || "");
-    };
-    return '<section class="band"><div class="wrap"><h2>Estudio</h2><p class="lead">La ficha de trabajo de cada tema: tono de la banda, tempo, qui\xE9n canta y qui\xE9n toca qu\xE9 en cada parte. Se guarda al escribir.</p>\n<div class="row" style="margin-bottom:18px"><label class="f">Canci\xF3n <select id="stSong">'.concat(S.songs.map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '</select></label></div>\n<div class="grid g3" style="margin-bottom:20px">\n').concat([["tono", "Tono de la banda", sg.key ? sg.tr ? nm2(parseCh(sg.key).r + sg.tr, false) : sg.key : ""], ["bpm", "BPM de ensayo", ""], ["voz", "Voz principal", ""], ["coros", "Coros", ""], ["solo", "Solo(s)", ""], ["inicio", "Qui\xE9n cuenta / arranca", ""]].map(([k, l, ph]) => '<label class="f">'.concat(l, '<input type="text" data-k="').concat(k, '" value="').concat(esc(st[k] || ""), '" placeholder="').concat(esc(ph || "Por confirmar"), '"></label>')).join(""), '\n</div>\n<div class="card"><h3>Qui\xE9n toca qu\xE9</h3><div class="scroll"><table class="mx"><thead><tr><th>Parte</th>').concat(MEMBERS.map((m) => "<th>".concat(mnm(m), "</th>")).join(""), "</tr></thead>\n<tbody>").concat(rows.map((sec) => "<tr><th>".concat(esc(sec), "</th>").concat(MEMBERS.map((m) => '<td><input type="text" data-sec="'.concat(esc(sec), '" data-m="').concat(m.id, '" value="').concat(cell(sec, m.id), '" aria-label="').concat(esc(sec), " \xB7 ").concat(esc(m.name), '"></td>')).join(""), "</tr>")).join(""), '</tbody></table></div>\n<p class="small mut" style="margin-bottom:0">Vac\xEDo = sin asignar. \xAB\u2014\xBB si alguien no toca a prop\xF3sito. Las partes salen de las secciones del cifrado.</p></div>\n<div class="grid g2" style="margin-top:18px">\n<label class="f">Sonidos de Jimmy (CK61: Live Set, capas, split, efectos)<textarea data-k="ck61" placeholder="Ej.: Live Set y capa por confirmar en ensayo">').concat(esc(st.ck61 || ""), '</textarea></label>\n<label class="f">Notas de ensayo<textarea data-k="notas" placeholder="Cortes, finales, entradas, cosas a repasar\u2026">').concat(esc(st.notas || ""), '</textarea></label>\n</div>\n<div class="row" style="margin-top:14px;align-items:flex-end"><label class="f">Estado <select data-k="estado">').concat(["Por empezar", "Sac\xE1ndolo", "Casi", "Listo para directo"].map((o) => "<option ".concat(st.estado === o ? "selected" : "", ">").concat(o, "</option>")).join(""), '</select></label>\n<a class="btn" href="#chords-').concat(esc(sg.id), '">Ver acordes</a></div></div></section>');
-  };
-  V.lab = () => {
-    labSync2();
-    return V.lab0();
-  };
-  V.lab0 = () => '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Lab</h2><p class="lead" style="margin:6px 0 0">Temas nuevos, medleys y arreglos en pruebas.</p></div><button class="btn pri" id="labAdd">Nueva idea</button></div>\n<div class="lab">'.concat(["Idea", "Probando", "Listo", "Descartado"].map((stt) => {
-    const it = S.lab.filter((l) => l.status === stt);
-    return '<div class="col"><h3 style="margin:2px 4px">'.concat(stt, ' <span class="mut small">').concat(it.length, "</span></h3>\n").concat(it.map((l) => '<div class="idea"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>'.concat(esc(l.title), '</b><span class="pill">').concat(esc(l.type), "</span></div>\n").concat(l.songs ? '<div class="small" style="margin-top:6px">'.concat(esc(l.songs).split(";").map((x) => x.trim()).filter(Boolean).join(" \u2192 "), "</div>") : "").concat(l.notes ? '<div class="small mut" style="margin-top:4px">'.concat(esc(l.notes), "</div>") : "", '\n<div class="row" style="margin-top:10px;gap:6px"><button class="btn" data-le="').concat(esc(l.id), '" style="min-height:32px;font-size:13px">Editar</button>').concat(["Idea", "Probando", "Listo", "Descartado"].filter((x) => x !== stt).map((x) => '<button class="btn" data-lm="'.concat(esc(l.id), '" data-to="').concat(x, '" style="min-height:32px;font-size:13px">\u2192 ').concat(x, "</button>")).join("")).concat(stt === "Listo" ? '<button class="btn" data-lp="'.concat(esc(l.id), '" style="min-height:32px;font-size:13px">Al repertorio</button>') : "", "</div></div>")).join("") || '<p class="mut small" style="margin:4px">Nada por aqu\xED.</p>', "\n</div>");
-  }).join(""), "</div></div></section>");
   V.datos = () => '<section class="band"><div class="wrap"><h2>Copia de seguridad</h2><p class="note">Lo que sub\xEDs se guarda para toda la banda y el servidor guarda un historial de cambios. Esta copia es un extra: guarda en texto todo lo que hay en este navegador, por si quer\xE9is tenerlo aparte.</p>\n<div class="row" style="margin-bottom:10px"><button class="btn pri" id="cp">Copiar datos</button><button class="btn" id="impj">Importar lo pegado</button><label class="btn">Importar paquete de letras<input type="file" id="bund" accept=".json,application/json" hidden></label><button class="btn" id="rst" title="Solo en este navegador: vuelve a cargar lo que hay compartido con la banda">Reiniciar este navegador</button><span id="msg" class="small mut" aria-live="polite"></span></div>\n<textarea id="js" style="min-height:320px">'.concat(esc(JSON.stringify(__spreadValues({ schemaVersion: 2 }, S), null, 1)), "</textarea></div></section>");
+  const NX_SUB = [[["historia", "Historia"], ["fotos", "Fotos y logos"], ["garden", "Charlie\u2019s Garden"]], [["setlist", "Setlist"], ["chords", "Acordes"]]];
+  const NX_IN = {};
+  NX_SUB.forEach((g) => g.forEach(([k]) => NX_IN[k] = g[0][0]));
+  const nxTab = (t) => (id) => {
+    const sg = song(id) || song(S.view.last) || song(S.setlist[0]);
+    if (!sg) return ["chords", ""];
+    S.view.ftab = S.view.ftab || {};
+    S.view.ftab[sg.id] = t;
+    return ["chords", sg.id];
+  };
+  const NX_OLD = { estudio: nxTab("arreglo"), aula: nxTab("practicar"), lab: () => ["ideas", ""], composicion: () => ["ideas", ""] };
   const songTop = () => {
     const l = $("#songlist"), d = l && l.parentElement.nextElementSibling;
     if (!d) return 0;
@@ -2568,42 +2698,6 @@ var _a, _b;
   window.addEventListener("hashchange", () => {
     if (!location.hash.startsWith("#fotos")) app.onclick = null;
   });
-  B.estudio = (id) => {
-    const sg = song(id) || song(S.setlist[0]);
-    if (!sg) return;
-    S.view.stu = sg.id;
-    save();
-    const st = S.studio[sg.id] = S.studio[sg.id] || {};
-    $("#stSong").onchange = (e) => {
-      location.hash = "estudio-" + e.target.value;
-    };
-    app.querySelectorAll("[data-k]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
-      st[el.dataset.k] = el.value;
-      save();
-    }));
-    app.querySelectorAll("[data-sec]").forEach((el) => el.addEventListener("input", () => {
-      st.mx = st.mx || {};
-      st.mx[el.dataset.sec] = st.mx[el.dataset.sec] || {};
-      st.mx[el.dataset.sec][el.dataset.m] = el.value;
-      save();
-    }));
-  };
-  B.lab = () => {
-    $("#labAdd").onclick = () => labDialog2();
-    app.querySelectorAll("[data-le]").forEach((b) => b.onclick = () => labDialog2(S.lab.find((l) => l.id === b.dataset.le)));
-    app.querySelectorAll("[data-lm]").forEach((b) => b.onclick = () => {
-      S.lab.find((l) => l.id === b.dataset.lm).status = b.dataset.to;
-      save();
-      rerender();
-    });
-    app.querySelectorAll("[data-lp]").forEach((b) => b.onclick = () => {
-      const l = S.lab.find((x) => x.id === b.dataset.lp);
-      songDialog2();
-      const f = $("#sf");
-      f.title.value = l.title;
-      f.ver.value = l.notes || "";
-    });
-  };
   B.datos = () => {
     const msg = (t) => $("#msg").textContent = t;
     $("#cp").onclick = () => {
@@ -2787,7 +2881,7 @@ var _a, _b;
       ["intro", "Intro (riff)", "A", "Riff en La."],
       ["estrofa", "Estrofa", "A", "Sobre el riff de La. Orden por confirmar."],
       ["estribillo", "Estribillo", "D A E", "IV \u2013 I \u2013 V. Orden por confirmar."],
-      ["puente", "Puente (bajo)", "", "El puente del bajo de Pablito, en pruebas en Lab. Patr\xF3n por definir."],
+      ["puente", "Puente (bajo)", "", "El puente del bajo de Pablito, en pruebas. Patr\xF3n por definir."],
       ["final", "Final", "A", "Cierre por definir."]
     ] },
     "cry-baby-cry": { key: "G", secs: [
@@ -3235,154 +3329,6 @@ var _a, _b;
     return Math.abs(best - m) > 1.5 ? Math.round(m) : best;
   } };
   let ytApi = null, ytPlayer = null, ytLoop = null, ytAB = { a: null, b: null, on: false };
-  V.aula = (id) => {
-    var _a2, _b2, _c, _d, _e, _f;
-    const sg = song(id) || song(S.setlist[0]);
-    if (!sg) return "";
-    const vids = ((_a2 = S.aula) == null ? void 0 : _a2[sg.id]) || [], sp = spOf(sg), st = S.studio[sg.id] || {};
-    const bpm = +st.bpm || ((_b2 = spOf(sg)) == null ? void 0 : _b2.bpm) || ((_c = FX_CF == null ? void 0 : FX_CF[sg.id]) == null ? void 0 : _c.bpm) || MET.bpm;
-    MET.bpm = MET.on ? MET.bpm : bpm;
-    AXT.cur = ((_d = S.view.tun) == null ? void 0 : _d[sg.id]) || tunOfSong(sg);
-    const T = TUNINGS.find((t) => t.id === AXT.cur);
-    const ytQ = [["tutorial", "Tutorial"], ["guitar lesson", "Guitarra"], ["bass lesson", "Bajo"], ["drum lesson", "Bater\xEDa"], ["piano tutorial", "Teclado"], ["live", "En directo"]];
-    return '<section class="band"><div class="wrap"><h2>Aula</h2><p class="lead">Escuchar, ver tutoriales, practicar a tempo y afinar, tema a tema.</p>\n<div class="row" style="margin-bottom:18px"><label class="f">Canci\xF3n <select id="axSong">'.concat(S.setlist.map(song).filter(Boolean).map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '<optgroup label="Repertorio anterior">').concat(S.songs.filter((s) => !S.setlist.includes(s.id)).map((s) => '<option value="'.concat(esc(s.id), '" ').concat(s.id === sg.id ? "selected" : "", ">").concat(esc(s.title), " \xB7 ").concat(esc(s.artist), "</option>")).join(""), '</optgroup></select></label>\n<a class="btn" href="#chords-').concat(esc(sg.id), '">Acordes</a></div>\n\n<div class="grid g2">\n<div class="card"><h3 style="margin-top:0">Escuchar en Spotify</h3>\n').concat(sp ? "".concat(CAN_EMBED ? '<div class="ax-sp"><iframe src="https://open.spotify.com/embed/'.concat(sp.type, "/").concat(sp.id, '?utm_source=generator" title="Spotify: ').concat(esc(sg.title), '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>') : fxSpFake2(sg, sp), "\n").concat(sp.alb ? '<p class="small mut" style="margin:8px 0 0">Grabaci\xF3n original: '.concat(esc(sp.alb)).concat(sp.seed ? " \xB7 localizada en Spotify" : "", "</p>") : "", '<div class="row" style="margin-top:10px;gap:6px"><a class="btn pri" href="').concat(esc(sp.url), '" target="_blank" rel="noopener noreferrer">Abrir en Spotify \u2197</a><button class="btn" id="spDel">Cambiar enlace</button></div>\n<p class="small mut" style="margin-bottom:0">Si el reproductor no aparece, este navegador o la p\xE1gina no permite insertarlo: usa \xABAbrir en Spotify\xBB. Sin sesi\xF3n iniciada en Spotify solo suena un fragmento.</p>') : '<p class="small">Busca la grabaci\xF3n buena en Spotify, copia su enlace (\xABCompartir\xBB \u2192 \xABCopiar enlace de la canci\xF3n\xBB) y p\xE9galo aqu\xED. A partir de ah\xED la canci\xF3n se escucha desde esta p\xE1gina.</p>\n<div class="row" style="gap:6px"><a class="btn pri" href="'.concat(esc(AX_URL.spSearch(sg)), '" target="_blank" rel="noopener noreferrer">Buscar en Spotify \u2197</a></div>\n<div class="row" style="margin-top:10px;gap:6px"><input type="url" id="spIn" placeholder="https://open.spotify.com/track/\u2026" style="flex:1;min-width:200px"><button class="btn" id="spOk">Guardar</button></div>'), '\n</div>\n\n<div class="card"><h3 style="margin-top:0">Metr\xF3nomo</h3>\n<div class="ax-met"><div class="ax-bpm"><button class="btn" data-mb="-5" aria-label="Menos 5">\u22125</button><button class="btn" data-mb="-1" aria-label="Menos 1">\u22121</button><output id="metBpm" aria-live="polite">').concat(MET.bpm, '</output><button class="btn" data-mb="1" aria-label="M\xE1s 1">+1</button><button class="btn" data-mb="5" aria-label="M\xE1s 5">+5</button></div>\n<input type="range" id="metR" min="30" max="250" value="').concat(MET.bpm, '" aria-label="Tempo" style="width:100%;accent-color:var(--acc)">\n<div id="metDots" class="ax-dots">').concat(Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join(""), '</div>\n<div class="row" style="gap:6px;justify-content:center"><button class="btn pri ').concat(MET.on ? "on" : "", '" id="metGo">').concat(MET.on ? "\u25A0 Parar" : "\u25B6 Empezar", '</button><button class="btn" id="metTap">Tap</button>\n<label class="f" style="display:flex;align-items:center;gap:6px">Comp\xE1s <select id="metBeats">').concat([2, 3, 4, 5, 6, 7].map((n) => "<option ".concat(n === MET.beats ? "selected" : "", ">").concat(n, "</option>")).join(""), '</select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="metAcc" ').concat(MET.acc ? "checked" : "", '> Acentuar el 1</label></div>\n<p class="small mut" style="margin:10px 0 0">').concat(st.bpm ? "BPM de ensayo fijado en Estudio: ".concat(esc(st.bpm), ".") : ((_e = spOf(sg)) == null ? void 0 : _e.bpm) ? "Tempo de la grabaci\xF3n seg\xFAn Spotify: ".concat(spOf(sg).bpm, ". El de la banda est\xE1 pendiente.") : (FX_CF == null ? void 0 : FX_CF[sg.id]) ? "Tempo de la grabaci\xF3n seg\xFAn Chordify: ".concat(FX_CF[sg.id].bpm, ". El de la banda est\xE1 pendiente.") : "Tempo de la banda pendiente: fijadlo en Estudio.", ' <button class="btn" id="metSave" style="min-height:30px;font-size:13px;margin-left:4px">Guardar como BPM de ensayo</button></p></div></div>\n</div>\n\n<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tutoriales y v\xEDdeos</h3>\n<div class="row" style="gap:6px">').concat(ytQ.map(([q, l]) => '<a class="pill acc" href="'.concat(esc(AX_URL.ytSearch(sg, q)), '" target="_blank" rel="noopener noreferrer">').concat(l, " \u2197</a>")).join(""), '</div></div>\n<p class="small mut">Busca en YouTube con los botones, copia el enlace del v\xEDdeo que os sirva y a\xF1\xE1delo. Para cada v\xEDdeo pod\xE9is marcar desde d\xF3nde empieza y un bucle A-B, y bajar la velocidad.</p>\n<form id="ytF" class="ax-ytf"><input type="url" name="u" required placeholder="Enlace de YouTube"><input type="text" name="t" placeholder="T\xEDtulo (ej.: Solo de guitarra)"><select name="inst"><option value="">Para todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '">').concat(esc(m.name), "</option>")).join(""), '</select><input type="text" name="s" placeholder="Desde (m:ss)" inputmode="numeric" style="max-width:110px"><button class="btn pri">A\xF1adir</button></form>\n<div class="ax-vids">').concat(vids.length ? vids.map((v, i) => '<div class="ax-vid"><button class="ax-th" data-yp="'.concat(i, '" aria-label="Reproducir ').concat(esc(v.t || "v\xEDdeo"), '"><img src="https://i.ytimg.com/vi/').concat(encodeURIComponent(v.v), '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span>\u25B6</span></button><div><b>').concat(esc(v.t || "V\xEDdeo de YouTube"), '</b><div class="small mut">').concat(v.inst ? mnm(v.inst) : "Para todos").concat(v.start ? " \xB7 desde " + fmtT(v.start) : "").concat(v.end ? " \xB7 bucle hasta " + fmtT(v.end) : "", '</div><button class="btn" data-yd="').concat(i, '" style="min-height:28px;font-size:12px;margin-top:4px">Quitar</button></div></div>')).join("") : '<p class="mut small">A\xFAn no hay v\xEDdeos para este tema.</p>', '</div>\n<div id="ytTitle" style="margin-top:12px"></div><div id="ytHost"></div>\n<div class="row" id="ytCtl" hidden style="gap:6px;margin-top:10px"><span class="small mut">Velocidad</span><div class="seg2">').concat([0.5, 0.75, 1].map((r) => '<button class="btn '.concat(r === 1 ? "on" : "", '" data-yr="').concat(r, '">').concat(String(r).replace(".", ","), "\xD7</button>")).join(""), '</div>\n<button class="btn" id="ytA">Marcar A</button><button class="btn" id="ytB">Marcar B</button><span class="small" id="ytAB">A \u2014 \xB7 B \u2014</span><button class="btn" id="ytLoopBtn">Activar bucle</button><button class="btn" id="ytSaveAB">Guardar bucle en el v\xEDdeo</button></div>\n</div>\n\n<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Afinador</h3>\n<div class="row" style="gap:10px;align-items:flex-end"><label class="f">Afinaci\xF3n <select id="tunSel">').concat(TUNINGS.map((t) => '<option value="'.concat(t.id, '" ').concat(t.id === AXT.cur ? "selected" : "", ">").concat(esc(t.n), "</option>")).join(""), '</select></label>\n<button class="btn pri ').concat(TUN.on ? "on" : "", '" id="tunGo">').concat(TUN.on ? "\u25A0 Parar afinador" : "\u{1F3A4} Activar afinador", "</button></div>\n").concat(((_f = (REF[sg.id] || [])[0]) == null ? void 0 : _f.tun) && REF[sg.id][0].tun !== "standard" ? '<p class="small" style="margin:8px 0 0">Seg\xFAn la cifra publicada, este tema va en <b>'.concat(esc(REF[sg.id][0].tun), "</b>. Confirmad en el ensayo si lo toc\xE1is as\xED.</p>") : "", '\n<div class="ax-tun"><div class="ax-gauge"><i id="tunNeedle"></i><span>\u221250</span><span>0</span><span>+50</span></div><div id="tunNote"><b>\u2014</b><span>Toca una cuerda</span></div></div>\n<div class="row" style="gap:6px;justify-content:center">').concat(T.s.map((m) => '<button class="btn ax-str" data-str="'.concat(m, '" title="Escuchar ').concat(esc(mName(m)), '">').concat(esc(mName(m)), "</button>")).join(""), '</div>\n<p class="small mut" style="margin:10px 0 0">Pulsa una cuerda para o\xEDr su nota de referencia. El afinador usa el micr\xF3fono del dispositivo y no graba nada.</p></div>\n</div></section>');
-  };
-  B.aula = (id) => {
-    const sg = song(id) || song(S.setlist[0]);
-    if (!sg) return;
-    S.view.aula = sg.id;
-    save();
-    $("#axSong").onchange = (e) => {
-      location.hash = "aula-" + e.target.value;
-    };
-    const spOk = $("#spOk");
-    if (spOk) spOk.onclick = () => {
-      const p = spParse2($("#spIn").value.trim());
-      if (!p) return toast2("Pega un enlace de open.spotify.com/track/\u2026");
-      S.spotify = S.spotify || {};
-      S.spotify[sg.id] = p;
-      save();
-      rerender();
-    };
-    const spDel = $("#spDel");
-    if (spDel) spDel.onclick = () => {
-      S.spotify = S.spotify || {};
-      S.spotify[sg.id] = null;
-      save();
-      rerender();
-    };
-    const setB = (v) => {
-      MET.bpm = Math.max(30, Math.min(250, Math.round(v)));
-      $("#metBpm").textContent = MET.bpm;
-      $("#metR").value = MET.bpm;
-    };
-    app.querySelectorAll("[data-mb]").forEach((b) => b.onclick = () => setB(MET.bpm + +b.dataset.mb));
-    $("#metR").oninput = (e) => setB(+e.target.value);
-    $("#metGo").onclick = () => MET.on ? metStop2() : metStart2();
-    $("#metTap").onclick = () => {
-      const n = performance.now();
-      taps = taps.filter((t) => n - t < 2500);
-      taps.push(n);
-      if (taps.length > 1) {
-        const d = (taps.at(-1) - taps[0]) / (taps.length - 1);
-        setB(6e4 / d);
-      }
-    };
-    $("#metBeats").onchange = (e) => {
-      MET.beats = +e.target.value;
-      MET.beat = 0;
-      $("#metDots").innerHTML = Array.from({ length: MET.beats }, (_, i) => '<i class="'.concat(i === 0 && MET.acc ? "a" : "", '"></i>')).join("");
-    };
-    $("#metAcc").onchange = (e) => {
-      MET.acc = e.target.checked;
-    };
-    $("#metSave").onclick = () => {
-      const st = S.studio[sg.id] = S.studio[sg.id] || {};
-      if (st.bpm && st.bpm != String(MET.bpm) && !confirmSoft()) return;
-      st.bpm = String(MET.bpm);
-      save();
-      toast2("BPM de ensayo guardado: " + MET.bpm);
-      rerender();
-    };
-    $("#ytF").onsubmit = (e) => {
-      e.preventDefault();
-      const f = e.target, v = ytParse2(f.u.value);
-      if (!v) return toast2("Ese enlace no es de un v\xEDdeo de YouTube");
-      S.aula = S.aula || {};
-      (S.aula[sg.id] = S.aula[sg.id] || []).push({ v, t: f.t.value.trim(), inst: f.inst.value, start: parseT(f.s.value) });
-      save();
-      rerender();
-    };
-    app.querySelectorAll("[data-yd]").forEach((b) => b.onclick = () => {
-      S.aula[sg.id].splice(+b.dataset.yd, 1);
-      save();
-      rerender();
-    });
-    let curV = null;
-    app.querySelectorAll("[data-yp]").forEach((b) => b.onclick = () => {
-      curV = S.aula[sg.id][+b.dataset.yp];
-      ytOpen2(curV);
-      $("#ytHost").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    app.querySelectorAll("[data-yr]").forEach((b) => b.onclick = () => {
-      try {
-        ytPlayer.setPlaybackRate(+b.dataset.yr);
-      } catch (e) {
-      }
-      app.querySelectorAll("[data-yr]").forEach((x) => x.classList.toggle("on", x === b));
-    });
-    $("#ytA").onclick = () => {
-      try {
-        ytAB.a = ytPlayer.getCurrentTime();
-      } catch (e) {
-      }
-      axAB2();
-    };
-    $("#ytB").onclick = () => {
-      try {
-        ytAB.b = ytPlayer.getCurrentTime();
-      } catch (e) {
-      }
-      axAB2();
-    };
-    $("#ytLoopBtn").onclick = () => {
-      if (ytAB.a == null || ytAB.b == null || ytAB.b <= ytAB.a) return toast2("Marca primero A y despu\xE9s B");
-      ytAB.on = !ytAB.on;
-      axAB2();
-      clearInterval(ytLoop);
-      if (ytAB.on) {
-        try {
-          ytPlayer.seekTo(ytAB.a, true);
-          ytPlayer.playVideo();
-        } catch (e) {
-        }
-        ytLoop = setInterval(() => {
-          try {
-            if (ytPlayer.getCurrentTime() >= ytAB.b) ytPlayer.seekTo(ytAB.a, true);
-          } catch (e) {
-          }
-        }, 200);
-      }
-    };
-    $("#ytSaveAB").onclick = () => {
-      if (!curV) return;
-      curV.start = ytAB.a == null ? null : Math.floor(ytAB.a);
-      curV.end = ytAB.b == null ? null : Math.ceil(ytAB.b);
-      save();
-      toast2("Bucle guardado en el v\xEDdeo");
-    };
-    $("#tunSel").onchange = (e) => {
-      AXT.cur = e.target.value;
-      S.view.tun = S.view.tun || {};
-      S.view.tun[sg.id] = AXT.cur;
-      save();
-      const on = TUN.on;
-      rerender();
-      if (on) tunStart();
-    };
-    $("#tunGo").onclick = () => TUN.on ? tunStop2() : tunStart();
-    app.querySelectorAll("[data-str]").forEach((b) => b.onclick = () => refTone2(+b.dataset.str));
-  };
   const confirmSoft = () => {
     const b = $("#metSave");
     if (b.dataset.c) return true;
@@ -3390,13 +3336,7 @@ var _a, _b;
     b.textContent = "Pulsa otra vez para sustituir el BPM guardado";
     return false;
   };
-  window.addEventListener("hashchange", () => {
-    if (!location.hash.startsWith("#aula")) {
-      metStop2();
-      tunStop2();
-      ytStop2();
-    }
-  });
+  window.addEventListener("hashchange", axStop2);
   const ENS_SEED = () => [{ id: "e1", date: "2026-12-18", time: "20:00", dur: 3, place: "Sonic Boom \xB7 C. de Albasanz 79, Madrid", songs: [...NEXT], att: {}, notes: "Tres horas. Torreznos y copa despu\xE9s." }];
   const ensList = () => {
     if (!S.ensayos) {
@@ -3470,35 +3410,6 @@ var _a, _b;
       (_a2 = document.getElementById("ens-" + a.dataset.goto)) == null ? void 0 : _a2.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   };
-  {
-    const _vl = V.lab;
-    V.lab = () => {
-      const h = _vl();
-      const cand = S.lab.filter((l) => l.status === "Idea" || l.status === "Probando").map((l) => ({ l, n: Object.values(l.votes || {}).filter(Boolean).length })).sort((a, b) => b.n - a.n || a.l.title.localeCompare(b.l.title));
-      const by = {};
-      S.lab.forEach((l) => {
-        if (l.by) by[l.by] = (by[l.by] || 0) + 1;
-      });
-      const rank = '<div class="card ax-vote" style="margin-bottom:22px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">Votaciones</h3><p class="small mut" style="margin:4px 0 0">Cada primate vota las ideas que quiere tocar; pulsa en tu nombre para votar o quitar el voto. Tradici\xF3n de la banda: dos propuestas por cabeza.</p></div></div>\n  <ol class="ax-rank">'.concat(cand.map(({ l, n }) => '<li><div class="ax-rk"><b>'.concat(esc(l.title), '</b><span class="small mut">').concat(esc(l.type), " \xB7 ").concat(esc(l.status)).concat(l.by ? " \xB7 propone " + mnm(l.by) : "", '</span></div><div class="ax-bar"><i style="width:').concat(n / MEMBERS.length * 100, '%"></i></div><b class="ax-n">').concat(n, "/").concat(MEMBERS.length, '</b>\n   <div class="ax-voters">').concat(MEMBERS.map((m) => {
-        var _a2, _b2;
-        return '<button class="'.concat(((_a2 = l.votes) == null ? void 0 : _a2[m.id]) ? "on" : "", '" data-lv="').concat(esc(l.id), '" data-m="').concat(m.id, '" aria-pressed="').concat(!!((_b2 = l.votes) == null ? void 0 : _b2[m.id]), '" title="').concat(esc(m.name), '">').concat(mav(m)).concat(esc(m.name), "</button>");
-      }).join(""), "</div></li>")).join("") || '<li class="mut small">No hay ideas abiertas.</li>', '</ol>\n  <div class="small mut">Propuestas por cabeza: ').concat(MEMBERS.map((m) => "".concat(mnm(m), " ").concat(by[m.id] || 0)).join(" \xB7 "), "</div></div>");
-      return h.replace('<div class="lab">', rank + '<div class="lab">');
-    };
-  }
-  {
-    const _bl = B.lab;
-    B.lab = () => {
-      _bl();
-      app.querySelectorAll("[data-lv]").forEach((b) => b.onclick = () => {
-        const l = S.lab.find((x) => x.id === b.dataset.lv);
-        l.votes = l.votes || {};
-        l.votes[b.dataset.m] = !l.votes[b.dataset.m];
-        save();
-        rerender();
-      });
-    };
-  }
   const SP_GLYPH = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.5 9.3c3.7-1.1 8-.8 11.2 1.1M7.2 12.4c3-.9 6.6-.6 9.2.9M7.8 15.3c2.4-.6 5-.4 7.1.7" stroke="#000" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
   {
     const _b2 = B.chords;
@@ -3525,7 +3436,20 @@ var _a, _b;
     };
   }
   const CX_T = { riff: ["Riff", "#c8512b"], prog: ["Progresi\xF3n", "#5e5ce6"], letra: ["Letra / idea", "#30a46c"], ritmo: ["Ritmo / groove", "#d4a017"], melodia: ["Melod\xEDa", "#bf5af2"], estructura: ["Estructura", "#0a84ff"], sonido: ["Sonido / efecto", "#8e8e93"] };
-  const CX_ST = ["Idea", "Desarrollando", "En el Lab", "Archivada"];
+  const LAB_T = ["Tema nuevo", "Medley", "Arreglo", "Intro / transici\xF3n"];
+  const NX_ST = { Idea: "Propuesta", Probando: "En pruebas", Listo: "Aprobada", Descartado: "Archivada" };
+  const nxSt = (x) => ({ Desarrollando: "Probando", "En el Lab": "Probando", Archivada: "Descartado" })[x.status] || (NX_ST[x.status] ? x.status : "Idea");
+  const nxAll = () => (S.lab || []).filter(Boolean).map((x) => ({ x, lab: 1 })).concat((S.comp || []).filter(Boolean).map((x) => ({ x, lab: 0 })));
+  const nxById = (id) => (S.lab || []).find((x) => x && x.id === id) || (S.comp || []).find((x) => x && x.id === id);
+  const nxVoters = (x, lab) => {
+    const v = (lab ? x.votes : x.likes) || {};
+    return MEMBERS.map((m) => m.id).filter((id) => v[id]);
+  };
+  const nxAt = (x) => x.at || +(/^l(\d{12,})$/.exec(x.id) || [])[1] || 0;
+  const nxSong = (x) => {
+    const k = slug(x.title || "");
+    return k.length > 2 && S.songs.find((s) => ("-" + slug(s.title) + "-").includes("-" + k + "-"));
+  };
   const CX_LIKE = "\u{1F525}";
   let cxDbP = null;
   const cxDb = () => cxDbP || (cxDbP = new Promise((ok, ko) => {
@@ -3629,16 +3553,35 @@ var _a, _b;
       return "";
     }
   };
-  V.composicion = () => {
+  V.ideas = () => {
     S.comp = S.comp || [];
-    const f = S.view.cx || {};
-    const me = cxMe();
-    let L = S.comp.filter((c) => (!f.m || c.by === f.m) && (!f.t || c.type === f.t) && (f.arch || c.status !== "Archivada"));
-    L = f.sort === "votos" ? L.sort((a, b) => Object.keys(b.likes || {}).length - Object.keys(a.likes || {}).length || b.at - a.at) : L.sort((a, b) => b.at - a.at);
-    const cnt = (id) => S.comp.filter((c) => c.by === id).length;
-    return '<section class="band"><div class="wrap">\n<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:18px"><div><h2 style="margin:0">Composici\xF3n</h2><p class="lead" style="margin:6px 0 0">Cada primate cuelga aqu\xED lo que se le ocurre: un riff, una progresi\xF3n, una frase de letra, un groove. Lo que guste a la banda pasa al Lab.</p></div>\n<button class="btn pri" id="cxAdd">\uFF0B Colgar idea</button></div>\n<div class="card cx-me"><span class="small mut">\xBFQui\xE9n eres en este dispositivo?</span><div class="cx-who">'.concat(MEMBERS.map((m) => '<button class="cx-mb '.concat(me === m.id ? "on" : "", '" data-me="').concat(m.id, '" aria-pressed="').concat(me === m.id, '">').concat(mav(m), "<span>").concat(esc(m.name), "</span>").concat(cnt(m.id) ? "<em>".concat(cnt(m.id), "</em>") : "", "</button>")).join(""), '</div>\n<p class="small mut" style="margin:6px 0 0">Se usa para firmar ideas, votos y comentarios. Se recuerda en este navegador.</p></div>\n<div class="row cx-fil"><label class="f">Primate <select id="cxFm"><option value="">Todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(f.m === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Tipo <select id="cxFt"><option value="">Todos</option>').concat(Object.entries(CX_T).map(([k, [l]]) => '<option value="'.concat(k, '" ').concat(f.t === k ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label>\n<label class="f">Orden <select id="cxFs"><option value="">M\xE1s recientes</option><option value="votos" ').concat(f.sort === "votos" ? "selected" : "", ">M\xE1s ").concat(CX_LIKE, '</option></select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cxFa" ').concat(f.arch ? "checked" : "", '> Ver archivadas</label></div>\n<div class="cx-grid">').concat(L.length ? L.map(cxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F3B8}</p><b>'.concat(S.comp.length ? "Ninguna idea con estos filtros." : "A\xFAn no hay ideas colgadas.", '</b><p class="small mut">Pulsa \xABColgar idea\xBB: t\xEDtulo, tipo, acordes o letra, y si quieres una nota de voz o un archivo de audio.</p></div>'), '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo grabar una idea r\xE1pida</summary>\n<p class="small">La forma m\xE1s r\xE1pida es la nota de voz del m\xF3vil (o GarageBand, BandLab o Ableton Note) y subir el archivo aqu\xED con \xABColgar idea\xBB. Si la idea vive en BandLab, Drive o Dropbox, pega el enlace. Los acordes se escriben como en el resto del site (Am, F, C/E\u2026).</p></details>\n</div></section>');
+    const f = S.view.cx || {}, me = cxMe(), all = nxAll(), open2 = all.filter((i) => nxSt(i.x) !== "Descartado");
+    let L = (f.arch ? all : open2).filter((i) => (!f.k || f.k === "lab" === !!i.lab) && (!f.m || i.x.by === f.m) && (!f.t || i.x.type === f.t));
+    L = L.map((i, n) => __spreadProps(__spreadValues({}, i), { n, v: nxVoters(i.x, i.lab).length })).sort((a, b) => (f.sort === "votos" ? b.v - a.v : 0) || nxAt(b.x) - nxAt(a.x) || a.n - b.n);
+    const cnt = (id) => open2.filter((i) => i.x.by === id).length, T = [...f.k === "comp" ? [] : LAB_T.map((t) => [t, t]), ...f.k === "lab" ? [] : Object.entries(CX_T).map(([k, [l]]) => [k, l])];
+    return '<section class="band"><div class="wrap">\n<h2 style="margin:0">Ideas</h2><p class="lead" style="margin:6px 0 16px">Lo que os gustar\xEDa tocar y lo que se os ocurre. Colgadlo aqu\xED y votad.</p>\n<div class="row" style="gap:8px;margin-bottom:18px"><button class="btn pri" id="labAdd">\uFF0B Tema para tocar</button><button class="btn pri" id="cxAdd">\uFF0B Composici\xF3n propia</button></div>\n<div class="row nx-fil"><div class="seg2" role="group" aria-label="Qu\xE9 ideas ver">'.concat([["", "Todas", open2.length], ["lab", "Para tocar", open2.filter((i) => i.lab).length], ["comp", "Propias", open2.filter((i) => !i.lab).length]].map(([k, l, n]) => '<button class="btn '.concat((f.k || "") === k ? "on" : "", '" type="button" data-nxk="').concat(k, '" aria-pressed="').concat((f.k || "") === k, '">').concat(l, ' <span class="mut">').concat(n, "</span></button>")).join(""), '</div>\n<span class="small">').concat(me ? "Votas como <b>".concat(mnm(me), "</b>") : '<span class="mut">A\xFAn no has dicho qui\xE9n eres.</span>', ' <button class="lnk" id="nxMe" type="button">').concat(me ? "Cambiar" : "Elegir", '</button></span></div>\n<details class="nx-more"').concat(f.m || f.t || f.sort || f.arch ? " open" : "", '><summary class="small">Filtrar y ordenar</summary><div class="row cx-fil"><label class="f">Primate <select id="cxFm"><option value="">Todos</option>').concat(MEMBERS.map((m) => '<option value="'.concat(m.id, '" ').concat(f.m === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></label>\n<label class="f">Tipo <select id="cxFt"><option value="">Todos</option>').concat(T.map(([k, l]) => '<option value="'.concat(esc(k), '" ').concat(f.t === k ? "selected" : "", ">").concat(esc(l), "</option>")).join(""), '</select></label>\n<label class="f">Orden <select id="cxFs"><option value="">M\xE1s recientes</option><option value="votos" ').concat(f.sort === "votos" ? "selected" : "", '>M\xE1s votadas</option></select></label>\n<label class="f" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cxFa" ').concat(f.arch ? "checked" : "", '> Ver archivadas</label></div></details>\n<div class="cx-grid">').concat(L.length ? L.map((i) => i.lab ? labCard2(i.x) : cxCard2(i.x)).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F3B8}</p><b>'.concat(open2.length && (f.m || f.t) ? "Ninguna idea con estos filtros." : f.k === "comp" ? "A\xFAn no hay composiciones propias." : "A\xFAn no hay ideas colgadas.", '</b><p class="small mut">Una composici\xF3n propia puede llevar acordes, letra, una nota de voz o un archivo de audio.</p></div>'), '</div>\n<p class="small mut" style="margin-top:18px">Tradici\xF3n de la banda: dos propuestas por cabeza. De momento: ').concat(MEMBERS.map((m) => "".concat(mnm(m), " ").concat(cnt(m.id))).join(" \xB7 "), '</p>\n<details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">C\xF3mo grabar una idea r\xE1pida</summary>\n<p class="small">La forma m\xE1s r\xE1pida es la nota de voz del m\xF3vil (o GarageBand, BandLab o Ableton Note) y subir el archivo aqu\xED con \xABComposici\xF3n propia\xBB. Si la idea vive en BandLab, Drive o Dropbox, pega el enlace. Los acordes se escriben como en el resto del site (Am, F, C/E\u2026).</p></details>\n</div></section>');
   };
-  B.composicion = () => {
+  const nxHead = (x, label) => '<div class="row" style="justify-content:space-between;gap:6px"><span class="cx-type">'.concat(esc(label), '</span><select class="cx-st" data-cxst="').concat(esc(x.id), '" aria-label="Estado de ').concat(esc(x.title), '">').concat(Object.entries(NX_ST).map(([k, l]) => '<option value="'.concat(k, '" ').concat(nxSt(x) === k ? "selected" : "", ">").concat(l, "</option>")).join(""), "</select></div>");
+  const nxVote = (x, lab) => {
+    const v = nxVoters(x, lab), me = cxMe(), on = me && v.includes(me);
+    return '<div class="cx-likes"><button class="btn '.concat(on ? "on" : "", '" type="button" data-nxv="').concat(esc(x.id), '" aria-pressed="').concat(!!on, '">').concat(CX_LIKE, " ").concat(on ? "Votada" : "Votar", '</button><b class="small">').concat(v.length, "/").concat(MEMBERS.length, '</b><span class="cx-avs">').concat(v.map((id) => mav(id)).join(""), "</span></div>");
+  };
+  const nxCom = (c) => {
+    const me = cxMe();
+    return '<details class="cx-com"><summary class="small">'.concat((c.com || []).length ? "".concat(c.com.length, " comentario").concat(c.com.length > 1 ? "s" : "") : "Comentar", "</summary>\n").concat((c.com || []).map((k, i) => {
+      var _a2;
+      return '<div class="cx-k">'.concat(mav(k.by), '<div><b class="small">').concat(esc(((_a2 = MEMBERS.find((m) => m.id === k.by)) == null ? void 0 : _a2.name) || "\u2014"), '</b> <span class="small mut">').concat(cxDate(k.at), "</span><div>").concat(esc(k.t), "</div></div>").concat(k.by === me ? '<button class="lnk small" data-cxkd="'.concat(esc(c.id), '" data-i="').concat(i, '">Borrar</button>') : "", "</div>");
+    }).join(""), '\n<form class="row cx-kf" data-cxk="').concat(esc(c.id), '" style="gap:6px"><input type="text" name="t" required placeholder="Tu comentario" style="flex:1;min-width:140px"><button class="btn">Enviar</button></form></details>');
+  };
+  const nxAs = (fn) => {
+    const me = cxMe();
+    if (me) {
+      fn(me);
+      save();
+      rerender();
+    } else nxWho2(fn);
+  };
+  B.ideas = () => {
     S.comp = S.comp || [];
     const setF = (k, v) => {
       S.view.cx = S.view.cx || {};
@@ -3647,57 +3590,53 @@ var _a, _b;
       rerender();
     };
     $("#cxAdd").onclick = () => cxDialog2();
-    app.querySelectorAll("[data-me]").forEach((b) => b.onclick = () => {
-      S.prefs.me = S.prefs.me === b.dataset.me ? "" : b.dataset.me;
-      save();
-      rerender();
+    $("#labAdd").onclick = () => labDialog2();
+    $("#nxMe").onclick = () => nxWho2();
+    app.querySelectorAll("[data-nxk]").forEach((b) => b.onclick = () => {
+      S.view.cx = S.view.cx || {};
+      S.view.cx.t = "";
+      setF("k", b.dataset.nxk);
+    });
+    app.querySelectorAll("[data-le]").forEach((b) => b.onclick = () => labDialog2(nxById(b.dataset.le)));
+    app.querySelectorAll("[data-lp]").forEach((b) => b.onclick = () => {
+      const l = nxById(b.dataset.lp);
+      songDialog2();
+      const f = $("#sf");
+      f.title.value = l.title;
+      f.ver.value = l.notes || "";
     });
     $("#cxFm").onchange = (e) => setF("m", e.target.value);
     $("#cxFt").onchange = (e) => setF("t", e.target.value);
     $("#cxFs").onchange = (e) => setF("sort", e.target.value);
     $("#cxFa").onchange = (e) => setF("arch", e.target.checked);
-    const byId = (id) => S.comp.find((c) => c.id === id);
+    const byId = nxById;
     app.querySelectorAll("[data-cxe]").forEach((b) => b.onclick = () => cxDialog2(byId(b.dataset.cxe)));
     app.querySelectorAll("[data-cxst]").forEach((s) => s.onchange = () => {
       byId(s.dataset.cxst).status = s.value;
       save();
       rerender();
     });
-    app.querySelectorAll("[data-cxl]").forEach((b) => b.onclick = () => {
-      const me = cxMe();
-      if (!me) return toast2("Elige primero qui\xE9n eres");
-      const c = byId(b.dataset.cxl);
-      c.likes = c.likes || {};
-      if (c.likes[me]) delete c.likes[me];
-      else c.likes[me] = Date.now();
-      save();
-      rerender();
-    });
+    app.querySelectorAll("[data-nxv]").forEach((b) => b.onclick = () => nxAs((me) => {
+      const x = byId(b.dataset.nxv), k = S.lab.includes(x) ? "votes" : "likes";
+      x[k] = x[k] || {};
+      if (x[k][me]) delete x[k][me];
+      else x[k][me] = Date.now();
+    }));
     app.querySelectorAll("[data-cxk]").forEach((f) => f.onsubmit = (e) => {
       e.preventDefault();
-      const me = cxMe(), t = f.t.value.trim();
-      if (!me || !t) return;
-      const c = byId(f.dataset.cxk);
-      (c.com = c.com || []).push({ by: me, t, at: Date.now() });
-      S.view.cxOpen = c.id;
-      save();
-      rerender();
+      const t = f.t.value.trim();
+      if (!t) return;
+      nxAs((me) => {
+        const c = byId(f.dataset.cxk);
+        (c.com = c.com || []).push({ by: me, t, at: Date.now() });
+        S.view.cxOpen = c.id;
+      });
     });
     app.querySelectorAll("[data-cxkd]").forEach((b) => b.onclick = () => {
       const c = byId(b.dataset.cxkd);
       c.com.splice(+b.dataset.i, 1);
       S.view.cxOpen = c.id;
       save();
-      rerender();
-    });
-    app.querySelectorAll("[data-cxlab]").forEach((b) => b.onclick = () => {
-      var _a2, _b2;
-      const c = byId(b.dataset.cxlab);
-      const T = ((_a2 = CX_T[c.type]) == null ? void 0 : _a2[0]) || "Idea";
-      S.lab.push({ id: "l" + Date.now(), title: c.title, type: c.song ? "Arreglo" : "Tema nuevo", status: "Idea", songs: c.song ? ((_b2 = song(c.song)) == null ? void 0 : _b2.title) || "" : "", by: c.by || "", notes: ["Desde Composici\xF3n (".concat(T, ")."), c.key && "Tono " + c.key, c.bpm && c.bpm + " BPM", c.chords && "Acordes: " + c.chords, c.notes, cxSafeUrl(c.link || "")].filter(Boolean).join(" \xB7 "), votes: {} });
-      c.status = "En el Lab";
-      save();
-      toast2("Idea pasada al Lab");
       rerender();
     });
     if (S.view.cxOpen) {
@@ -3773,7 +3712,7 @@ var _a, _b;
     const L = f ? all.filter((g) => g.type === f) : all;
     const cnt = (t) => all.filter((g) => g.type === t).length;
     const ahora = all.filter((g) => g.type === "ahora");
-    return '<section class="gx-hero"><div class="wrap gx-hero-in">\n<img class="gx-logo" src="img/merch/carlos.webp" alt="Logo de Carlitos: primate con gafas de sol y baquetas cruzadas" width="760" height="760" decoding="async" fetchpriority="high">\n<div><p class="gx-kicker">El rinc\xF3n de Carlitos</p><h2 class="gx-title">Charlie\u2019s Garden</h2>\n<p class="lead" style="margin:6px 0 0">Aqu\xED crece lo suyo: ideas, v\xEDdeos, conciertos, composiciones y los temas nuevos que est\xE1 tocando. Piano, teclados y bater\xEDa.</p>\n<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" id="gxAdd">\uFF0B Plantar algo nuevo</button>'.concat(mnm("carlitos"), '</div></div></div></section>\n<section class="band"><div class="wrap">\n').concat(ahora.length ? '<div class="card gx-now"><b>\u{1F3B9} Ahora mismo est\xE1 tocando</b><div class="gx-now-l">'.concat(ahora.map((g) => g.song && song(g.song) ? '<a href="#chords-'.concat(esc(g.song), '">').concat(esc(g.title), "</a>") : "<span>".concat(esc(g.title), "</span>")).join(""), "</div></div>") : "", '\n<div class="gx-chips" role="group" aria-label="Filtrar por tipo"><button class="gx-chip ').concat(f ? "" : "on", '" data-gxf="" aria-pressed="').concat(!f, '">Todo <em>').concat(all.length, "</em></button>").concat(Object.entries(GX_T).map(([k, [l, i]]) => '<button class="gx-chip '.concat(f === k ? "on" : "", '" data-gxf="').concat(k, '" aria-pressed="').concat(f === k, '">').concat(i, " ").concat(l, " <em>").concat(cnt(k), "</em></button>")).join(""), '</div>\n<div class="gx-grid">').concat(L.length ? L.map(gxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F331}</p><b>A\xFAn no hay nada plantado aqu\xED.</b><p class="small mut">Pulsa \xABPlantar algo nuevo\xBB y cuelga un enlace, una idea o un tema.</p></div>', '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo se usa este jard\xEDn</summary>\n<p class="small">Cualquiera puede plantar algo: un enlace a un v\xEDdeo (YouTube se ve aqu\xED mismo), un concierto con su fecha, una composici\xF3n o un tema que est\xE9 aprendiendo. Si va con acordes, se enlaza a su ficha. Para notas de voz y maquetas est\xE1 la pesta\xF1a <a href="#composicion">Composici\xF3n</a>.</p>\n<p class="small sx-local">En esta web lo que plantas se guarda en tu navegador. Pulsa \xABEnviar a Jimmy\xBB en la tarjeta y lo deja fijo para toda la banda.</p></details>\n</div></section>');
+    return '<section class="gx-hero"><div class="wrap gx-hero-in">\n<img class="gx-logo" src="img/merch/carlos.webp" alt="Logo de Carlitos: primate con gafas de sol y baquetas cruzadas" width="760" height="760" decoding="async" fetchpriority="high">\n<div><p class="gx-kicker">El rinc\xF3n de Carlitos</p><h2 class="gx-title">Charlie\u2019s Garden</h2>\n<p class="lead" style="margin:6px 0 0">Aqu\xED crece lo suyo: ideas, v\xEDdeos, conciertos, composiciones y los temas nuevos que est\xE1 tocando. Piano, teclados y bater\xEDa.</p>\n<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" id="gxAdd">\uFF0B Plantar algo nuevo</button>'.concat(mnm("carlitos"), '</div></div></div></section>\n<section class="band"><div class="wrap">\n').concat(ahora.length ? '<div class="card gx-now"><b>\u{1F3B9} Ahora mismo est\xE1 tocando</b><div class="gx-now-l">'.concat(ahora.map((g) => g.song && song(g.song) ? '<a href="#chords-'.concat(esc(g.song), '">').concat(esc(g.title), "</a>") : "<span>".concat(esc(g.title), "</span>")).join(""), "</div></div>") : "", '\n<div class="gx-chips" role="group" aria-label="Filtrar por tipo"><button class="gx-chip ').concat(f ? "" : "on", '" data-gxf="" aria-pressed="').concat(!f, '">Todo <em>').concat(all.length, "</em></button>").concat(Object.entries(GX_T).map(([k, [l, i]]) => '<button class="gx-chip '.concat(f === k ? "on" : "", '" data-gxf="').concat(k, '" aria-pressed="').concat(f === k, '">').concat(i, " ").concat(l, " <em>").concat(cnt(k), "</em></button>")).join(""), '</div>\n<div class="gx-grid">').concat(L.length ? L.map(gxCard2).join("") : '<div class="card" style="text-align:center;grid-column:1/-1"><p style="font-size:40px;margin:0">\u{1F331}</p><b>A\xFAn no hay nada plantado aqu\xED.</b><p class="small mut">Pulsa \xABPlantar algo nuevo\xBB y cuelga un enlace, una idea o un tema.</p></div>', '</div>\n<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">C\xF3mo se usa este jard\xEDn</summary>\n<p class="small">Cualquiera puede plantar algo: un enlace a un v\xEDdeo (YouTube se ve aqu\xED mismo), un concierto con su fecha, una composici\xF3n o un tema que est\xE9 aprendiendo. Si va con acordes, se enlaza a su ficha. Para notas de voz y maquetas est\xE1 la secci\xF3n <a href="#ideas">Ideas</a>.</p>\n<p class="small sx-local">En esta web lo que plantas se guarda en tu navegador. Pulsa \xABEnviar a Jimmy\xBB en la tarjeta y lo deja fijo para toda la banda.</p></details>\n</div></section>');
   };
   B.garden = () => {
     S.garden = S.garden || [];
@@ -4153,7 +4092,7 @@ var _a, _b;
   const sxBusy = () => {
     var _a2;
     const a = document.activeElement;
-    return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox" || !!$(".vn-play") || [...document.querySelectorAll("#app audio,#app video")].some((m) => !m.paused);
+    return ((_a2 = $("#dlg")) == null ? void 0 : _a2.open) || a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox" || MET.on || TUN.on || !!ytPlayer || !!$(".vn-play") || [...document.querySelectorAll("#app audio,#app video")].some((m) => !m.paused);
   };
   const sxView = () => (location.hash || "#historia").slice(1).split("-")[0];
   let sxPend = false;
@@ -4217,7 +4156,7 @@ var _a, _b;
       );
     }
   }
-  for (const v of ["composicion", "lab", "ensayos", "garden", "fotos", "setlist", "estudio"]) {
+  for (const v of ["ideas", "ensayos", "garden", "fotos", "setlist"]) {
     const _b2 = B[v];
     B[v] = (id) => {
       _b2 && _b2(id);
@@ -4264,7 +4203,7 @@ var _a, _b;
     }
     if (n) {
       save();
-      toast2(n + " archivo" + (n > 1 ? "s" : "") + " de Composici\xF3n compartido" + (n > 1 ? "s" : "") + " con la banda");
+      toast2(n + " archivo" + (n > 1 ? "s" : "") + " de Ideas compartido" + (n > 1 ? "s" : "") + " con la banda");
     }
   }
   setInterval(() => {
@@ -4276,7 +4215,7 @@ var _a, _b;
     S = v;
   }, save: () => save(), rerender: () => rerender(), sx: SX, rx: typeof RX !== "undefined" ? RX : null };
   const VH_INK = ["voz", "guitarra", "bajo", "teclas", "bateria", "logo-arco", "rostro"];
-  const VH = { setlist: ["voz", "#ff9f0a"], conciertos: ["logo-arco", "#ffd60a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], estudio: ["teclas", "#5e5ce6"], aula: ["bajo", "#30d158"], ensayos: ["bateria", "#ff375f"], composicion: ["psicodelico", "#bf5af2"], lab: ["primatillos-color", "#64d2ff"], datos: ["logo-circulo", "#8e8e93"] };
+  const VH = { setlist: ["voz", "#ff9f0a"], conciertos: ["logo-arco", "#ffd60a"], chords: ["guitarra", "#0a84ff"], fotos: ["logo-chaqueta", "#c8512b"], ensayos: ["bateria", "#ff375f"], ideas: ["psicodelico", "#bf5af2"], datos: ["logo-circulo", "#8e8e93"] };
   let vxIO = null;
   {
     const _r = route2;
@@ -4346,7 +4285,7 @@ var _a, _b;
   const VN_BOX = {
     setlist: ["Setlist", () => S.setlist.map(song).filter(Boolean)],
     anterior: ["Anterior", () => S.songs.filter((s) => !S.setlist.includes(s.id)).sort((a, b) => a.title.localeCompare(b.title))],
-    lab: ["Lab", () => (S.lab || []).filter((l) => l && l.status !== "Descartado").map((l) => ({ id: "lab:" + l.id, title: l.title || "Idea sin t\xEDtulo", artist: l.type === "Tema nuevo" && (/\(([^)]+)\)/.exec(l.songs || "") || [])[1] || l.type || "Lab", key: "", lab: l }))]
+    lab: ["Ideas", () => (S.lab || []).filter((l) => l && nxSt(l) !== "Descartado").map((l) => ({ id: "lab:" + l.id, title: l.title || "Idea sin t\xEDtulo", artist: l.type === "Tema nuevo" && (/\(([^)]+)\)/.exec(l.songs || "") || [])[1] || l.type || "Idea", key: "", lab: l }))]
   };
   const vnList = () => VN_BOX[VN.box][1]();
   const vnAlb = (sg) => {
