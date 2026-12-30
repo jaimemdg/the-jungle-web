@@ -1955,6 +1955,110 @@ var _a, _b;
   }, ptHero2 = function() {
     const { c, L } = ptData2(), i = ptAt(L), k = L[i] ? ptCol(L[i]) : ptCol({ id: "" });
     return '<section class="pt" id="pt" style="--pb:'.concat(k[0], ";--pa:").concat(k[1], '"><div class="hero hero2"><div class="logo"><div class="face"><img fetchpriority="high" src="img/logo.webp" alt="Logo de The Primates: primate con chaqueta de Sgt. Pepper" width="480" height="480"><img class="ceja" src="img/logo-ceja.png" alt="" aria-hidden="true"></div></div>\n<h1>7 primates, una banda.</h1></div>\n<img class="pt-esc" id="ptEsc" src="img/banda-1000.webp" srcset="img/banda-1000.webp 1000w,img/banda-2000.webp 2000w" sizes="(max-width:1100px) 100vw,1100px" width="2000" height="1360" decoding="async" alt="Pap\xE1 Primate, Manu, \xC1lex, Joako, Jimmy, Pablito y Carlitos, siete primates apoyados en una pared de ladrillo">\n').concat(L.length ? '<div class="wrap"><div class="pt-lin"><h2>'.concat(c ? "\xDAltimo concierto" : "Setlist actual", "</h2>").concat(c ? '<a href="#conciertos">'.concat(esc(kxLabel(c)), " \u203A</a>") : '<a href="#setlist">Ver setlist \u203A</a>', '</div></div>\n<div class="pt-cin" aria-hidden="true"><div class="pt-tir" id="ptTir">').concat(L.map((s, j) => '<span data-i="'.concat(j, '">').concat(esc(s.title), "</span>")).join(""), '</div></div>\n<div class="pt-dis" role="group" aria-label="').concat(c ? "Portadas del \xFAltimo concierto" : "Portadas del setlist", '"><ul class="pt-rail" id="ptRail">').concat(L.map((s, j) => '<li><button class="pt-d" type="button" data-i="'.concat(j, '" tabindex="-1" aria-label="').concat(esc("Portada ".concat(j + 1, " de ").concat(L.length, ": ").concat(s.title, ", ").concat(s.artist)), '"></button></li>')).join(""), '</ul></div>\n<div class="wrap"><div class="pt-now" id="ptNow" aria-live="polite"></div>\n<div class="pt-ac"><button class="btn fl" type="button" id="ptPrev" aria-label="Portada anterior">\u2039</button><a class="btn pri" id="ptAc" href="#chords">Ver acordes</a><a class="btn" id="ptSp" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Spotify \u2197</a><button class="btn fl" type="button" id="ptNext" aria-label="Portada siguiente">\u203A</button></div></div>') : "", "</section>");
+  }, lcFromLA2 = function(id, part, text) {
+    const P = LA[id] && LA[id].p[part];
+    if (!P) return null;
+    const L = text.split("\n");
+    if (L.length !== P.n || text.split(/\s+/).filter(Boolean).length !== P.w) return null;
+    const m = {}, x = new Set(P.x || []);
+    for (const e of P.l.split(";")) {
+      const i = e.indexOf(":");
+      m[e.slice(0, i)] = e.slice(i + 1).split(" ").map((t) => {
+        const a = t.lastIndexOf("@");
+        return { t: t.slice(0, a), j: +t.slice(a + 1) };
+      });
+    }
+    const s = P.s || LA[id].s;
+    return { s, lines: L.map((l, i) => ({ w: l.split(/\s+/).filter(Boolean), c: m[i] || [], x: s !== "pdf" || x.has(i) })) };
+  }, lcFromPro2 = function(t) {
+    const out = [];
+    let any = false;
+    for (const l of t.split("\n")) {
+      if (/^\s*[#{|]/.test(l) || /-{4,}/.test(l)) continue;
+      let plain = "";
+      const c = [];
+      l.split(/(\[[^\]]*\])/).forEach((s) => {
+        const k = s.match(/^\[(.*)\]$/);
+        if (k) {
+          if (parseCh(k[1])) c.push({ t: k[1], at: plain.length });
+        } else plain += s;
+      });
+      if (l.trim() && !plain.trim()) continue;
+      if (!c.length && plain.trim() && isChordLine(plain.trim().split(/\s+/))) continue;
+      const sp = [];
+      plain.replace(/\S+/g, (w, i) => {
+        sp.push([w, i + w.length]);
+      });
+      any = any || c.length > 0;
+      out.push({ w: sp.map((a) => a[0]), c: c.map((o) => {
+        const j = sp.findIndex((a) => o.at < a[1]);
+        return { t: o.t, j: j < 0 ? sp.length : j };
+      }), x: false });
+    }
+    return any ? { s: "local", lines: out } : null;
+  }, lcRender2 = function(sg, parts) {
+    var _a2, _b2;
+    const key = parseCh(LA[sg.id] && LA[sg.id].k || sg.key || "C") || { r: 0, q: "" }, local = parts[0].s === "local", base = ctx2(sg);
+    const c = { shift: base.t - base.capo + (local ? ((_a2 = S.localCapo) == null ? void 0 : _a2[sg.id]) || 0 : 0), flats: base.flats }, off = local ? ((_b2 = S.localCapo) == null ? void 0 : _b2[sg.id]) || 0 : 0;
+    const q = {};
+    parts.forEach((p) => p.lines.forEach((l) => l.c.forEach((o) => {
+      const a = parseCh(o.t);
+      if (a && !a.nc) {
+        const k = q[a.r] = q[a.r] || [0, 0];
+        k[lcMin(a) ? 1 : 0]++;
+      }
+    })));
+    const col = (t) => {
+      const a = parseCh(t);
+      if (!a || a.nc) return "#f5f5f7";
+      const b = LC_COL[(a.r + off - key.r + 24) % 12], k = q[a.r] || [0, 0], m = lcMin(a) ? 1 : 0;
+      return k[0] && k[1] && (k[m] < k[1 - m] || k[m] === k[1 - m] && m) ? "#" + [1, 3, 5].map((i) => Math.round(parseInt(b.slice(i, i + 2), 16) * 0.45 + 140).toString(16)).join("") : b;
+    };
+    const nme = (t) => {
+      const a = parseCh(t);
+      return a ? chName2(a, c) : t;
+    }, used = /* @__PURE__ */ new Map();
+    let cur = null, apx = false;
+    const chip = (o, x) => {
+      const n = nme(o.t);
+      if (!used.has(n)) used.set(n, col(o.t));
+      if (x) apx = true;
+      return '<b class="lc-c'.concat(x ? " x" : "", '" style="color:').concat(col(o.t), '">').concat(esc(n), "</b>");
+    };
+    const body = parts.map((p) => (p.h ? '<p class="lc-h">'.concat(esc(p.h), "</p>") : "") + p.lines.map((l) => {
+      if (!l.w.length) return '<p class="gap"></p>';
+      const cs = [...l.c].sort((a, b) => a.j - b.j), W = l.w.length;
+      let h = "", i = 0, k = 0;
+      const seg = (ch, a, b) => {
+        const wd = l.w.slice(a, b), st = cur ? ' style="color:'.concat(col(cur), '"') : "";
+        return '<span class="lc-s"><span class="lc-t">'.concat(ch, "</span><span").concat(st, ">").concat(esc(wd[0] || "\xA0"), "</span></span> ").concat(wd.length > 1 ? "<span".concat(st, ">").concat(esc(wd.slice(1).join(" ")), "</span> ") : "");
+      };
+      while (i < W || k < cs.length) {
+        const at = k < cs.length ? Math.min(cs[k].j, W) : W;
+        if (at > i) {
+          h += cur || cs.length ? "<span".concat(cur ? ' style="color:'.concat(col(cur), '"') : "", ">").concat(esc(l.w.slice(i, at).join(" ")), "</span> ") : esc(l.w.slice(i, at).join(" ")) + " ";
+          i = at;
+          continue;
+        }
+        let ch = "";
+        while (k < cs.length && Math.min(cs[k].j, W) === at) {
+          ch += chip(cs[k], l.x);
+          cur = cs[k].t;
+          k++;
+        }
+        const nx = k < cs.length ? Math.min(cs[k].j, W) : W;
+        h += seg(ch, i, nx);
+        i = Math.max(i, nx);
+        if (at >= W) break;
+      }
+      return '<p class="'.concat(cs.length ? "lc" : "lc0", '">').concat(h, "</p>");
+    }).join("")).join('<p class="gap"></p><p class="gap"></p>');
+    const srcs = [...new Set(parts.map((p) => p.s))];
+    return {
+      leg: '<div class="lc-leg" aria-label="Color de cada acorde">'.concat([...used].map(([n, k]) => '<span style="color:'.concat(k, '">').concat(esc(n), "</span>")).join("")).concat(apx ? "<small>- - - aproximado</small>" : "", "</div>"),
+      html: body,
+      note: srcs.map((s) => LC_SRC[s]).join(" ") + (srcs[0] === "pdf" && apx ? " Lo subrayado a trazos no sale en \xE9l: est\xE1 estimado por las partes que se repiten." : "")
+    };
   }, lyLocal2 = function(sg) {
     const t = S.local[sg.id];
     if (!t) return "";
@@ -1974,12 +2078,22 @@ var _a, _b;
       seen.add(k);
       return true;
     });
+  }, lyHtml2 = function(sg, c) {
+    const ps = c.p.map((p) => {
+      const a = c.n ? null : lcFromLA2(sg.id, p.k, p.t);
+      return a && __spreadProps(__spreadValues({}, a), { h: p.h });
+    });
+    if (ps.every(Boolean)) {
+      const r = lcRender2(sg, ps);
+      return [r.html, r.leg, r.note];
+    }
+    return [c.p.map((p) => (p.h ? '<p class="lc-h">'.concat(esc(p.h), "</p>") : "") + lyPlain(p.t)).join('<p class="gap"></p><p class="gap"></p>'), "", "Esta versi\xF3n de la letra no tiene los acordes colocados."];
   }, lyOpen2 = function(id) {
     S.prefs.stLy = true;
     save();
     openStage2(id);
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2, lyLocal = lyLocal2, lyPick = lyPick2, lyOpen = lyOpen2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2, lcFromLA = lcFromLA2, lcFromPro = lcFromPro2, lcRender = lcRender2, lyLocal = lyLocal2, lyPick = lyPick2, lyHtml = lyHtml2, lyOpen = lyOpen2;
   const MEMBERS = [
     {
       id: "papa",
@@ -4497,6 +4611,54 @@ var _a, _b;
       }).observe(tir);
     }
   };
+  const LA = {
+    "another-brick": { "s": "pdf", "p": [{ "i": 7125554, "n": 24, "w": 137, "l": "0:Dm@5;3:G@0 Dm@4;5:G@0 Dm@5;6:F@0 C@5 Dm@9;7:F@0 C@5 Dm@9;9:Dm@5;14:G@0 Dm@5;15:F@0 C@5 Dm@9;16:F@0 C@5 Dm@9", "x": [18, 19, 20, 21, 22, 23] }] },
+    "are-you-gonna-be-my-girl": { "s": "pdf", "p": [{ "i": 7214021, "n": 58, "w": 271, "l": "2:A@1;3:A@11;4:A@12;10:D@0 C@3 G@3;11:D@0 C@3 G@3;12:D@0 C@3 G@3 D@3;15:A@0;16:C@0;17:D@0 A@5;18:C@5;19:D@0 A@5 E@6 G@6;31:D@0 C@3 G@3;32:D@0 C@3 G@3;33:D@0 C@5 G@5;36:A@1;37:C@0;38:D@0 A@5;39:C@5;40:D@0 A@5;50:A@0;51:C@0;52:D@0 A@5;54:D@0 A@5 E@7 G@7;56:C@0;57:D@0 A@5 G@6 D@6", "x": [13, 23, 34, 44, 46] }] },
+    "back-to-black": { "s": "web", "p": [{ "i": 7802475, "n": 53, "w": 217, "l": "0:Dm@0 Gm@3;1:Bb@0;2:A7@0;3:Dm@0 Gm@2;4:Bb@0;5:A7@0;7:Dm@0 Gm@3;8:Bb@0;9:A7@0;10:Dm@0 Gm@3;11:Bb@0;12:A7@0;14:Dm@0 Gm@3;16:Bb@0;17:A7@0;18:Dm@0;20:Gm@0;21:Bb@0;22:A7@0;23:Dm@0 Gm@3;24:Bb@0;25:A7@0;27:Dm@0 Gm@3;29:Bb@0;30:A7@0;32:Dm@0 Gm@3;34:Bb@0;35:A7@0;37:Dm@0 Bbmaj7@1;38:F@0 A7@1;39:Dm@0 Bbmaj7@1;40:F@0;41:A7@0;44:Dm@0 Gm@3;46:Bb@0;47:A7@0;49:Dm@0 Gm@3;51:Bb@0;52:A7@0 Dm@3" }] },
+    "birthday": { "s": "apx", "p": [{ "i": 8252808, "n": 26, "w": 121, "l": "0:A7@0;2:D7@0;3:A7@0;4:E7@0;5:A7@0;7:E7@0;10:C7@0 G7@3;11:C7@0 G7@2;12:C7@0 G7@3;13:E7@0;15:C7@0 G7@3;16:C7@0 G7@2;17:C7@0 G7@3;18:E7@0;20:A7@0;22:D7@0;23:A7@0;24:E7@0;25:A7@0" }] },
+    "bobby-jean": { "s": "web", "p": [{ "i": 7262115, "n": 41, "w": 237, "l": "2:Bb@0;3:Dm@0;4:Eb@0;5:C@0;7:Bb@0;8:Dm@0;9:Eb@0;11:C@0;13:Bb@0;14:Dm@0;15:Eb@0;16:C@0;18:Bb@0;19:Dm@0;21:Eb@0;23:C@0;25:Eb@0;26:Gm@0;27:Eb@0 Bb@3;28:F@0;30:Bb@0;31:Dm@0;32:Eb@0;33:C@0;34:Bb@0;35:Dm@0;36:Eb@0;37:C@0;38:Eb@0 F@4;40:Bb@0" }] },
+    "born-to-be-wild": { "s": "pdf", "p": [{ "i": 7262194, "n": 47, "w": 182, "l": "0:E5@0;1:E5@0;2:E5@0;3:E5@1;5:G5@0 A@1 E5@3;6:G5@0 A@2 E5@5;7:G5@0 A@1 E5@4;8:G5@1 A@1 E5@3;10:E5@0;11:E5@0;12:E5@0;13:E5@2;15:G5@0 A@1 E5@3;16:G5@0 A@2 E5@5;17:G5@0 A@1 E5@4;18:G5@1 A@1 E5@3;20:E5@2;21:G@2;22:E5@4 D5@4;23:A@2 G@5;26:E5@4 D5@4;27:E5@4 D5@4;29:E5@0;30:E5@0;31:E5@0;32:E5@1;34:G5@0 A@1 E5@3;35:G5@0 A@2 E5@5;36:G5@0 A@1 E5@4;37:G5@1 A@1 E5@3;39:E5@2;40:G@2;41:E5@4 D5@4;42:A@2 G@5;45:E5@4 D5@4;46:E5@4 D5@4", "x": [24, 43] }] },
+    "burning-love": { "s": "pdf", "p": [{ "i": 7262483, "n": 56, "w": 235, "l": "0:D@0;1:A@2 D@3;3:G@0 A@2 D@5;6:A@2 D@5;7:D@0;8:G@0 A@3 D@6;10:Bm@0 A@2 G@4;11:Bm@1 A@4 G@6;12:Bm@0 A@3 G@4;13:A@1 D@2;15:G@0 A@3 D@4;16:D@0;17:G@0 A@2 D@5;19:A@1 D@3;20:D@0 G@4;21:A@0 D@2;23:Bm@1 A@3 G@5;25:Bm@1 A@4 G@5;26:A@1 D@2;28:A@1 D@2;30:D@0;32:G@0 A@2 D@5;33:D@0;34:A@2 D@4;35:D@0;37:D@0;40:Bm@0 A@2 G@4;41:D@4;42:Bm@0 A@3 G@4;43:A@1 D@2;44:A@1 D@2;46:G@3", "x": [2, 5, 18, 24, 36, 38, 48, 49, 50, 51, 52, 54, 55] }] },
+    "come-together": { "s": "pdf", "p": [{ "i": 7798963, "n": 71, "w": 220, "l": "0:D5@0;5:D5@0;7:A5@2;8:G5@0;10:D5@0;15:D5@0;17:A5@2;18:G5@0;20:B5@1;21:A5@0 G5@1;22:A5@0;24:D5@0;28:D5@0;30:A5@2;31:G5@0;33:B5@1;34:A5@0 G5@1;35:A5@0;37:D5@0;48:A5@2;49:G5@0;51:B5@1;52:A5@0 G5@1;53:A5@0;55:D5@0", "x": [0, 1, 2, 3, 6, 10, 11, 12, 13, 24, 25, 26, 37, 46, 55, 56, 57, 58, 67] }] },
+    "crazy-train": { "s": "web", "p": [{ "i": 7243960, "n": 40, "w": 201, "l": "0:F#5@0;3:A@0 E/A@1 D/A@3 A@4;4:A@0 E/A@1 D/A@3 A@4;5:A@0 E/A@1 D/A@2 A@3;6:A@0 E/A@2 D/A@5 A@7;8:F#m@0 D@2;9:F#m@0 D@2;11:A@0 E@3 F#m@6;12:A@0 E@1 F#m@3 D@5 E@7;16:A@0 E/A@2 D/A@4 A@6;17:A@0 E/A@2 D/A@5 A@7;18:A@0 E/A@1 D/A@3 A@5;19:A@0 E/A@2 D/A@4 A@6;21:F#m@0 D@2;22:F#m@0 D@1;24:A@0 E@3 F#m@6;25:A@0 E@1 F#m@3 D@5 E@7;27:F#m@0 A@3 E@6;28:F#m@0 D@2 E@5;30:A@0 E/A@2 D/A@4 A@6;31:A@0 E/A@1 D/A@2 A@3;32:A@0 E/A@1 D/A@2 A@3;33:A@0 E/A@2 D/A@4 A@6;35:F#m@0 D@2;36:F#m@0 D@2;38:A@0 E@3 F#m@6;39:A@0 E@1 F#m@3 D@5 E@7" }] },
+    "cry-baby-cry": { "s": "web", "p": [{ "i": 7724072, "n": 42, "w": 222, "l": "0:G@0 Am@1;1:F@0 G@2;2:Em7@0 A7@2 F@4;3:Em@0 Em7M@2 Em7@5;4:Em6@0 C7@1 G@3;5:Em@0 Em7M@2 Em7@4;6:Em6@0 C7@4;7:G@0 Am@1;8:F@0 G@2;9:Em7@0 A7@3;10:F@0 G@2;11:Em@0 Em7M@2 Em7@4;12:Em6@0 C7@3 G@6;13:Em@0 Em7M@2 Em7@4;14:Em6@0 C7@3;15:G@0 Am@1;16:F@0 G@2;17:Em7@0 A7@3;18:F@0 G@2;19:Em@0 Em7M@2 Em7@4;20:Em6@0 C7@1 G@3;21:Em@0 Em7M@1 Em7@3;22:Em6@0 C7@4;23:G@0 Am@1;24:F@0 G@2;25:Em7@0 A7@3;26:F@0 G@2;27:Em@0 Em7M@2 Em7@5;28:Em6@0 C7@2 G@4;29:Em@0 Em7M@1 Em7@3;30:Em6@0 C7@4;31:G@0 Am@1;32:F@0 G@2;33:Em7@0 A7@3;34:F@0 G@4;35:F@0 G@2;36:Em7@0 A7@3;37:F@0 G@1;39:F@0 G@2;40:Em7@0 A7@3;41:F@0 Em@2" }, { "i": 8331284, "n": 60, "w": 330, "l": "2:A@0;3:D@0;4:A@0;5:A@0;6:D@0;7:E@0;9:Bm@0 E@3;10:Bm@0 G@3 A@6;12:A@0 D@5;13:A@0 D@5;14:A@0 D@3 E@7;16:A@0;17:D@0;18:A@0;19:A@0;20:D@0;21:E@0;23:Bm@0 E@5;24:Bm@0 G@3 A@6;26:A@0 D@5;27:A@0 D@5;28:A@0 D@3 E@7;30:A@0;31:D@0;32:A@0;33:A@0;34:D@0;35:E@0;37:Bm@0 E@4;38:Bm@0 G@2 A@5;40:A@0 D@5;41:A@0 D@5;42:A@0 D@3 E@7;44:A@0 D@3;45:A@0 D@4;46:A@0 D@3;47:A@0 D@3;49:A@0 D@3;50:A@0 D@3;51:A@0 D@2;53:A@0 D@1;54:A@0 D@1;55:A@0 D@1;56:A@0 D@1;58:A@0 D@3;59:A@0 D@3", "s": "apx" }] },
+    "dont-look-back": { "s": "web", "p": [{ "i": 7243971, "n": 49, "w": 282, "l": "0:C@0 G@2 Am@4;1:E7@0 F@2 G@4;2:C@0 Am@1 G@3;3:C@0 G@2 Am@4;4:E7@0 F@2 G@4;5:C@0 Am@1 G@2;7:F@0 Fm@2 C@5;8:F@0 Fm@3 C@7;9:F@0 Fm@1 C@3;10:G@0;11:E7/G#@0;12:Am@0 G@2 F@4 G@6;14:C@0 G@1 Am@3;15:E7@0 F@1 G@3 C@5 Am@6 G@8;16:C@0 G@1 Am@2;17:E7@0 F@1 G@3 C@5 Am@6 G@8;19:C@0 G@2 Am@5;20:E7@0 F@1 G@2 C@4 Am@5 G@6;21:C@0 G@2 Am@5;22:E7@0 F@2 G@4;23:C@0 Am@1 G@3;25:F@0 Fm@2 C@4;26:F@0 Fm@3 C@7;27:F@0 Fm@2 C@4;29:G@0;30:E7/G#@0;31:Am@0 G@2 F@4 G@6;33:C@0 G@1 Am@3;34:E7@0 F@1 G@3 C@5 Am@6 G@8;35:C@0 G@1 Am@2;36:E7@0 F@1 G@3 C@5 Am@6 G@8;38:C@0 G@1 Am@2;39:E7@0 F@1 G@3 C@5 Am@6 G@8;40:C@0 G@1 Am@2;41:E7@0 F@1 G@3 C@5 Am@6 G@8;42:C@0 G@1 Am@2;43:E7@0 F@1 G@3 C@5 Am@6 G@8;45:C@0 G@1 Am@2;46:E7@0 F@5;47:Fm@0;48:C@0 G@1 Am@2 E7@3 F@4 Fm@4 C@4" }] },
+    "dont-stop-believin": { "s": "web", "p": [{ "i": 7503368, "n": 47, "w": 187, "l": "0:E@0 B@1 C#m@3;1:A@0;2:E@0 B@2 G#m@5 A@6;3:E@0 B@1 C#m@2;4:A@0;5:E@0 B@2 G#m@5 A@6;7:E@0 B@2 C#m@4;8:A@0 E@3;9:B@0;10:G#m@0 A@4;12:A@0 E@1;14:A@0 E@3;15:A@0 E@1;17:A@0 B@2;19:E@0 B@2 C#m@4;20:A@0 E@2;21:B@0;22:G#m@0 A@2;24:E@0 B@1 C#m@3;25:A@0 E@3;26:B@0;27:G#m@0 A@4;29:A@0 E@1;31:A@0 E@3;32:A@0 E@1;34:A@0 B@2;36:E@0 B@1 C#m@2;37:A@0 E@2;38:B@0 G#m@1 A@2;40:E@0 B@1 C#m@2;41:A@0 E@1;42:B@0 G#m@1 A@2;44:E@0 B@1 C#m@2;45:A@0 E@2;46:B@0 G#m@1 A@2" }] },
+    "enter-sandman": { "s": "web", "p": [{ "i": 7225989, "n": 59, "w": 243, "l": "0:E5@0 F5@2;1:F5@0;2:G5@0 F#5@1 G5@2 F#5@3;3:E5@0 F5@3;4:F5@0;5:G5@0 F#5@1 G5@2 F#5@3;7:F#5@0;10:F#5@0 C5@1 B5@2;11:F#5@0 C5@1 B5@2;12:F#5@0 C5@1 B5@2;13:F#5@0 C5@1 B5@2 E5@3;15:E5@0 F5@2;16:F5@0;17:G5@0 F#5@1 G5@3 F#5@4;18:E5@0 F5@3;19:F5@0;20:G5@0 F#5@1 G5@3 F#5@5;22:F#5@0;25:F#5@0 C5@1 B5@2;26:F#5@0 C5@1 B5@2;27:F#5@0 C5@1 B5@2;28:F#5@0 C5@1 B5@3 E5@4;30:E5@0;34:F#5@0;39:F#5@0 C5@1 B5@2;40:F#5@0 C5@1 B5@2;41:F#5@0 C5@1 B5@2;42:F#5@0 C5@1 B5@2;43:F#5@0 C5@1 B5@2;44:F#5@0 C5@1 B5@2;45:F#5@0 C5@1 B5@3 E5@4;47:E5@0;51:F#5@0 C5@1 B5@2 E5@3;53:F#5@0 C5@1 B5@2 E5@3;55:F#5@0 C5@1 B5@2 E5@3;56:F#5@0 C5@1 B5@2 E5@3;57:F#5@0 C5@1 B5@2 E5@3;58:F#5@0 C5@1 B5@2 E5@3" }] },
+    "get-back": { "s": "pdf", "p": [{ "i": 32565567, "n": 25, "w": 104, "l": "0:A5@0;1:D5@0 A5@5;3:D5@0 A5@3;5:A7@2;6:D7@1 A7@6 G@7 D@7;7:A7@2;8:D7@1 A7@6 G@7 D@7;11:A5@0 D5@2 A5@2 G@2 D@2;13:A7@2;14:D7@0 A7@5 G@6 D@6;15:A7@1;16:D7@0 A5@5;17:A5@3 D5@3 A5@3 G@3 D@3;19:A5@0 D5@2 A5@2 G@2 D@2;21:A7@4;22:D7@1 A7@6 G@7 D@7;23:A7@3;24:D7@1 A7@6 G@7 D@7", "x": [0] }] },
+    "gimme-some-lovin": { "s": "pdf", "p": [{ "i": 8146576, "n": 41, "w": 235, "l": "1:G@2 C@3 G@7 C@9;2:G@0 C@2 G@4 C@7;3:G@0 C@3 G@6 C@9;4:G@2 C@5 G@7 C@9;6:G@2 A#@5;7:C@0 D#@3;9:G@0 C@2 G@4 C@6;10:G@0 C@2 G@4 C@6;11:G@0 C@2;14:G@2 C@4 G@5 C@8;15:G@1 G@6 C@9;16:G@0 C@4 G@6 C@10;17:G@1 C@3 G@6 C@8;19:G@2 A#@5;20:C@0 D#@3;22:G@0 C@2;23:G@0 C@2 G@3;24:C@2 G@3;33:C@0 D#@3;35:G@0 C@2;36:G@0 C@2 G@3", "x": [27, 28, 30, 32, 33, 35, 36, 37, 38, 39, 40] }] },
+    "go-your-own-way": { "s": "web", "p": [{ "i": 7531263, "n": 43, "w": 175, "l": "0:F@0;1:C@0;2:Bb@0;3:F@0;4:F@0;5:C@0;6:Bb@0;7:F@0;9:Dm@0 Bb@2 C@4;10:Dm@0 Bb@1 C@2;11:Dm@0 Bb@2 C@4;12:Dm@0 Bb@2 C@4;13:Dm@0 Bb@1 C@2;15:F@0;16:C@0;17:Bb@0;18:F@0;19:F@0;20:C@0;21:Bb@0;22:F@0;24:Dm@0 Bb@2 C@4;25:Dm@0 Bb@1 C@2;26:Dm@0 Bb@2 C@4;27:Dm@0 Bb@2 C@4;28:Dm@0 Bb@1 C@2;30:Dm@0 Bb@2 C@4;31:Dm@0 Bb@1 C@2;32:Dm@0 Bb@2 C@4;34:Dm@0 Bb@2 C@4;36:Dm@0 Bb@1 C@2;37:Dm@0 Bb@2 C@4;39:Dm@0 Bb@2 C@4;41:Dm@0 Bb@2 C@4;42:Dm@0 Bb@2 C@4" }] },
+    "have-you-ever-seen-the-rain": { "s": "pdf", "p": [{ "i": 8274022, "n": 28, "w": 148, "l": "0:C@0;2:G@1 C@5;4:C@0;6:G@1 C@5;8:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;9:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;10:F@0 G@1 C@5;12:C@0;14:G@1 C@6;17:G@1 C@6;19:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;20:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;22:F@0 G@1 C@5;25:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;26:F@0 G@2 C@5 G4/B@6 Am@8 Am/G@9;27:F@0 G@1 C@5 C@6", "x": [5, 24] }] },
+    "helter-skelter": { "s": "apx", "p": [{ "i": 8037610, "n": 49, "w": 271, "l": "0:E@0;1:G@0;2:A@0;3:E@0;5:E@0;6:E7@0;7:G@0;8:A@0;10:A@0 E@1;11:A@0 E@1;14:E@0;15:E7@0;16:G@0;17:A@0;20:A@0 E@1;21:A@0 E@1;25:E@0;26:G@0;27:A@0;28:E@0;30:E@0;31:E7@0;32:G@0;33:A@0;36:A@0 E@1;37:A@0 E@1;40:A@0 E@1;45:A@0 E@1" }] },
+    "heroes": { "s": "web", "p": [{ "i": 24979577, "n": 46, "w": 266, "l": "0:D@0 G@2;1:D@0 G@3;2:C@0 D@3;3:Am@0 Em@2 D@5;4:C@0 G@2 D@5;6:D@0 G@3;7:D@0 G@3;8:D@0 G@4;9:D@0 G@3;10:C@0 D@3;11:Am@0 Em@2 D@5;12:C@0 G@2 D@5;13:D@0;15:D@0 G@3;16:D@0 G@3;17:C@0 D@3;18:Am@0 Em@2 D@5;19:C@0 G@3 D@6;21:D@0 G@2;22:D@0 G@3;23:C@0 D@3;24:Am@0 Em@2 D@5;25:C@0 G@2 D@5;27:D@0 G@3;28:D@0 G@3;29:D@0 G@5;30:D@0 G@5;31:C@0 D@4;32:Am@0 Em@3 D@6;33:C@0 G@3 D@6;35:G@0 D@2;36:G@0 D@2;37:G@0;38:D@0;39:G@0;41:C@0 D@3;42:Am@0 Em@2 D@5;43:C@0 G@3 D@6;45:C@0 G@2 D@4" }] },
+    "hey-joe": { "s": "apx", "p": [{ "i": 7801883, "n": 50, "w": 243, "l": "0:C@0 G@1;1:D@0 A@3 E@6;2:C@0 G@1;3:D@0 A@3 E@7;5:C@0 G@4;6:D@0 A@3 E@7;7:C@0 G@4;8:D@0 A@3 E@6;11:C@0 G@1;12:D@0 A@3 E@7;13:C@0 G@1;14:D@0 A@2 E@5;17:C@0 G@3;18:D@0 A@3 E@6;19:C@0 G@3;20:D@0 A@3 E@6;29:C@0 G@2;30:D@0 A@3 E@7;31:C@0 G@2;32:D@0 A@4 E@8;35:C@0 G@2;36:D@0 A@1 E@3;38:C@0 G@2;39:D@0 A@2 E@4;42:C@0 G@2;43:D@0 A@2 E@5;46:C@0 G@1;47:D@0 A@1 E@3;48:C@0 G@1;49:D@0 A@1 E@2" }] },
+    "highway-star": { "s": "web", "p": [{ "i": 7609002, "n": 61, "w": 258, "l": "0:G5@0;1:Bb5@0 C5@2 Bb5@4;2:G5@0;3:Bb5@0 C5@2 Bb5@4;5:F5@0;6:D5@0;7:A5@0;10:C5@0 D5@5;11:C5@0 D5@2;12:C5@0 D5@1;13:F5@0 G5@1 A5@2;15:G5@0;16:Bb5@0 C5@2 Bb5@4;17:G5@0;18:Bb5@0 C5@2 Bb5@4;20:F5@0;21:D5@0;22:A5@0;25:C5@0 D5@4;26:C5@0 D5@2;27:C5@0 D5@2;28:F5@0 G5@1 A5@2;30:G5@0;31:Bb5@0 C5@2 Bb5@4;32:G5@0;33:Bb5@0 C5@2 Bb5@4;35:F5@0;36:D5@0;37:A5@0;40:C5@0 D5@5;41:C5@0 D5@2;42:C5@0 D5@2;43:F5@0 G5@1 A5@2;45:G5@0;46:Bb5@0 C5@2 Bb5@4;47:G5@0;48:Bb5@0 C5@2 Bb5@4;50:F5@0;51:D5@0;52:A5@0;55:C5@0 D5@5;56:C5@0 D5@2;57:C5@0 D5@2;58:F5@0 G5@1 A5@2;59:F5@0 G5@1 A5@2;60:F5@0 G5@1 A5@2" }] },
+    "house-of-the-rising-sun": { "s": "pdf", "p": [{ "i": 8152416, "n": 29, "w": 155, "l": "0:Am@1 C@3 D@5 F@7;1:Am@1 C@3 E@4;2:Am@2 C@4 D@6 F@9;3:Am@1 E@3 Am@5 C@6 D@6 F@6;5:Am@1 C@2 D@4 F@5;6:Am@1 C@3 E@5;7:Am@1 C@2 D@4 F@5;8:Am@0 E@2 Am@3 C@4 D@4 F@4;10:Am@2 C@3 D@5 F@6;11:Am@2 C@3 E@5;12:Am@2 C@3 D@4 F@5;15:Am@1 C@2 D@4 F@5;16:Am@2 C@4 E@6;17:Am@0 C@2 D@4 F@6;18:Am@2 E@5 Am@6 C@7 D@7 F@7;20:Am@3 C@5 D@7 F@8;21:Am@1 C@3 E@5;22:Am@1 C@2 D@4 F@6;23:Am@1 E@3 Am@5 C@6 D@6 F@6;25:Am@2 C@4 D@6 F@8;26:Am@1 C@3 E@4;27:Am@2 C@4 D@6 F@9;28:Am@1 E@3 Am@5", "x": [13] }] },
+    "knockin": { "s": "apx", "p": [{ "i": 7214911, "n": 19, "w": 99, "l": "0:G@0 D@2 Am@4;1:G@0 D@1 C@3;2:G@0 D@2 Am@4;3:G@0 D@2 C@4;5:G@0 D@2 Am@4;6:G@0 D@2 C@4;7:G@0 D@2 Am@4;8:G@0 D@2 C@4;10:G@0 D@2 Am@4;11:G@0 D@1 C@3;12:G@0 D@2 Am@4;13:G@0 D@2 C@4;15:G@0 D@2 Am@4;16:G@0 D@2 C@4;17:G@0 D@2 Am@4;18:G@0 D@2 C@4" }] },
+    "la-matare": { "s": "web", "p": [{ "i": 8303215, "n": 54, "w": 204, "l": "0:Em@0 D@3;1:Bm@0 C@2;2:Em@0 D@3;3:Bm@0 C@3;5:G@0 D@2;6:Em@0 C@2;7:G@0 D@2;8:Em@0 C@2;10:Em@0 D@1;11:Bm@0 C@1;12:Em@0 D@1;13:Bm@0 C@1;15:Em@0 D@2;16:Bm@0 C@3;17:Em@0 D@3;18:Bm@0 C@2;20:G@0 D@3;21:Em@0 C@2;22:G@0 D@3;23:Em@0 C@2;25:Em@0 D@1;26:Bm@0 C@1;27:Em@0 D@1;28:Bm@0 C@1;30:Em@0 D@3;31:Bm@0 C@3;32:Em@0 D@4;33:Bm@0 C@5;35:G@0 D@3;36:Em@0 C@2;37:G@0 D@3;38:Em@0 C@2;40:Em@0 D@1;41:Bm@0 C@1;42:Em@0 D@1;43:Bm@0 C@1;45:G@0 D@1;46:Em@0 C@2;47:G@0 D@2;48:Em@0 C@2;50:Em@0 D@1;51:Bm@0 C@1;52:Em@0 D@1;53:Bm@0 C@1" }], "k": "Em" },
+    "living-loving-maid": { "s": "web", "p": [{ "i": 3905172, "n": 38, "w": 204, "l": "0:A@0 G@3 A@6;1:G@0 A@1 D@3 A@4;2:A@0 G@2 A@5;3:G@0 A@1 D@3 A@4;5:D@0;6:A@0;7:D@0;8:E@0;10:A@0 G@1 A@3;11:G@0 A@1 D@3 A@4;12:A@0 G@3 A@6;13:G@0 A@1 D@3 A@4;15:D@0;16:A@0;17:D@0;18:E@0;20:A@0 G@3 A@6;21:G@0 A@1 D@3 A@4;22:A@0 G@3 A@6;23:G@0 A@1 D@3 A@4;25:A@0 G@2 A@4;26:G@0 A@1 D@3 A@4;27:A@0 G@3 A@6;28:G@0 A@1 D@3 A@4;30:D@0;31:A@0;32:D@0;33:E@0;35:A@0 G@1 A@2 D@3 A@4;36:A@0 G@1 A@2 D@3 A@4;37:A@0 G@1 A@2 D@3 A@4" }] },
+    "oh-pretty-woman": { "s": "pdf", "p": [{ "i": 7218844, "n": 36, "w": 168, "l": "0:F#m@3;1:A@1 F#m@5;2:D@1;3:E@2;7:A@1 F#m@4;8:A@1 F#m@4;9:D@1;10:E@3;13:Dm@0 G@2;14:C@0 Am@2;15:Dm@0 G@2 C@6;16:Dm@0 G@2;17:C@0 Am@2;18:Dm@0 G@2 C@6 A@7;19:F#m@1 D@4 E@7;20:A@0 F#m@3 D@4 E@6;22:A@1 F#m@3;23:A@1 F#m@3;24:D@1;26:E@1;33:E@2;35:A@2", "x": [27] }] },
+    "old-time-rock-and-roll": { "s": "apx", "p": [{ "i": 6289205, "n": 45, "w": 277, "l": "0:F#@0;1:B@0;2:C#@0;3:F#@0;5:F#@0;6:B@0;7:C#@0;8:F#@0;10:F#@0;11:B@0;12:C#@0;13:F#@0;15:F#@0;16:B@0;17:C#@0;18:F#@0;20:F#@0;21:B@0;22:C#@0;23:F#@0;25:F#@0;26:B@0;27:C#@0;28:F#@0;30:F#@0;31:B@0;32:C#@0;33:F#@0;35:F#@0;36:B@0;37:C#@0;38:F#@0;40:F#@0;41:B@0;42:C#@0;43:F#@0;44:F#@0" }] },
+    "our-house": { "s": "web", "p": [{ "i": 33877889, "n": 68, "w": 338, "l": "0:C@0 Gm@2;1:Dm@0 Fm@6;2:C@0 Gm@3;3:Dm@0 Fm@5;5:D@0;6:Am@0 Em@2 Gm@4;7:D@0;8:Am@0 Em@2 Gm@4;10:C@0 Gm@3;11:Dm@0 Fm@4;12:C@0 Gm@2;13:Dm@0 Fm@5;15:D@0;16:Am@0 Em@2 Gm@4;17:D@0;18:Am@0 Em@2 Gm@4;19:B@0;20:F#m@0 C#m@2 Em@4;21:B@0;22:F#m@0 C#m@3 Em@6;24:C@0 Gm@3;25:Dm@0 Fm@6;26:C@0 Gm@4;27:Dm@0 Fm@5;29:D@0;30:Am@0 Em@2 Gm@4;31:D@0;32:Am@0 Em@2 Gm@4;34:C@0;35:Gm@0;36:Dm@0 Fm@2;37:C@0;38:Gm@0;39:Dm@0 Fm@1;41:C@0 Gm@2;42:Dm@0 Fm@6;43:C@0 Gm@2;44:Dm@0 Fm@5;46:D@0;47:Am@0 Em@2 Gm@4;48:D@0;49:Am@0 Em@2 Gm@4;50:D@0;51:Am@0 Em@2 Gm@4;52:D@0;53:Am@0 Em@2 Gm@4;55:B@0;56:F#m@0 C#m@2 Em@4;57:B@0;58:F#m@0 C#m@2 Em@4;59:C@0 Gm@1;60:Dm@0 Fm@3;61:C@0 Gm@1;62:Dm@0 Fm@3;64:D@0;65:Am@0 Em@2 Gm@4;66:D@0;67:Am@0 Em@2 Gm@4" }] },
+    "proud-mary": { "s": "apx", "p": [{ "i": 7297253, "n": 27, "w": 170, "l": "0:D@0;4:A@0;5:Bm@0;6:D@0;7:D@0;11:A@0;12:Bm@0;13:D@0;17:D@0;21:A@0;22:Bm@0;23:D@0" }] },
+    "roadhouse-blues": { "s": "web", "p": [{ "i": 42124748, "n": 45, "w": 213, "l": "0:E7@0;2:E7@0;8:E7@0;13:A7@0;14:E7@0 A7@2;15:E7@0 A7@2;16:B7@0 C7@1 B7@3 E7@4;18:E7@0;20:E7@0;32:E7@0;37:E7@0;41:A7@0;42:E7@0 A7@2;43:E7@0 A7@2;44:B7@0 C7@1 B7@3 E7@4" }] },
+    "rock-and-roll": { "s": "apx", "p": [{ "i": 8041329, "n": 33, "w": 202, "l": "0:A@0;2:D@0;3:A@0;5:E@0;6:D@0 A@4;9:A@0;11:D@0;12:A@0;15:E@0;16:D@0 A@4;18:A@0;20:D@0;21:A@0;24:E@0;25:D@0 A@4;31:E@0;32:D@0 A@4" }] },
+    "seven-nation-army": { "s": "web", "p": [{ "i": 7020350, "n": 35, "w": 183, "l": "0:E5@0 G5@1 D5@2 C5@3 B5@4;1:E5@0 G5@1 D5@3 C5@4 B5@6;2:E5@0 G5@1 D5@2 C5@3 B5@4;3:E5@0 G5@1 D5@2 C5@4 B5@5;5:E5@0 G5@1 D5@2 C5@4 B5@5;6:E5@0 G5@1 D5@2 C5@3 B5@4;7:E5@0 G5@1 D5@2 C5@3 B5@4;8:E5@0 G5@1 D5@2 C5@3 B5@3;10:G5@0 A5@5;12:E5@0 G5@1 D5@2 C5@3 B5@4;13:E5@0 G5@1 D5@3 C5@4 B5@6;14:E5@0 G5@1 D5@2 C5@3 B5@4;15:E5@0 G5@2 D5@4 C5@6 B5@8;17:E5@0 G5@1 D5@3 C5@5 B5@7;18:E5@0 G5@1 D5@2 C5@3 B5@4;19:E5@0 G5@1 D5@3 C5@4 B5@6;20:E5@0 G5@1 D5@2 C5@3 B5@4;22:G5@0 A5@5;24:E5@0 G5@1 D5@2 C5@3 B5@4;25:E5@0 G5@1 D5@2 C5@3 B5@4;26:E5@0 G5@1 D5@2 C5@3 B5@4;27:E5@0 G5@1 D5@3 C5@4 B5@6;29:E5@0 G5@1 D5@2 C5@3 B5@4;30:E5@0 G5@1 D5@2 C5@4 B5@5;31:E5@0 G5@1 D5@3 C5@4 B5@6;32:E5@0 G5@1 D5@2 C5@3 B5@4;34:G5@0 A5@6" }], "k": "E" },
+    "simple-man": { "s": "web", "p": [{ "i": 7704311, "n": 41, "w": 262, "l": "0:C@0 G@2 Am@4;1:C@0 G@2 Am@4;2:C@0 G@2 Am@4;3:C@0 G@4;4:Am@0;7:C@0 G@2 Am@5;8:C@0 G@2 Am@4;9:C@0 G@3 Am@6;10:C@0 G@3 Am@6;12:C5@0 G5@2 A5@4;13:C5@0 G5@2 A5@4;14:C5@0 G5@2 A5@4;15:C5@0 G5@3 A5@7;17:C@0 G@2 Am@5;18:C@0 G@2 Am@5;19:C@0 G@3 Am@6;20:C@0 G@4 Am@8;22:C5@0 G5@2 A5@4;23:C5@0 G5@2 A5@4;24:C5@0 G5@2 A5@4;25:C5@0 G5@3 A5@7;28:C@0 G@2 Am@4;29:C@0 G@2 Am@4;30:C@0 G@3 Am@6;31:C@0 G@4 Am@8;33:C5@0 G5@2 A5@4;34:C5@0 G5@2 A5@4;35:C5@0 G5@2 A5@4;36:C5@0 G5@3 A5@7;38:C5@0 G5@2 A5@5;39:C5@0 G5@2 A5@4;40:C5@0 G5@2 A5@4" }] },
+    "simply-irresistible": { "s": "web", "p": [{ "i": 7079456, "n": 73, "w": 283, "l": "0:E@0 A@2;1:E@0 A@3;2:E@0 A@3;3:E@0 A@2;5:B@0;7:A@0;8:G@0;9:B@0;10:A@0 G@2;12:E@0 A@1;13:E@0 A@1;15:E@0 A@3;16:E@0 A@1;17:E@0 A@2;18:E@0 A@2;20:B@0;22:A@0;23:G@0;24:B@0;25:A@0 G@2;27:E@0 A@1;28:E@0 A@1;29:E@0 A@1;32:E@0 A@1;35:E@0 A@1;36:E@0 A@2;37:B@0 A@4;38:B@0 A@1;39:B@0 A@2;40:B@0;41:A@0 G@2;43:E@0 A@1;46:E@0 A@1;49:E@0 A@2;50:E@0 A@2;51:E@0 A@2;52:E@0 A@3;54:B@0;56:A@0;57:G@0;58:B@0;59:A@0 G@2;61:E@0 A@1;64:E@0 A@1;66:E@0 A@1;69:E@0 A@1;72:E@0 A@1" }], "k": "E" },
+    "summer-of-69": { "s": "web", "p": [{ "i": 7463437, "n": 53, "w": 274, "l": "0:D5@0;1:A5@0;2:D5@0;3:A5@0;5:D5@0;6:A5@0;7:D5@0;8:A5@0;10:Bm@0 A@3;11:D@0 G@3;12:Bm@0 A@3;13:D@0 G@3;14:Bm@0 A@2 D@4 A@6;16:D5@0;17:A5@0;18:D5@0;19:A5@0;21:Bm@0 A@2;22:D@0 G@3;23:Bm@0 A@3;24:D@0 G@4;25:Bm@0 A@2 D@4 A@6;27:D@0 A@3;29:F@0 Bb@2;30:C@0;31:Bb@0;32:F@0 Bb@2 C@4;36:D5@0;37:A5@0;38:D5@0;39:A5@0;41:Bm@0 A@2;42:D@0 G@3;43:Bm@0 A@3;44:D@0 G@4;45:Bm@0 A@2 D@4 A@6;47:D@0 A@3;48:D@0 A@4;49:D@0 A@4;51:D@0 A@4" }] },
+    "sunday-bloody-sunday": { "s": "apx", "p": [{ "i": 7790766, "n": 57, "w": 253, "l": "0:Bbm@0 Db@2 Gb@4;1:Bbm@0 Db@3 Gb@7;3:Db@0 Ebm@4;4:Db@0 Ebm@2;6:Bbm@0;7:Db@0;8:Gb@0;10:Bbm@0 Db@1 Gb@3;11:Bbm@0 Db@2 Gb@4;12:Bbm@0 Db@2 Gb@4;13:Bbm@0 Db@4 Gb@8;15:Bbm@0 Db@1 Gb@2;16:Bbm@0 Db@1 Gb@2;17:Bbm@0 Db@1 Gb@2;18:Bbm@0 Db@1 Gb@2;21:Bbm@0 Db@1 Gb@3;22:Bbm@0 Db@3 Gb@6;23:Bbm@0 Db@2 Gb@4;24:Bbm@0 Db@2 Gb@4;26:Bbm@0 Db@1 Gb@2;27:Bbm@0 Db@1 Gb@2;29:Db@0 Ebm@4;30:Db@0 Ebm@2;32:Bbm@0 Db@2 Gb@5;33:Bbm@0 Db@1 Gb@3;34:Bbm@0 Db@1 Gb@3;37:Bbm@0 Db@2 Gb@4;38:Bbm@0 Db@1 Gb@2;39:Bbm@0 Db@1 Gb@3;40:Bbm@0 Db@2 Gb@5;41:Bbm@0 Db@2 Gb@5;43:Bbm@0 Db@1 Gb@2;44:Bbm@0 Db@1 Gb@2;45:Bbm@0 Db@1 Gb@2;46:Bbm@0 Db@1 Gb@2;48:Bbm@0 Db@2 Gb@4;49:Bbm@0 Db@2 Gb@4;50:Bbm@0 Db@2 Gb@5;51:Bbm@0 Db@3 Gb@7;53:Bbm@0 Db@2 Gb@5;54:Bbm@0 Db@3 Gb@6;55:Bbm@0 Db@1 Gb@3;56:Bbm@0 Db@1 Gb@2" }] },
+    "sunshine-of-your-love": { "s": "pdf", "p": [{ "i": 8153235, "n": 34, "w": 175, "l": "0:D@0 C@2 D@3;1:D@1 C@3 D@4;2:D@1 C@3 D@4;3:D@0 C@2 D@3;4:G@1 F@3 G@4;5:G@1 F@3 G@4;7:A@0 C@2 G@4 A@5;8:C@3 G@4;9:A@0 C@2 G@4 A@5 D@6 C@6 D@6;11:D@1 C@3 D@4;12:D@1 C@2 D@3;13:D@2 C@4 D@5;14:D@2 C@3 D@4;15:G@1 F@3 G@4;16:G@1 F@3 G@4 D@10 C@10 D@10;18:A@0 C@2 G@4 A@5;19:C@3 G@4;20:A@0 C@2 G@4 A@5 D@6 C@6 D@6;22:D@1 C@3 D@4;23:D@1 C@2 D@3;24:D@2 C@4 D@5;25:D@2 C@3 D@4;26:G@1 F@3 G@4;27:G@1 F@3 G@4 D@10 C@10 D@10;29:A@0 C@2 G@4 A@5;30:A@0 C@2 G@4 A@5;31:A@0 C@2 G@4 A@5;32:C@3 G@4;33:A@0 C@2 G@4 A@5 D@6 C@6 D@6" }] },
+    "sympathy": { "s": "apx", "p": [{ "i": 30693829, "n": 116, "w": 525, "l": "0:E@0;3:E@0;4:D@0 A@2 E@4;5:E@0;6:D@0 A@2 E@4;8:E@0;9:D@0 A@2 E@4;10:E@0;11:D@0 A@2 E@4;13:B@0;14:E@0;15:B@0;16:A@0 E@3;18:E@0;19:D@0 A@3 E@6;20:E@0;21:D@0 A@1 E@2;23:E@0;24:D@0;25:A@0 E@2;27:B@0;28:E@0;29:B@0;30:A@0 E@4;32:E@0;33:D@0 A@2 E@4;34:E@0;35:D@0 A@2 E@4;37:E@0;38:D@0 A@1 E@3;39:E@0;40:D@0 A@2 E@4;42:E@0;43:D@0 A@3 E@6;44:E@0;45:D@0 A@3 E@6;47:B@0;48:E@0;49:B@0;50:A@0 E@5;53:E@0;54:D@0;55:A@0;56:E@0;58:E@0;59:D@0;60:A@0;61:E@0;64:B@0;65:E@0;66:B@0;67:A@0 E@5;69:E@0;70:D@0 A@2 E@4;71:E@0;72:D@0 A@3 E@6;74:E@0;75:D@0 A@2 E@5;76:E@0;77:D@0 A@3 E@7;79:B@0;80:E@0;81:B@0;82:A@0 E@5;85:E@0;86:D@0;87:A@0;88:E@0;90:E@0;91:D@0;92:A@0;93:E@0;95:E@0;96:D@0;97:A@0;98:E@0;100:E@0;101:D@0;102:A@0;103:E@0;105:E@0;106:D@0;107:A@0;108:E@0;110:E@0;111:D@0;112:A@0;113:E@0;114:E@0" }] },
+    "the-chain": { "s": "apx", "p": [{ "i": 7021432, "n": 40, "w": 247, "l": "0:Em@0 A@2;1:D@0 C@1 Em@2;2:A@0;3:D@0 C@2 Em@4;5:Am@0;6:C@0 Em@3;7:Am@0;8:C@0 Em@5;9:Am@0;10:C@0 Em@3;11:Am@0;12:C@0 Em@5;14:Em@0 A@2;15:D@0 C@1 Em@2;16:A@0;17:D@0 C@2 Em@4;18:A@0;19:D@0 C@2 Em@4;21:Am@0;22:C@0 Em@3;23:Am@0;24:C@0 Em@5;25:Am@0;26:C@0 Em@3;27:Am@0;28:C@0 Em@5;30:Am@0;31:C@0 Em@3;32:Am@0;33:C@0 Em@5;35:Am@0 C@2 Em@5;36:Am@0 C@2 Em@5;37:Am@0 C@2 Em@5;38:Am@0 C@2 Em@5;39:Am@0 C@2 Em@5" }] },
+    "town-called-malice": { "s": "pdf", "p": [{ "i": 8151395, "n": 67, "w": 271, "l": "0:F#m@2;1:Em@5;2:F#m@2;3:Em@4;4:G@2;5:F#m@2;6:A@3;8:D@3;10:F#m@0;11:Em@3;12:F#m@3;13:Em@3;14:G@0;15:F#m@0;16:A@2;18:D@5;27:G@0;28:F#m@0;29:A@1;31:D@5;35:Db@1;36:Bm@1;37:Dbm@1 Bm@5;38:A@3;41:D@5;47:F#m@0;48:Em@0;49:F#m@0;50:Em@0;51:G@1;52:F#m@0;53:A@3;56:D@4;62:D@5;66:D@5", "x": [20, 22, 23, 24, 25, 33, 40, 43, 45, 54, 58, 60] }] },
+    "while-my-guitar": { "s": "pdf", "p": [{ "i": 7952030, "n": 27, "w": 144, "l": "0:Dm@1 Dm/C@4 Dm/B@7 Bb@10;1:Dm@0 C9@2 G@4 A@5;2:Dm@1 Dm/C@4 Dm/B@7 Bb@10;3:Dm@0 C9@2 F@4 A@5;5:D@0 F#m@3 Bm@4 F#m@5;6:Em@0 A@4;7:D@0 F#m@3 Bm@4 F#m@5;8:Em@0 A@4;10:Dm@0 Dm/C@4 Dm/B@7 Bb@9;11:Dm@0 C9@2 G@4 A@5;12:Dm@1 Dm/C@2 Dm/B@5 Bb@7;13:Dm@0 C9@2 F@4 A@5;15:D@0 F#m@3 Bm@4 F#m@6;16:Em@0 A@3;17:D@0 F#m@3 Bm@4 F#m@6;18:Em@0 A@3;20:Dm@1 Dm/C@7;21:Dm@0 C9@2 G@4 A@5;22:Bb@5;23:Dm@0 C9@2 F@4 A@5", "x": [25, 26] }] },
+    "whole-lotta-love": { "s": "apx", "p": [{ "i": 7206511, "n": 67, "w": 223, "l": "0:E@0;5:E@0;10:E@0 D@1 A@2 E@3;11:E@0 D@1 A@2 E@3;12:E@0 D@1 A@2 E@3;13:E@0 D@1 A@2 E@3;15:E@0;20:E@0;25:E@0 D@1 A@2 E@3;26:E@0 D@1 A@2 E@3;27:E@0 D@1 A@2 E@3;28:E@0 D@1 A@2 E@3;30:E@0;35:E@0;42:E@0 D@1 A@2 E@3;43:E@0 D@1 A@2 E@3;44:E@0 D@1 A@2 E@3;45:E@0 D@1 A@2 E@3;47:E@0;55:E@0;62:E@0" }] },
+    "with-a-little-help": { "s": "web", "p": [{ "i": 7679168, "n": 79, "w": 491, "l": "0:A@0 E@3 Bm@6;1:Bm@0 E7@3 A@6;2:A@0 E@3 Bm@6;3:Bm@0 E7@3 A@6;6:G@0 D@2 A@5;8:G@0 D@2 A@5;10:G@0 D@2 A@5;13:A@0 E@3 Bm@6;14:Bm@0 E7@2 A@4;16:A@0 E@3 Bm@6;17:Bm@0 E7@2 A@5;20:G@0 D@2 A@5;22:G@0 D@3 A@6;24:G@0 D@2 A@5;27:F#m7@0 B7@2;28:A@0 G@1 D@3;29:F#m7@0 B7@2;30:A@0;31:G@0 D@3;34:G@0 D@2 A@5;36:G@0 D@2 A@5;38:G@0 D@2 A@5;41:A@0 E@3 Bm@6;42:Bm@0 E7@2 A@5;43:A@0 E@3 Bm@6;44:Bm@0 E7@3 A@6;46:G@0 D@2 A@5;48:G@0 D@2 A@5;50:G@0 D@2 A@5;53:F#m7@0 B7@2;54:A@0 G@1 D@2;55:F#m7@0 B7@2;56:A@0;57:G@0 D@3;61:G@0 D@2 A@5;63:G@0 D@2 A@5;65:G@0 D@2 A@5;67:G@0 D@2 A@5;70:G@0 D@2 A@5;72:G@0 D@2 A@5;74:G@0 D@2 A@4;75:G@0 D@2 A@4;76:G@0 D@2 A@4;77:G@0 D@1 A@3;78:G@0 D@3 A@6" }] }
+  };
+  const LC_COL = ["#64d2ff", "#9aa7ff", "#6ff08a", "#c4f542", "#f0b890", "#ffe14d", "#5ff0e0", "#ff6b7a", "#ff8fe0", "#b794ff", "#ff9d42", "#d8d8d8"];
+  const LC_SRC = { pdf: "Acordes colocados desde vuestro PDF.", web: "Acordes sacados l\xEDnea a l\xEDnea de una hoja publicada; la palabra exacta es aproximada.", apx: "Acordes estimados: revisadlos en el ensayo.", local: "Letra y acordes importados por la banda." };
+  const lcMin = (p) => /^m(?!aj)/.test(p.q);
   const LY_API = "https://lrclib.net/api/search", LY_KEY = "primates.lyr";
   let LY = {};
   try {
@@ -4514,43 +4676,78 @@ var _a, _b;
   const lyClean = (s) => String(s || "").replace(/\([^)]*\)/g, " ").replace(/["“”]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
   const lySig = (sg) => lyN(sg.title) + "|" + lyN(sg.artist);
   const lyWait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  async function lyAsk(params, left = 2) {
+  async function lyAsk(params, left = 2, url) {
     const ac = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), 12e3);
     try {
-      const r = await fetch(LY_API + "?" + new URLSearchParams(params), { referrerPolicy: "no-referrer", credentials: "omit", signal: ac ? ac.signal : void 0 });
+      const r = await fetch(url || LY_API + "?" + new URLSearchParams(params), { referrerPolicy: "no-referrer", credentials: "omit", signal: ac ? ac.signal : void 0 });
       if ((r.status === 429 || r.status === 503) && left > 0) {
         clearTimeout(tm);
         await lyWait(Math.min(10, Math.max(2, +r.headers.get("retry-after") || 0)) * 1e3);
-        return lyAsk(params, left - 1);
+        return lyAsk(params, left - 1, url);
       }
+      if (url && r.status === 404) return [];
       if (!r.ok) throw new Error("http " + r.status);
       const j = await r.json();
-      return Array.isArray(j) ? j : [];
+      return Array.isArray(j) ? j : url ? [j] : [];
     } finally {
       clearTimeout(tm);
     }
   }
-  async function lyFind(title, artist, n) {
+  async function lyById(id) {
+    const j = await lyAsk(null, 2, "https://lrclib.net/api/get/" + id);
+    const r = j[0];
+    return r && r.plainLyrics ? { i: r.id, t: r.plainLyrics.trim(), v: [r.trackName, r.artistName, r.albumName].filter(Boolean).join(" \xB7 "), of: 2 } : null;
+  }
+  async function lyFind(title, artist, n, skip) {
     const t = lyClean(title), a = lyClean(artist);
     let c = lyPick2(await lyAsk({ track_name: t, artist_name: a }), t, a);
     if (!c.length) c = lyPick2(await lyAsk({ q: t + " " + a.split(/ & | y /)[0] }), t, a);
+    if (skip) {
+      c = c.filter((r3) => r3.id !== skip.i && lyN(r3.plainLyrics).slice(0, 400) !== lyN(skip.t).slice(0, 400));
+      if (!c.length) return null;
+      const r2 = c[(n - 1) % c.length];
+      return { i: r2.id, t: r2.plainLyrics.trim(), v: [r2.trackName, r2.artistName, r2.albumName].filter(Boolean).join(" \xB7 "), of: c.length + 1 };
+    }
     if (!c.length) return null;
     const r = c[n % c.length];
-    return { t: r.plainLyrics.trim(), v: [r.trackName, r.artistName, r.albumName].filter(Boolean).join(" \xB7 "), of: c.length };
+    return { i: r.id, t: r.plainLyrics.trim(), v: [r.trackName, r.artistName, r.albumName].filter(Boolean).join(" \xB7 "), of: c.length };
   }
   async function lyGet(sg, n) {
     n = n || 0;
     const parts = sg.title.split(" / "), got = [];
-    for (const p of parts) {
-      const g = await lyFind(p, sg.artist, n);
-      if (g) got.push(parts.length > 1 ? __spreadProps(__spreadValues({}, g), { t: p.toUpperCase() + "\n\n" + g.t }) : g);
+    let alt = !LA[sg.id];
+    for (let k = 0; k < parts.length; k++) {
+      const la = LA[sg.id] && LA[sg.id].p[k];
+      let g = null;
+      if (la) g = await lyById(la.i);
+      if (!g) {
+        g = await lyFind(parts[k], sg.artist, n);
+        alt = true;
+      } else if (n) {
+        const o = await lyFind(parts[k], sg.artist, n, g);
+        if (o) {
+          g = o;
+          alt = true;
+        }
+      }
+      if (g) got.push(__spreadProps(__spreadValues({}, g), { k, h: parts.length > 1 ? parts[k].toUpperCase() : "" }));
     }
     if (!got.length) return null;
-    return LY[sg.id] = { s: lySig(sg), n, t: got.map((g) => g.t).join("\n\n\n"), v: got.map((g) => g.v).join(" + "), of: Math.max(...got.map((g) => g.of)), miss: got.length < parts.length ? 1 : 0 }, lySave(), LY[sg.id];
+    if (n && !alt) {
+      toast2("LRCLIB no tiene otra versi\xF3n de esta letra");
+      const o = LY[sg.id];
+      if (o) {
+        o.of = 1;
+        lySave();
+        return o;
+      }
+      n = 0;
+    }
+    return LY[sg.id] = { f: 2, s: lySig(sg), n, p: got.map((g) => ({ k: g.k, h: g.h, t: g.t })), v: got.map((g) => g.v).join(" + "), of: Math.max(...got.map((g) => g.of)), miss: got.length < parts.length ? 1 : 0 }, lySave(), LY[sg.id];
   }
   const lyHave = (sg) => {
     const c = LY[sg.id];
-    return c && c.s === lySig(sg) ? c : null;
+    return c && c.f === 2 && c.s === lySig(sg) ? c : null;
   };
   let lyPre = false;
   async function lyPrefetch() {
@@ -4568,7 +4765,8 @@ var _a, _b;
       }
     }
   }
-  const lyBody = (t, foot) => '<div class="ly" style="--fs:'.concat(S.prefs.fs + 10, 'px">').concat(t.split("\n").map((l) => l.trim() ? "<p>".concat(esc(l), "</p>") : '<p class="gap"></p>').join(""), '</div><div class="ly-ft">').concat(foot, "</div>");
+  const lyPlain = (t) => t.split("\n").map((l) => l.trim() ? "<p>".concat(esc(l), "</p>") : '<p class="gap"></p>').join("");
+  const lyBody = (html, foot, leg = "") => "".concat(leg, '<div class="ly" style="--fs:').concat(S.prefs.fs + 10, 'px">').concat(html, '</div><div class="ly-ft">').concat(foot, "</div>");
   const lyMsg = (h, again) => {
     const sg = song(stId);
     $("#stBody").innerHTML = '<div class="ly-ft" style="font-size:20px"><p>'.concat(h, '</p><div class="row">').concat(again ? '<button class="btn" id="lyRe">Reintentar</button>' : "", '<a class="btn" href="https://www.musixmatch.com/search?query=').concat(encodeURIComponent(sg.artist + " " + sg.title), '" target="_blank" rel="noopener noreferrer">Buscar en Musixmatch \u2197</a></div></div>');
@@ -4578,7 +4776,8 @@ var _a, _b;
   async function lyDraw(sg, n) {
     const mine = n == null && lyLocal2(sg);
     if (mine) {
-      $("#stBody").innerHTML = lyBody(mine, "<p>Letra importada por la banda.</p>");
+      const a = lcFromPro2(S.local[sg.id]), r = a && lcRender2(sg, [a]);
+      $("#stBody").innerHTML = r ? lyBody(r.html, "<p>".concat(r.note, "</p>"), r.leg) : lyBody(lyPlain(mine), "<p>Letra importada por la banda.</p>");
       return;
     }
     let c = n == null ? lyHave(sg) : null;
@@ -4594,7 +4793,8 @@ var _a, _b;
       if (!here()) return;
       if (!c) return lyMsg("LRCLIB no tiene la letra de este tema. Puedes importarla desde su ficha, en la pesta\xF1a Letra.");
     }
-    $("#stBody").innerHTML = lyBody(c.t, "<p>Letra de LRCLIB, escrita por usuarios: puede tener errores. Versi\xF3n: ".concat(esc(c.v), ".").concat(c.miss ? " Falta una parte del popurr\xED." : "", "</p>").concat(c.of > 1 ? '<button class="btn" id="lyAlt">Probar otra versi\xF3n</button>' : ""));
+    const [h, leg, note] = lyHtml2(sg, c);
+    $("#stBody").innerHTML = lyBody(h, "<p>".concat(note, "</p><p>Letra de LRCLIB, escrita por usuarios: puede tener errores. Versi\xF3n: ").concat(esc(c.v), ".").concat(c.miss ? " Falta una parte del popurr\xED." : "", "</p>").concat(c.of > 1 ? '<button class="btn" id="lyAlt">Probar otra versi\xF3n</button>' : ""), leg);
     $("#stBody").scrollTop = 0;
     const b = $("#lyAlt");
     if (b) b.onclick = () => {
