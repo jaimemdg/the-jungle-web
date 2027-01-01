@@ -2095,8 +2095,39 @@ var _a, _b;
     openStage2(id);
   }, lyGo2 = function(id, at = "") {
     return '<button class="btn pri" type="button" data-ly="'.concat(esc(id), '"').concat(at, ">Letra y acordes</button>");
+  }, ofCount2 = function() {
+    const l = S.setlist.map(song).filter(Boolean);
+    return [l.filter(ofReady).length, l.length];
+  }, ofBtn2 = function() {
+    const [a, n] = ofCount2();
+    return '<button class="btn" id="ofGo" type="button" aria-describedby="ofSt">Preparar concierto</button><span class="small mut of-st" id="ofSt" role="status">'.concat(ofRun ? "Guardando ".concat(ofDone, "/").concat(ofTot, "\u2026") : a === n ? "Listo para tocar sin cobertura en este dispositivo (".concat(n, " temas).") : "".concat(a, " de ").concat(n, " temas guardados para tocar sin cobertura."), "</span>");
+  }, ofPaint2 = function(t) {
+    const e = $("#ofSt");
+    if (e) e.textContent = t;
+  }, ofSw2 = function(now) {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    const warm = () => {
+      try {
+        const u = [...new Set(performance.getEntriesByType("resource").map((r) => r.name).filter((n) => {
+          try {
+            const x = new URL(n);
+            return x.origin === location.origin && !/\/(api|_blob)\//.test(x.pathname);
+          } catch (e) {
+            return false;
+          }
+        }))];
+        caches.open("jungle-v1").then((c) => Promise.all(u.map((x) => c.match(x).then((h) => h || c.add(x).catch(() => {
+        }))))).catch(() => {
+        });
+      } catch (e) {
+      }
+    };
+    const go = () => navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(warm).catch(() => {
+    });
+    if (now || document.readyState === "complete") go();
+    else addEventListener("load", go);
   };
-  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2, lcFromLA = lcFromLA2, lcFromPro = lcFromPro2, lcRender = lcRender2, lyLocal = lyLocal2, lyPick = lyPick2, lyHtml = lyHtml2, lyOpen = lyOpen2, lyGo = lyGo2;
+  var avatar = avatar2, nextEns = nextEns2, seedSongs = seedSongs2, toast = toast2, ctx = ctx2, nm = nm2, chName = chName2, shape = shape2, guitarSVG = guitarSVG2, pianoSVG = pianoSVG2, diagram = diagram2, chartText = chartText2, renderChart = renderChart2, mergeRows = mergeRows2, loadPdfJs = loadPdfJs2, links = links2, refCard = refCard2, nxSub = nxSub2, route = route2, reveal = reveal2, stopScroll = stopScroll2, startScroll = startScroll2, songDialog = songDialog2, setLocal = setLocal2, importBundle = importBundle2, importDialog = importDialog2, noteEditor = noteEditor2, stageList = stageList2, drawStage = drawStage2, openStage = openStage2, closeStage = closeStage2, labDialog = labDialog2, fxMap = fxMap2, fxCtx = fxCtx2, fxRoman = fxRoman2, fxVocab = fxVocab2, fxChords = fxChords2, fxCheck = fxCheck2, fxMus = fxMus2, fxCard = fxCard2, fxEditCard = fxEditCard2, fxMapPanel = fxMapPanel2, fxCfUrl = fxCfUrl2, fxPlayPanel = fxPlayPanel2, fxLetraCard = fxLetraCard2, fxArrPanel = fxArrPanel2, fxStageDraw = fxStageDraw2, fxStageOpen = fxStageOpen2, fxStageClose = fxStageClose2, fxKey = fxKey2, fxMount = fxMount2, fxBind = fxBind2, fxFromChart = fxFromChart2, spParse = spParse2, ytParse = ytParse2, metTick = metTick2, metDot = metDot2, metStart = metStart2, metStop = metStop2, acf = acf2, tunStop = tunStop2, tunLoop = tunLoop2, refTone = refTone2, ytLoad = ytLoad2, ytOpen = ytOpen2, ytStop = ytStop2, axAB = axAB2, axPanel = axPanel2, axBind = axBind2, axStop = axStop2, gcalUrl = gcalUrl2, icsText = icsText2, ensDialog = ensDialog2, fxSpFake = fxSpFake2, fxSpCard = fxSpCard2, labCard = labCard2, cxCard = cxCard2, cxDialog = cxDialog2, nxWho = nxWho2, gxCard = gxCard2, gxDialog = gxDialog2, kxSong = kxSong2, kxStats = kxStats2, kxDialog = kxDialog2, rxNet = rxNet2, rxView = rxView2, rxEmit = rxEmit2, rxEnq = rxEnq2, rxLoop = rxLoop2, sxLocal = sxLocal2, sxSeedIds = sxSeedIds2, sxSet = sxSet2, sxDirty = sxDirty2, sxBaseLater = sxBaseLater2, sxPush = sxPush2, sxQ = sxQ2, sxRefresh = sxRefresh2, sxApply = sxApply2, sxNet = sxNet2, sxBadge = sxBadge2, viewHead = viewHead2, vxInd = vxInd2, vxReveal = vxReveal2, vxAfter = vxAfter2, vnSeg = vnSeg2, vnSleeve = vnSleeve2, vnMorph = vnMorph2, vnShelf = vnShelf2, vnBind = vnBind2, ptData = ptData2, ptHero = ptHero2, lcFromLA = lcFromLA2, lcFromPro = lcFromPro2, lcRender = lcRender2, lyLocal = lyLocal2, lyPick = lyPick2, lyHtml = lyHtml2, lyOpen = lyOpen2, lyGo = lyGo2, ofCount = ofCount2, ofBtn = ofBtn2, ofPaint = ofPaint2, ofSw = ofSw2;
   const MEMBERS = [
     {
       id: "papa",
@@ -2409,7 +2440,7 @@ var _a, _b;
   })()).map(([d, t, x]) => "<li><time>".concat(d, "</time><div><b>").concat(esc(t), '</b><span class="mut">').concat(esc(x), "</span></div></li>")).join(""), '</ol>\n<p class="small mut">Fechas sacadas del chat de la banda. El 24/04/2016 y el 13/07/2024 son aproximados al d\xEDa del mensaje; corregidme si no cuadran.</p></details>\n</div></section>\n<section class="band"><div class="wrap">\n<h2 class="rv">Los primates</h2><p class="lead rv">Retratos sacados del cap\xEDtulo \xABSGT\xBB y del chat. Roles generales: qui\xE9n canta o hace el solo en cada tema va en su ficha, en la pesta\xF1a Arreglo.</p>\n<div class="members">').concat(MEMBERS.map((m) => '<article class="card mem rv">'.concat(avatar2(m), "<div><h3>").concat(esc(m.name), '</h3><div class="role">').concat(esc(m.role), "</div><p>").concat(esc(m.bio), "</p>").concat(m.id === "carlitos" ? '<a class="btn" href="#garden" style="margin-top:12px">Entrar en Charlie\u2019s Garden</a>' : "", "</div></article>")).join(""), "</div>\n</div></section>");
   V.setlist = () => {
     const items = S.setlist.map((id) => song(id)).filter(Boolean), NX = nextEns2();
-    return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Setlist actual</h2><p class="lead" style="margin:6px 0 0">'.concat(items.length, ' temas. El setlist nuevo de mayo, lo a\xF1adido en septiembre y lo que toca en el pr\xF3ximo ensayo.</p></div>\n<div class="row">').concat(vnSeg2(), '<button class="btn" id="addSong">A\xF1adir tema</button><button class="btn pri" id="goStage" ').concat(items.length ? "" : "disabled", ">Modo escenario</button></div></div>\n").concat(vnOn() ? vnShelf2() : "", "\n").concat((() => {
+    return '<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:22px"><div><h2 style="margin:0">Setlist actual</h2><p class="lead" style="margin:6px 0 0">'.concat(items.length, ' temas. El setlist nuevo de mayo, lo a\xF1adido en septiembre y lo que toca en el pr\xF3ximo ensayo.</p></div>\n<div class="row">').concat(vnSeg2(), '<button class="btn" id="addSong">A\xF1adir tema</button><button class="btn pri" id="goStage" ').concat(items.length ? "" : "disabled", ">Modo escenario</button>").concat(items.length ? ofBtn2() : "", "</div></div>\n").concat(vnOn() ? vnShelf2() : "", "\n").concat((() => {
       const e = nextEns2();
       if (!e) return '<div class="card" style="margin-bottom:22px"><b>Pr\xF3ximo ensayo</b><div class="mut small">No hay ninguno en el calendario. <a href="#ensayos">Cr\xE9alo en Ensayos</a>.</div></div>';
       return '<div class="card" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><div><b>Pr\xF3ximo ensayo \xB7 <a href="#ensayos">'.concat(esc(ensLabel(e)), '</a></b><div class="mut small">').concat(esc(e.notes || e.place || ""), '</div></div><div class="row">').concat((e.songs || []).map((id) => song(id)).filter(Boolean).map((s) => '<a class="pill acc" href="#chords-'.concat(esc(s.id), '">').concat(esc(s.title), "</a>")).join("") || '<span class="small mut">Temas por decidir</span>', "</div></div></div>");
@@ -4841,8 +4872,63 @@ var _a, _b;
     stopScroll2();
     drawStage2();
   };
+  let ofRun = false, ofDone = 0, ofTot = 0;
+  const ofReady = (sg) => !!(lyLocal2(sg) || lyHave(sg) || LY[sg.id] && LY[sg.id].none === lySig(sg));
+  async function ofGo() {
+    if (ofRun) return;
+    if (navigator.onLine === false) {
+      ofPaint2("Sin conexi\xF3n: prep\xE1ralo cuando tengas cobertura (wifi o datos).");
+      return;
+    }
+    ofRun = true;
+    lyPre = true;
+    const l = S.setlist.map(song).filter(Boolean);
+    ofTot = l.length;
+    ofDone = 0;
+    let fail = 0;
+    const b = $("#ofGo");
+    if (b) b.disabled = true;
+    ofSw2(true);
+    for (const sg of l) {
+      if (!ofReady(sg)) {
+        try {
+          const c = await lyGet(sg);
+          if (!c) {
+            LY[sg.id] = { none: lySig(sg) };
+            lySave();
+          }
+        } catch (e) {
+          fail++;
+        }
+        await lyWait(1200);
+      }
+      ofDone++;
+      ofPaint2("Guardando ".concat(ofDone, "/").concat(ofTot, "\u2026"));
+    }
+    ofRun = false;
+    lyPre = false;
+    const x = $("#ofGo");
+    if (x) x.disabled = false;
+    ofPaint2(fail ? "Faltan ".concat(fail, " temas por guardar: vuelve a pulsar con mejor conexi\xF3n.") : "Listo para tocar sin cobertura en este dispositivo (".concat(ofTot, " temas)."));
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("#ofGo")) ofGo();
+  });
+  (() => {
+    const st = $("#stage"), bd = $("#stBody");
+    if (!st || !bd) return;
+    let y = 0;
+    bd.addEventListener("scroll", () => {
+      const n = bd.scrollTop;
+      if (n > y + 12 && n > 80) st.classList.add("st-min");
+      else if (n < y - 12 || n < 40) st.classList.remove("st-min");
+      y = n;
+    }, { passive: true });
+    $("#stTtl").addEventListener("click", () => st.classList.remove("st-min"));
+    const sc = $("#stScroll");
+    if (sc) new MutationObserver(() => st.classList.toggle("st-play", /❚/.test(sc.textContent))).observe(sc, { childList: true, characterData: true, subtree: true });
+  })();
   route2();
   window.__jungleOk = 1;
-  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {
-  });
+  ofSw2();
 }
